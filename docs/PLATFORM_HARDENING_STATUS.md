@@ -25,6 +25,7 @@ The database reports these applied migrations:
 - `20261222071015_harden_admin_transaction_rpc_overloads`
 - `20261222071044_tighten_unused_admin_rpcs_and_optimize_rls`
 - `20261222072000_add_admin_read_access_to_accounts_and_transactions`
+- `20261222072200_consolidate_customer_and_admin_read_policies`
 
 Changes applied and verified:
 
@@ -35,12 +36,12 @@ Changes applied and verified:
 - Revoked authenticated execution on legacy administrator credit, debit, client-list, and set-balance RPCs that the current website does not call.
 - Kept the `is_admin()` helper available to authenticated requests because the administrator RLS policy and protected administrator function depend on it.
 - Rewrote five RLS policies to evaluate `auth.uid()` as a scalar subquery, removing the five corresponding RLS initialization-plan performance warnings.
-- Added administrator-only SELECT policies for all accounts and transactions. These policies use `public.is_admin()` and were verified in `pg_policies` after application.
+- Added administrator SELECT access to all accounts and transactions while preserving customer-only visibility. Consolidated each table's customer/admin conditions into one authenticated SELECT policy to avoid duplicate permissive-policy performance warnings. Verified the final policy definitions in `pg_policies`.
 - Added indexes for six foreign-key columns: `accounts.profile_id`, `audit_logs.actor_id`, `audit_logs.target_account_id`, `audit_logs.target_profile_id`, `audit_logs.transaction_id`, and `transactions.account_id`.
 - Verified the Auth user-created trigger is attached to `auth.users`, and the public-schema RLS event trigger is enabled.
 - Verified that anonymous execution is revoked for the privileged functions inspected. Authenticated execution remains enabled only for the active admin transaction RPC and `is_admin()` among the inspected admin functions.
 
-The current security advisor reports three warning findings: leaked-password protection is disabled, and two SECURITY DEFINER functions (`admin_create_transaction` and `is_admin()`) are callable by authenticated users. Both functions have internal admin checks or are used by admin RLS, but the exposure should be reviewed before production. Do not remove their grants without replacing the current authorization design and testing it.
+The current security advisor reports three warning findings: leaked-password protection is disabled, and two SECURITY DEFINER functions (`admin_create_transaction` and `is_admin()`) are callable by authenticated users. The duplicate-permissive-policy performance warnings introduced by the first admin read-policy migration were cleared by consolidating the customer/admin predicates into one policy per table. Both functions have internal admin checks or are used by admin RLS, but the exposure should be reviewed before production. Do not remove their grants without replacing the current authorization design and testing it.
 
 The database changes have been applied through Supabase migrations. No account balances or transaction records were changed during this review. The transaction RPC has not been integration-tested against a test account; no such test account/data is available in this project. The active RPC must not be exercised against live customer funds.
 
