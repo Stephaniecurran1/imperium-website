@@ -102,3 +102,24 @@ test("auth-state callback does not await database work under the auth lock", () 
   assert.doesNotMatch(callback.replace(/\/\/.*$/gm, ""), /\bawait\b/);
   assert.match(callback, /setTimeout\(\(\) => \{ loadDashboard\(\); \}, 0\)/);
 });
+
+test("client portal includes profile, email verification and password update controls", () => {
+  assert.match(html, /id="profileEmail"/);
+  assert.match(html, /id="profileVerification"/);
+  assert.match(html, /id="portalNewPassword"/);
+  assert.match(html, /supabaseClient\.auth\.updateUser\(\{password\}\)/);
+});
+
+test("client transaction activity supports search, filtering and CSV export", () => {
+  assert.match(html, /id="transactionSearch"/);
+  assert.match(html, /id="transactionTypeFilter"/);
+  assert.match(html, /function filterClientTransactions\(/);
+  assert.match(html, /function exportClientTransactions\(/);
+  assert.match(html, /\.limit\(100\)/);
+});
+
+test("customer-facing support, complaints, privacy and terms are available", () => {
+  for (const id of ["help-centre", "complaints", "customer-security", "customer-rights", "faq", "privacy", "terms"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+});
