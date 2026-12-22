@@ -207,3 +207,15 @@ test("verification review migration protects records and requires every check be
   assert.match(migration, /revoke all on public\.account_verification_reviews from public, anon, authenticated/i);
   assert.match(migration, /pending_activation/i);
 });
+
+
+test("account and transaction tables allow authenticated reads only and revoke browser writes", () => {
+  const migration = readFileSync(
+    new URL("../supabase/migrations/20261222210000_harden_ledger_table_grants.sql", import.meta.url),
+    "utf8"
+  );
+  assert.match(migration, /alter table public\.accounts enable row level security/i);
+  assert.match(migration, /alter table public\.transactions enable row level security/i);
+  assert.match(migration, /revoke all on table public\.accounts, public\.transactions from public, anon, authenticated/i);
+  assert.match(migration, /grant select on table public\.accounts, public\.transactions to authenticated/i);
+});
