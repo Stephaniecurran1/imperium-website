@@ -32,6 +32,7 @@ test("administrator transaction requests use the protected RPC and positive amou
   assert.match(html, /window\.sessionStorage\.setItem\(/);
   assert.match(html, /window\.sessionStorage\.getItem\(/);
   assert.match(html, /window\.sessionStorage\.removeItem\(/);
+  assert.match(html, /if\(error && error\.code\)/);
 });
 
 test("transaction amounts are displayed using transaction type, not signed storage", () => {
