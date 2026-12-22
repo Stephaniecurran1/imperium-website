@@ -44,7 +44,7 @@ The database changes have been applied through Supabase migrations. No account b
 
 ## Repository reproducibility and automated tests
 
-The working Git branch currently contains `CNAME`, `README.md`, `index.html`, and this status document. The two applied Supabase migration definitions are not currently present in the repository. Before this work is treated as reproducible or merged, export/reconstruct the exact applied SQL migration files from the verified database change history and commit them in the repository. Do not invent migration SQL or substitute a different implementation.
+The working Git branch currently contains `CNAME`, `README.md`, `index.html`, and this status document. The exact SQL statements recorded in Supabase migration history for both applied migrations have now been restored as repository files under `supabase/migrations/`. Their committed contents were re-fetched from GitHub after creation. This makes the applied database changes reviewable alongside the website changes.
 
 No `package.json`, automated test suite, or CI workflow is present in the branch. The website is a single-page HTML/CSS/JavaScript application. Add a test harness and automated checks before merge, covering at minimum JavaScript syntax, auth registration/sign-in/session handling, admin authorization, customer/admin RLS access, transaction status behavior, debit limits, concurrency, replay/idempotency, and failure recovery.
 
@@ -52,7 +52,7 @@ No `package.json`, automated test suite, or CI workflow is present in the branch
 
 1. Enable Supabase Auth leaked-password protection in the project's Authentication password/security settings. This is an Auth dashboard configuration item; it has not been changed by the database migrations. See https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
 2. Review whether the website's administrator transaction RPC and `is_admin()` helper should remain exposed in the public API schema. They currently have internal admin authorization checks / admin RLS use, but Supabase's advisor flags both SECURITY DEFINER functions callable by authenticated users.
-3. Export and commit the exact applied database migration SQL into this repository so database changes can be reproduced and reviewed alongside the website changes.
+3. Review the restored migration files and verify that a clean staging project can apply them in order without drift or destructive side effects.
 4. Add automated tests for administrator and customer access, transaction statuses, debit limits, concurrency, replay/idempotency, and failure recovery. The active RPC has not yet been integration-tested with a test account.
 5. Implement server-side deposit, withdrawal, and transfer workflows only after selecting and integrating licensed payment providers, with settlement, reconciliation, chargeback, limits, and failure handling.
 6. Complete identity verification/KYC, AML and sanctions screening, fraud controls, complaints handling, privacy/data-retention controls, and jurisdiction-specific legal/compliance review before accepting customers or funds.
