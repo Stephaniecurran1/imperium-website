@@ -1089,6 +1089,20 @@ footer a{color:#d9c18f}
 .portal-hint{font-size:12px;color:#77837b;line-height:1.7;margin-top:12px}
 @media(max-width:760px){.portal-profile-grid{grid-template-columns:1fr}.profile-detail{align-items:flex-start}}
 
+
+/* ADMIN CLIENT MANAGEMENT */
+.admin-client-toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:18px 0}
+.admin-client-toolbar input{flex:1;min-width:220px;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.admin-client-count{font-size:12px;color:var(--muted);font-weight:700}
+.admin-client-detail{margin-top:18px;padding:20px;border:1px solid var(--line);border-radius:10px;background:#fbfaf6}
+.admin-client-detail h5{font-family:Georgia,serif;font-size:22px;font-weight:400;margin-bottom:8px;color:var(--ink)}
+.admin-client-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.admin-client-detail-grid>div{padding:12px;background:#fff;border:1px solid var(--line);border-radius:7px}
+.admin-client-detail-grid span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px}
+.admin-client-detail-grid strong{display:block;margin-top:4px;font-size:13px;overflow-wrap:anywhere}
+.admin-client-row-button{border:0;background:none;color:#86672f;font-weight:800;text-align:left;cursor:pointer}
+.admin-client-row-button:hover{text-decoration:underline}
+@media(max-width:600px){.admin-client-detail-grid{grid-template-columns:1fr}}
 </style>
 </head>
 
@@ -1892,6 +1906,18 @@ the protected audit system.
 
 </div>
 
+
+<!-- ADMIN CLIENT MANAGEMENT -->
+<div class="admin-card" style="margin-top:20px" id="adminClientManagement">
+  <h4>Client management</h4>
+  <p>Search registered client profiles and inspect their linked account records. This workspace is read-only for profile and account administration.</p>
+  <div class="admin-client-toolbar">
+    <input id="adminClientSearch" type="search" placeholder="Search client name or email" aria-label="Search clients" oninput="filterAdminClients()">
+    <span id="adminClientCount" class="admin-client-count">Loading client records…</span>
+  </div>
+  <div id="adminClientsList" class="admin-table-wrap"><p class="spinner-text">Loading client profiles…</p></div>
+  <div id="adminClientDetail" class="admin-client-detail" hidden aria-live="polite"><p>Select a client to inspect their linked accounts.</p></div>
+</div>
 
 <!-- ADMIN TOOLS -->
 
@@ -3112,6 +3138,8 @@ displayAdminAccounts(
 accounts || []
 );
 
+await loadAdminClients(accounts || []);
+
 
 const accountIds =
 (accounts || [])
@@ -3151,6 +3179,84 @@ showMessage(
 
 }
 
+}
+
+
+/* =========================================================
+ADMIN CLIENT MANAGEMENT
+========================================================= */
+
+let adminClientRecords = [];
+let adminAccountRecords = [];
+
+async function loadAdminClients(accounts){
+  const {data:profiles,error} = await supabaseClient
+    .from("Profile")
+    .select("id,full_name,email,Created_at")
+    .order("Created_at",{ascending:false});
+  if(error) throw error;
+  adminClientRecords = profiles || [];
+  adminAccountRecords = accounts || [];
+  renderAdminClients(adminClientRecords);
+  document.getElementById("adminClientCount").textContent =
+    adminClientRecords.length + (adminClientRecords.length === 1 ? " client record" : " client records");
+}
+
+function filterAdminClients(){
+  const query = document.getElementById("adminClientSearch").value.trim().toLowerCase();
+  const filtered = adminClientRecords.filter(profile =>
+    [profile.full_name,profile.email].some(value => String(value || "").toLowerCase().includes(query))
+  );
+  renderAdminClients(filtered);
+}
+
+function renderAdminClients(profiles){
+  const container = document.getElementById("adminClientsList");
+  if(!profiles.length){
+    container.innerHTML = '<p style="color:#667085;padding:12px">No client profiles match this search.</p>';
+    return;
+  }
+  container.innerHTML = `
+    <table class="admin-table">
+      <thead><tr><th>Client</th><th>Email</th><th>Member since</th><th>Accounts</th><th>Action</th></tr></thead>
+      <tbody>${profiles.map(profile => {
+        const accountCount = adminAccountRecords.filter(account => account.profile_id === profile.id).length;
+        return `<tr>
+          <td>${escapeHtml(profile.full_name || "Client")}</td>
+          <td>${escapeHtml(profile.email || "—")}</td>
+          <td>${escapeHtml(formatDate(profile.Created_at) || "—")}</td>
+          <td>${accountCount}</td>
+          <td><button class="admin-client-row-button" type="button" onclick="showAdminClientDetail('${escapeHtml(profile.id)}')">View details</button></td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table>`;
+}
+
+function showAdminClientDetail(profileId){
+  const profile = adminClientRecords.find(item => item.id === profileId);
+  if(!profile) return;
+  const accounts = adminAccountRecords.filter(account => account.profile_id === profileId);
+  const detail = document.getElementById("adminClientDetail");
+  const accountRows = accounts.length ? accounts.map(account => `
+    <tr><td>${escapeHtml(account.account_number || "Not assigned")}</td>
+    <td>${escapeHtml(account.account_type || "—")}</td>
+    <td>${escapeHtml(account.currency || "GBP")}</td>
+    <td>${formatMoney(account.balance,account.currency)}</td>
+    <td>${escapeHtml(account.status || "—")}</td></tr>`).join("") : '<tr><td colspan="5">No account records are linked to this client.</td></tr>';
+  detail.hidden = false;
+  detail.innerHTML = `
+    <h5>${escapeHtml(profile.full_name || "Client details")}</h5>
+    <p style="color:#68766f;font-size:13px">${escapeHtml(profile.email || "No email on profile")}</p>
+    <div class="admin-client-detail-grid">
+      <div><span>Client reference</span><strong>${escapeHtml(profile.id)}</strong></div>
+      <div><span>Member since</span><strong>${escapeHtml(formatDate(profile.Created_at) || "—")}</strong></div>
+      <div><span>Linked accounts</span><strong>${accounts.length}</strong></div>
+    </div>
+    <h4 style="margin:18px 0 10px">Linked account records</h4>
+    <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Account</th><th>Type</th><th>Currency</th><th>Recorded balance</th><th>Status</th></tr></thead><tbody>${accountRows}</tbody></table></div>
+    <p style="font-size:12px;color:#68766f;margin-top:12px">Read-only view. Account balances shown are database records, not confirmation of accessible or safeguarded customer funds.</p>
+  `;
+  detail.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
 
