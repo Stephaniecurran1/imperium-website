@@ -143,11 +143,11 @@ begin
 
   if p_decision = 'approved' then
     select email into v_email from auth.users where id = v_application.applicant_id;
-    insert into public."Profile" (id, full_name, email)
+    insert into public."Profile" as existing_profile (id, full_name, email)
     values (v_application.applicant_id, v_application.full_name, v_email)
     on conflict (id) do update
       set full_name = excluded.full_name,
-          email = coalesce(excluded.email, public."Profile".email);
+          email = coalesce(excluded.email, existing_profile.email);
 
     insert into public.accounts
       (profile_id, account_type, currency, balance, status, account_number)
