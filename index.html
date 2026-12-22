@@ -3647,6 +3647,16 @@ pendingAdminTransaction = JSON.parse(savedTransaction);
 if(!pendingAdminTransaction || !pendingAdminTransaction.key || !pendingAdminTransaction.details){
 pendingAdminTransaction = null;
 window.sessionStorage.removeItem(pendingAdminTransactionStorageKey);
+}else if(!pendingAdminTransaction.effectiveDate){
+pendingAdminTransaction.effectiveDate = getLocalDateInputValue();
+pendingAdminTransaction.details = JSON.stringify([
+pendingAdminTransaction.accountId,
+pendingAdminTransaction.type,
+pendingAdminTransaction.amount,
+pendingAdminTransaction.description,
+pendingAdminTransaction.effectiveDate
+]);
+window.sessionStorage.setItem(pendingAdminTransactionStorageKey,JSON.stringify(pendingAdminTransaction));
 }
 }
 }catch(storageError){
