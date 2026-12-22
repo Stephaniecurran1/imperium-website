@@ -18,12 +18,13 @@ This document records checks completed against the repository and connected Supa
 
 ## Supabase verification and changes
 
-The connected project `cicaewedvqhzyiuhvpsg` is currently `ACTIVE_HEALTHY` on PostgreSQL 17. The five public application tables have RLS enabled. The application tables were previously observed to have no client/account/transaction rows.
+The connected project `cicaewedvqhzyiuhvpsg` is currently `ACTIVE_HEALTHY` on PostgreSQL 17. The five public application tables have RLS enabled. The application tables were previously observed to have no client/account/transaction rows. A further applied migration now adds administrator-only SELECT policies to `accounts` and `transactions`, using the existing `is_admin()` check, so the administrator dashboard can list all accounts and related transactions while ordinary customers remain restricted to their own rows.
 
 The database reports these applied migrations:
 
 - `20261222071015_harden_admin_transaction_rpc_overloads`
 - `20261222071044_tighten_unused_admin_rpcs_and_optimize_rls`
+- `20261222072000_add_admin_read_access_to_accounts_and_transactions`
 
 Changes applied and verified:
 
@@ -34,6 +35,7 @@ Changes applied and verified:
 - Revoked authenticated execution on legacy administrator credit, debit, client-list, and set-balance RPCs that the current website does not call.
 - Kept the `is_admin()` helper available to authenticated requests because the administrator RLS policy and protected administrator function depend on it.
 - Rewrote five RLS policies to evaluate `auth.uid()` as a scalar subquery, removing the five corresponding RLS initialization-plan performance warnings.
+- Added administrator-only SELECT policies for all accounts and transactions. These policies use `public.is_admin()` and were verified in `pg_policies` after application.
 - Added indexes for six foreign-key columns: `accounts.profile_id`, `audit_logs.actor_id`, `audit_logs.target_account_id`, `audit_logs.target_profile_id`, `audit_logs.transaction_id`, and `transactions.account_id`.
 - Verified the Auth user-created trigger is attached to `auth.users`, and the public-schema RLS event trigger is enabled.
 - Verified that anonymous execution is revoked for the privileged functions inspected. Authenticated execution remains enabled only for the active admin transaction RPC and `is_admin()` among the inspected admin functions.
@@ -53,7 +55,7 @@ No `package.json`, automated test suite, or CI workflow is present in the branch
 1. Enable Supabase Auth leaked-password protection in the project's Authentication password/security settings. This is an Auth dashboard configuration item; it has not been changed by the database migrations. See https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
 2. Review whether the website's administrator transaction RPC and `is_admin()` helper should remain exposed in the public API schema. They currently have internal admin authorization checks / admin RLS use, but Supabase's advisor flags both SECURITY DEFINER functions callable by authenticated users.
 3. Review the restored migration files and verify that a clean staging project can apply them in order without drift or destructive side effects.
-4. Add automated tests for administrator and customer access, transaction statuses, debit limits, concurrency, replay/idempotency, and failure recovery. The active RPC has not yet been integration-tested with a test account.
+4. Add authenticated integration tests for administrator and customer access, transaction statuses, debit limits, concurrency, replay/idempotency, and failure recovery. The new CI checks are static smoke tests only; the active RPC has not yet been integration-tested with a test account.
 5. Implement server-side deposit, withdrawal, and transfer workflows only after selecting and integrating licensed payment providers, with settlement, reconciliation, chargeback, limits, and failure handling.
 6. Complete identity verification/KYC, AML and sanctions screening, fraud controls, complaints handling, privacy/data-retention controls, and jurisdiction-specific legal/compliance review before accepting customers or funds.
 7. Verify production hosting, HTTPS, domain/DNS, secrets management, backups, monitoring, alerting, incident response, and deployment rollback.
