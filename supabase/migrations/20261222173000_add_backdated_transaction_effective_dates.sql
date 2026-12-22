@@ -12,7 +12,7 @@ alter table public.transactions
 create index if not exists transactions_account_effective_date_idx
   on public.transactions (account_id, effective_date desc, created_at desc);
 
-create or replace function private.admin_create_transaction(
+create or replace function private.admin_create_transaction_with_effective_date(
   p_account_id uuid,
   p_transaction_type text,
   p_amount numeric,
@@ -189,41 +189,12 @@ begin
 end;
 $function$;
 
-revoke all on function private.admin_create_transaction(uuid, text, numeric, text, text, uuid, date)
+revoke all on function private.admin_create_transaction_with_effective_date(uuid, text, numeric, text, text, uuid, date)
   from PUBLIC, anon, authenticated;
-grant execute on function private.admin_create_transaction(uuid, text, numeric, text, text, uuid, date)
+grant execute on function private.admin_create_transaction_with_effective_date(uuid, text, numeric, text, text, uuid, date)
   to authenticated;
 
-create or replace function private.admin_create_transaction(
-  p_account_id uuid,
-  p_transaction_type text,
-  p_amount numeric,
-  p_description text,
-  p_status text default 'completed',
-  p_idempotency_key uuid default null
-)
-returns jsonb
-language sql
-security definer
-set search_path = ''
-as $function$
-  select private.admin_create_transaction(
-    p_account_id,
-    p_transaction_type,
-    p_amount,
-    p_description,
-    p_status,
-    p_idempotency_key,
-    current_date
-  );
-$function$;
-
-revoke all on function private.admin_create_transaction(uuid, text, numeric, text, text, uuid)
-  from PUBLIC, anon, authenticated;
-grant execute on function private.admin_create_transaction(uuid, text, numeric, text, text, uuid)
-  to authenticated;
-
-create or replace function public.admin_create_transaction(
+create or replace function public.admin_create_transaction_with_effective_date(
   p_account_id uuid,
   p_transaction_type text,
   p_amount numeric,
@@ -237,7 +208,7 @@ language sql
 security invoker
 set search_path = ''
 as $function$
-  select private.admin_create_transaction(
+  select private.admin_create_transaction_with_effective_date(
     p_account_id,
     p_transaction_type,
     p_amount,
@@ -248,7 +219,7 @@ as $function$
   );
 $function$;
 
-revoke all on function public.admin_create_transaction(uuid, text, numeric, text, text, uuid, date)
+revoke all on function public.admin_create_transaction_with_effective_date(uuid, text, numeric, text, text, uuid, date)
   from PUBLIC, anon, authenticated;
-grant execute on function public.admin_create_transaction(uuid, text, numeric, text, text, uuid, date)
+grant execute on function public.admin_create_transaction_with_effective_date(uuid, text, numeric, text, text, uuid, date)
   to authenticated;
