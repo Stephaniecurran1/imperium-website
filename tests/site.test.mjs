@@ -40,7 +40,7 @@ test("client password recovery supports request, recovery session, and password 
 });
 
 test("administrator transaction requests use the protected RPC and positive amount", () => {
-  assert.match(html, /\.rpc\(\s*"admin_create_transaction"/);
+  assert.match(html, /\.rpc\(\s*"admin_create_transaction_with_effective_date"/);
   assert.match(html, /p_amount\s*:\s*Math\.abs\(amount\)/);
   assert.match(html, /p_transaction_type\s*:\s*type/);
   assert.match(html, /p_idempotency_key\s*:\s*pendingAdminTransaction\.key/);
@@ -142,8 +142,8 @@ test("administrator can set an effective date while preserving the actual entry 
   assert.match(html, /id="adminEffectiveDate" type="date"/);
   assert.match(html, /admin_create_transaction_with_effective_date/);
   assert.match(html, /p_effective_date:effectiveDate/);
-  assert.match(html, /effective_date \\|\\| transaction\\.created_at/);
-  assert.match(html, /effectiveDate > getLocalDateInputValue\\(\\)/);
+  assert.ok(html.includes("transaction.effective_date || transaction.created_at"));
+  assert.ok(html.includes("effectiveDate > getLocalDateInputValue()"));
   const migration = readFileSync(
     new URL("../supabase/migrations/20261222173000_add_backdated_transaction_effective_dates.sql", import.meta.url),
     "utf8"
@@ -151,5 +151,5 @@ test("administrator can set an effective date while preserving the actual entry 
   assert.match(migration, /add column if not exists effective_date date/i);
   assert.match(migration, /p_effective_date date/i);
   assert.match(migration, /entry_timestamp/i);
-  assert.match(migration, /revoke all on function public\\.admin_create_transaction/i);
+  assert.ok(migration.includes("revoke all on function public.admin_create_transaction_with_effective_date"));
 });
