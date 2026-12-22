@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Imperium | Financial Services</title>
+<title>Imperium Finance Global | A Clearer Financial Experience</title>
+<meta name="description" content="Discover Imperium Finance Global's digital client experience, financial service information and secure account access.">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0"></script>
 
@@ -931,6 +932,126 @@ pointer-events:none
 font-size:13px;
 color:#667085
 }
+
+/* IMPERIUM SIGNATURE DESIGN SYSTEM */
+:root{--ink:#10251f;--deep:#0b211c;--deep-2:#14372e;--gold:#c6a46a;--gold-light:#e2c995;--paper:#f7f6f1;--muted:#68766f;--line:#e7e8e1;--white:#fff;--green:#2e6b54}
+html{scroll-padding-top:88px}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--paper);color:var(--ink);line-height:1.65}
+a{transition:color .2s ease,background .2s ease,transform .2s ease}
+#mainWebsite{overflow:hidden}
+.site-header{position:sticky;top:0;z-index:1000;background:rgba(250,250,247,.94);backdrop-filter:blur(18px);border-bottom:1px solid rgba(16,37,31,.09)}
+.site-nav{max-width:1320px;margin:auto;padding:0 34px;min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:28px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--ink);font-size:18px;font-weight:800;letter-spacing:2.3px;white-space:nowrap}
+.brand-mark{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:12px;color:var(--gold);font-family:Georgia,serif;font-size:22px;font-weight:500}
+.brand small{display:block;font-size:8px;letter-spacing:3px;color:#7b877f;font-weight:700;margin-top:-3px}
+.site-nav nav{display:flex;align-items:center;gap:clamp(14px,2.1vw,30px)}
+.site-nav nav a{font-size:12px;font-weight:700;letter-spacing:.2px;color:#46574f}
+.site-nav nav a:hover{color:#a17e43}
+.site-nav .client-btn{padding:12px 19px;border-radius:5px;background:var(--deep);color:#fff!important;letter-spacing:.2px}
+.site-nav .client-btn:hover{background:#244c3e;transform:translateY(-1px)}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 78% 35%,rgba(83,127,99,.28),transparent 36%),linear-gradient(120deg,#0a211b 0%,#14372d 58%,#1c4437 100%);color:#fff;padding:104px 34px 112px}
+.hero:before{content:"";position:absolute;z-index:-1;width:680px;height:680px;border:1px solid rgba(222,196,143,.18);border-radius:50%;right:-220px;top:-320px;box-shadow:0 0 0 65px rgba(222,196,143,.035),0 0 0 130px rgba(222,196,143,.025)}
+.hero:after{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(222,196,143,.5),transparent)}
+.hero-content{max-width:1252px;margin:auto;display:grid;grid-template-columns:1.02fr .98fr;gap:76px;align-items:center}
+.hero .eyebrow,.section-kicker{font-size:10px;letter-spacing:2.8px;text-transform:uppercase;font-weight:800;color:var(--gold-light);margin-bottom:22px}
+.hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(48px,5.4vw,76px);line-height:1.04;letter-spacing:-1.8px;max-width:700px;margin-bottom:26px}
+.hero h1 span{color:var(--gold-light);font-style:italic}
+.hero p{font-size:16px;line-height:1.85;color:rgba(245,247,240,.76);max-width:550px;margin-bottom:34px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:13px;align-items:center}
+.button,.client-btn{border-radius:4px}
+.button{display:inline-flex;align-items:center;justify-content:center;padding:14px 22px;background:var(--deep);color:#fff!important;font-size:12px;font-weight:800;letter-spacing:.5px;border:1px solid transparent}
+.button:hover{background:#244c3e;transform:translateY(-2px)}
+.button.gold{background:var(--gold);color:#14271f!important}
+.button.gold:hover{background:#d8bd8b}
+.button.secondary{background:transparent!important;border:1px solid rgba(255,255,255,.4);margin:0;color:#fff!important}
+.button.secondary:hover{border-color:var(--gold-light);color:var(--gold-light)!important}
+.hero-visual{position:relative;min-height:430px;display:flex;align-items:center;justify-content:center}
+.visual-orbit{position:absolute;width:390px;height:390px;border:1px solid rgba(218,194,147,.22);border-radius:50%;box-shadow:0 0 0 35px rgba(218,194,147,.035),0 0 0 75px rgba(218,194,147,.025)}
+.visual-panel{position:relative;width:min(100%,420px);padding:27px;border:1px solid rgba(255,255,255,.18);border-radius:13px;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.06));backdrop-filter:blur(15px);box-shadow:0 35px 90px rgba(0,0,0,.28)}
+.visual-top{display:flex;align-items:center;justify-content:space-between;color:rgba(255,255,255,.75);font-size:10px;letter-spacing:1.4px;text-transform:uppercase}
+.visual-status{display:inline-flex;align-items:center;gap:7px;color:#d6e5d8;font-size:10px;letter-spacing:.5px}
+.visual-status:before{content:"";width:6px;height:6px;border-radius:50%;background:#9bc4a0;box-shadow:0 0 12px #9bc4a0}
+.visual-rule{height:1px;background:rgba(255,255,255,.15);margin:22px 0}
+.visual-label{font-size:11px;color:rgba(255,255,255,.63);letter-spacing:.8px}
+.visual-heading{font-family:Georgia,serif;font-size:32px;font-weight:400;color:#fff;margin:6px 0 4px}
+.visual-sub{font-size:11px;color:rgba(255,255,255,.62)}
+.visual-bars{height:112px;display:flex;align-items:end;gap:9px;margin:25px 0 18px}
+.visual-bars span{flex:1;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#d9c18f,rgba(217,193,143,.22));opacity:.9}
+.visual-bars span:nth-child(1){height:28%}.visual-bars span:nth-child(2){height:43%}.visual-bars span:nth-child(3){height:36%}.visual-bars span:nth-child(4){height:56%}.visual-bars span:nth-child(5){height:48%}.visual-bars span:nth-child(6){height:72%}.visual-bars span:nth-child(7){height:65%}.visual-bars span:nth-child(8){height:88%}
+.visual-bottom{display:flex;justify-content:space-between;gap:14px;color:rgba(255,255,255,.66);font-size:10px}
+.visual-chip{position:absolute;right:-24px;bottom:38px;padding:14px 18px;border:1px solid rgba(222,201,149,.38);border-radius:8px;background:#f5f1e6;color:var(--ink);box-shadow:0 18px 35px rgba(0,0,0,.2);font-size:11px;font-weight:800}
+.visual-chip span{display:block;font-size:9px;font-weight:600;color:#758078;letter-spacing:1px;margin-bottom:3px}
+.trust-strip{background:#f0eee6;border-bottom:1px solid #e5e2d8}
+.trust-inner{max-width:1252px;margin:auto;padding:21px 34px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.trust-item{display:flex;align-items:center;gap:10px;color:#526158;font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}
+.trust-icon{width:25px;height:25px;border:1px solid #c6b78f;border-radius:50%;display:grid;place-items:center;color:#997b43;font-size:12px}
+.section{max-width:1252px;margin:auto;padding:104px 34px}
+.section-title{text-align:left;max-width:700px;margin:0 0 48px}
+.section-title h2,.about-content h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,4vw,51px);font-weight:400;line-height:1.13;letter-spacing:-.7px;color:var(--ink);margin-bottom:16px}
+.section-title p,.about-content p{font-size:14px;line-height:1.9;color:var(--muted);max-width:620px}
+.section-kicker{color:#9b7b43;margin-bottom:15px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{padding:30px 29px 28px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 5px 22px rgba(20,39,30,.025);transition:transform .25s,box-shadow .25s,border-color .25s}
+.card:hover{transform:translateY(-5px);box-shadow:0 18px 38px rgba(20,39,30,.08);border-color:#d4c49f}
+.icon{width:42px;height:42px;border-radius:50%;background:#f1eee5;color:#a1824a;font-family:Georgia,serif;font-size:18px;margin-bottom:24px}
+.card h3{font-family:Georgia,serif;font-size:22px;font-weight:400;color:var(--ink);margin-bottom:10px}
+.card p{font-size:12px;line-height:1.85;color:#6e7b73;margin:0 0 20px}
+.learn{font-size:10px;letter-spacing:1.1px;text-transform:uppercase;color:#987844;font-weight:800}
+.learn:hover{color:#294d3e}
+.dark{background:#102b23;color:#fff}
+.dark .section{padding-top:94px;padding-bottom:94px}
+.dark .section-title h2{color:#fff}
+.dark .section-title p{color:rgba(255,255,255,.64)}
+.dark .section-kicker{color:var(--gold-light)}
+.dark .grid{gap:14px}
+.dark-card{min-height:190px;padding:29px;border:1px solid rgba(255,255,255,.13);border-radius:7px;background:rgba(255,255,255,.045)}
+.dark-card h3{font-family:Georgia,serif;font-size:22px;font-weight:400;color:#e0c58f;margin-bottom:13px}
+.dark-card p{font-size:12px;line-height:1.9;color:rgba(255,255,255,.65)}
+.service-note{margin-top:26px;color:rgba(255,255,255,.52);font-size:10px;line-height:1.7}
+.feature-band{background:#e9e7de}
+.feature-layout{max-width:1252px;margin:auto;padding:94px 34px;display:grid;grid-template-columns:.9fr 1.1fr;gap:75px;align-items:center}
+.feature-copy .section-title{margin-bottom:26px}
+.feature-list{display:grid;gap:17px}
+.feature-row{display:grid;grid-template-columns:38px 1fr;gap:15px;padding-bottom:17px;border-bottom:1px solid rgba(16,37,31,.12)}
+.feature-number{font-family:Georgia,serif;color:#a0824b;font-size:18px}
+.feature-row h3{font-family:Georgia,serif;font-size:18px;font-weight:400;margin-bottom:4px}
+.feature-row p{font-size:11px;color:#6b786f;line-height:1.8}
+.security{max-width:none;margin:0}
+.security-box{border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 30px rgba(20,39,30,.04);padding:35px}
+.security-box h3{font-family:Georgia,serif;font-size:25px;font-weight:400;margin-bottom:24px;color:var(--ink)}
+.security-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.security-list li{background:#f4f3ed;padding:18px;border-radius:5px;font-size:11px;line-height:1.7;color:#68766f}
+.security-list strong{font-size:12px;color:var(--ink);margin-bottom:5px}
+.about{background:#fff}
+.about .section{padding-top:95px;padding-bottom:95px}
+.about-content{max-width:860px;text-align:left;margin:0}
+.about-content p{margin-bottom:13px}
+.contact{position:relative;overflow:hidden;background:linear-gradient(120deg,#0b211c,#1b4335);color:#fff;text-align:left;padding:84px max(34px,calc((100vw - 1184px)/2))}
+.contact:after{content:"I";position:absolute;right:10%;top:-110px;font-family:Georgia,serif;font-size:390px;color:rgba(255,255,255,.035);pointer-events:none}
+.contact h2{position:relative;font-family:Georgia,serif;font-size:clamp(38px,4vw,54px);font-weight:400;margin-bottom:13px}
+.contact p{position:relative;color:rgba(255,255,255,.68);font-size:13px;margin-bottom:25px}
+.contact .button{position:relative}
+footer{background:#071a15;color:rgba(255,255,255,.52);padding:31px 34px;text-align:left;font-size:10px}
+footer p{max-width:1184px;margin:0 auto}
+footer strong{color:#fff;letter-spacing:1px}
+footer p+p{margin-top:8px!important}
+footer a{color:#d9c18f}
+.modal{backdrop-filter:blur(7px)}
+.login-box{border-radius:10px;border:1px solid #e7e3d8}
+.login-box h2{font-family:Georgia,serif;font-weight:400;font-size:29px}
+.dashboard{background:#f4f5f1}
+.dashboard-header{background:linear-gradient(110deg,#0b211c,#1c4437);padding:27px 25px}
+.dashboard-header h2{font-family:Georgia,serif;font-weight:400;letter-spacing:.2px}
+.balance-card,.dashboard-panel,.admin-card{border-radius:8px;border-color:#e4e7df;box-shadow:0 6px 24px rgba(16,37,31,.035)}
+.balance-card h3{font-family:Georgia,serif;font-weight:400}
+.admin-header{background:linear-gradient(110deg,#0b211c,#1c4437);border-radius:8px}
+.admin-button{background:var(--gold);color:#14271f}
+.admin-button:hover{background:#d8bd8b}
+@media(max-width:980px){.site-nav{padding:0 22px}.site-nav nav{gap:13px}.site-nav nav a{font-size:11px}.hero-content{gap:35px}.visual-chip{right:-8px}.feature-layout{gap:40px}}
+@media(max-width:760px){.site-nav{min-height:72px;padding:0 18px}.site-nav nav{gap:0}.site-nav nav a:not(.client-btn){display:none}.site-nav .client-btn{display:inline-block!important;padding:11px 14px;font-size:11px}.brand{font-size:16px}.hero{padding:76px 22px 80px}.hero-content{grid-template-columns:1fr;gap:42px}.hero h1{font-size:clamp(44px,11vw,62px)}.hero-visual{min-height:365px}.visual-orbit{width:290px;height:290px}.visual-panel{max-width:390px}.visual-chip{right:0}.trust-inner{padding:19px 22px;gap:14px}.trust-item{font-size:9px}.section{padding:75px 22px}.section-title{margin-bottom:34px}.grid{grid-template-columns:1fr 1fr}.feature-layout{padding:74px 22px;grid-template-columns:1fr;gap:32px}.dark .section{padding-top:75px;padding-bottom:75px}.contact{padding:70px 22px}.security-list{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.hero-visual{min-height:340px}.visual-panel{padding:22px}.visual-chip{right:-4px;bottom:14px}.trust-inner{display:grid;grid-template-columns:1fr 1fr}.security-list{grid-template-columns:1fr}.security-box{padding:24px}.section-title h2,.about-content h2{font-size:36px}.feature-layout{padding:68px 20px}.section{padding:68px 20px}.dashboard-content{padding:26px 17px}.balance-card,.dashboard-panel,.admin-card{padding:22px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
 </style>
 </head>
 
@@ -941,450 +1062,137 @@ MAIN WEBSITE
 ===================================================== -->
 
 <div id="mainWebsite">
-
-<header>
-
-<div class="nav">
-
-<a href="#home" class="logo">
-IMPERIUM<span>.</span>
-</a>
-
-<nav>
-
-<a href="#home">Home</a>
-<a href="#personal">Personal</a>
-<a href="#business">Business</a>
-<a href="#investments">Investments</a>
-<a href="#international">International</a>
-<a href="#about">About</a>
-<a href="#contact">Contact</a>
-
-<a
-href="#"
-class="client-btn"
-onclick="openLogin();return false"
->
-Client Access
-</a>
-
-</nav>
-
-</div>
-
+<header class="site-header">
+  <div class="site-nav">
+    <a href="#home" class="brand" aria-label="Imperium Finance Global home">
+      <span class="brand-mark">I</span><span>IMPERIUM<small>FINANCE GLOBAL</small></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#personal">Personal</a><a href="#business">Business</a><a href="#investments">Wealth</a><a href="#about">Our Approach</a><a href="#contact">Contact</a>
+      <a href="#" class="client-btn" onclick="openLogin();return false">Client Sign In&nbsp; ↗</a>
+    </nav>
+  </div>
 </header>
 
-
 <section class="hero" id="home">
-
-<div class="hero-content">
-
-<div>
-
-<div class="eyebrow">
-MODERN FINANCIAL SERVICES
-</div>
-
-<h1>
-Financial solutions built around
-<span>your future.</span>
-</h1>
-
-<p>
-Imperium provides a modern digital financial-services platform
-designed around individuals, businesses, investments and
-long-term financial planning.
-</p>
-
-<a href="#personal" class="button gold">
-Explore Services
-</a>
-
-<a href="#contact" class="button secondary">
-Contact Us
-</a>
-
-</div>
-
-
-<div class="hero-card">
-
-<h2>Welcome to Imperium</h2>
-
-<p>
-Explore our range of financial-service solutions and access
-your client portal securely.
-</p>
-
-<ul class="hero-list">
-
-<li>Personal financial services</li>
-<li>Savings and account solutions</li>
-<li>Investment services</li>
-<li>International transfers</li>
-<li>Business financial services</li>
-<li>Secure digital client access</li>
-
-</ul>
-
-<a href="#personal" class="button">
-Explore Services
-</a>
-
-</div>
-
-</div>
-
+  <div class="hero-content">
+    <div>
+      <div class="eyebrow">A considered approach to financial services</div>
+      <h1>Move forward with <span>greater clarity.</span></h1>
+      <p>Discover a more considered digital experience for managing your financial relationship. Imperium brings client access, account information and service support together in one place.</p>
+      <div class="hero-actions">
+        <a href="#personal" class="button gold">Explore our services&nbsp; ↗</a>
+        <a href="#" class="button secondary" onclick="openLogin();return false">Access client portal</a>
+      </div>
+    </div>
+    <div class="hero-visual" aria-label="Illustration of a modern financial overview">
+      <div class="visual-orbit"></div>
+      <div class="visual-panel">
+        <div class="visual-top"><span>Imperium / Client experience</span><span class="visual-status">Digital access</span></div>
+        <div class="visual-rule"></div>
+        <div class="visual-label">A clearer view of your finances</div>
+        <div class="visual-heading">Your next chapter.</div>
+        <div class="visual-sub">A connected experience, designed around you.</div>
+        <div class="visual-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="visual-bottom"><span>Clarity</span><span>Control</span><span>Confidence</span></div>
+      </div>
+      <div class="visual-chip"><span>THE IMPERIUM STANDARD</span>Thoughtful by design</div>
+    </div>
+  </div>
 </section>
 
+<div class="trust-strip">
+  <div class="trust-inner">
+    <div class="trust-item"><span class="trust-icon">◇</span> Client-focused service</div>
+    <div class="trust-item"><span class="trust-icon">⌁</span> Secure account access</div>
+    <div class="trust-item"><span class="trust-icon">◎</span> Clear digital experience</div>
+    <div class="trust-item"><span class="trust-icon">✧</span> Support when you need it</div>
+  </div>
+</div>
 
 <section id="personal">
-
-<div class="section">
-
-<div class="section-title">
-
-<h2>Personal Services</h2>
-
-<p>
-Financial solutions designed to support everyday financial
-management and longer-term goals.
-</p>
-
-</div>
-
-<div class="grid">
-
-<div class="card">
-<div class="icon">£</div>
-<h3>Current Account</h3>
-<p>
-Everyday account services for payments, transfers and
-financial management.
-</p>
-<a href="#contact" class="learn">Learn More →</a>
-</div>
-
-<div class="card">
-<div class="icon">S</div>
-<h3>Savings</h3>
-<p>
-Structured savings solutions designed around short-term
-and long-term financial objectives.
-</p>
-<a href="#contact" class="learn">Learn More →</a>
-</div>
-
-<div class="card">
-<div class="icon">P</div>
-<h3>Personal Finance</h3>
-<p>
-Financial solutions designed around eligible personal
-requirements.
-</p>
-<a href="#contact" class="learn">Learn More →</a>
-</div>
-
-<div class="card">
-<div class="icon">I</div>
-<h3>Investment Services</h3>
-<p>
-Investment-focused services for clients working toward
-longer-term financial objectives.
-</p>
-<a href="#investments" class="learn">Explore →</a>
-</div>
-
-<div class="card">
-<div class="icon">↔</div>
-<h3>International Transfers</h3>
-<p>
-Cross-border transfer services for supported international
-financial activity.
-</p>
-<a href="#international" class="learn">Learn More →</a>
-</div>
-
-<div class="card">
-<div class="icon">▣</div>
-<h3>Card Services</h3>
-<p>
-Digital access to supported payment and card-related services.
-</p>
-<a href="#contact" class="learn">Learn More →</a>
-</div>
-
-</div>
-
-</div>
-
+  <div class="section">
+    <div class="section-title"><div class="section-kicker">Personal finance</div><h2>Financial services, centred on what matters to you.</h2><p>Explore the areas where Imperium aims to make everyday financial management feel more organised, accessible and straightforward.</p></div>
+    <div class="grid">
+      <article class="card"><div class="icon">£</div><h3>Everyday accounts</h3><p>A clear place to view account information and understand your day-to-day financial activity.</p><a href="#contact" class="learn">Enquire about accounts&nbsp; ↗</a></article>
+      <article class="card"><div class="icon">↗</div><h3>Savings goals</h3><p>Explore savings-focused services and plan around the priorities that matter to you.</p><a href="#contact" class="learn">Explore savings&nbsp; ↗</a></article>
+      <article class="card"><div class="icon">⇄</div><h3>Payments & transfers</h3><p>Learn about supported payment and transfer services, subject to availability and eligibility.</p><a href="#contact" class="learn">Ask our team&nbsp; ↗</a></article>
+      <article class="card"><div class="icon">▤</div><h3>Account insights</h3><p>Access available account information and recent activity through your secure client portal.</p><a href="#" onclick="openLogin();return false" class="learn">Client portal&nbsp; ↗</a></article>
+      <article class="card"><div class="icon">◎</div><h3>Personal support</h3><p>Get in touch with our support team for help with your account or questions about our services.</p><a href="#contact" class="learn">Contact support&nbsp; ↗</a></article>
+      <article class="card"><div class="icon">✧</div><h3>Digital access</h3><p>A straightforward online experience for accessing your client account and managing your details.</p><a href="#" onclick="openLogin();return false" class="learn">Sign in securely&nbsp; ↗</a></article>
+    </div>
+  </div>
 </section>
-
 
 <section class="dark" id="business">
-
-<div class="section">
-
-<div class="section-title">
-
-<h2>Business Services</h2>
-
-<p>
-Professional financial solutions designed around business
-and organisational requirements.
-</p>
-
-</div>
-
-<div class="grid">
-
-<div class="dark-card">
-<h3>Business Accounts</h3>
-<p>
-Account solutions for managing business financial activity
-and payments.
-</p>
-</div>
-
-<div class="dark-card">
-<h3>Business Payments</h3>
-<p>
-Payment and transfer services designed around business
-operations.
-</p>
-</div>
-
-<div class="dark-card">
-<h3>Financial Services</h3>
-<p>
-Solutions supporting business financial planning and objectives.
-</p>
-</div>
-
-</div>
-
-</div>
-
+  <div class="section">
+    <div class="section-title"><div class="section-kicker">Business services</div><h2>Built for the pace and purpose of business.</h2><p>Explore business-oriented financial service areas and speak with our team about your organisation's requirements.</p></div>
+    <div class="grid">
+      <article class="dark-card"><h3>Business account services</h3><p>Account information and service options designed around business financial administration.</p></article>
+      <article class="dark-card"><h3>Payments & cash flow</h3><p>Understand available payment and transfer options for supported business needs.</p></article>
+      <article class="dark-card"><h3>Business support</h3><p>Connect with our team to discuss service availability, onboarding and next steps.</p></article>
+    </div>
+    <p class="service-note">Business services are subject to availability, eligibility, applicable terms and any required regulatory approvals.</p>
+  </div>
 </section>
-
 
 <section id="investments">
-
-<div class="section">
-
-<div class="section-title">
-
-<h2>Investments & Wealth Services</h2>
-
-<p>
-Services focused on investment planning, portfolio objectives
-and long-term financial goals.
-</p>
-
-</div>
-
-<div class="grid">
-
-<div class="card">
-<div class="icon">I</div>
-<h3>Investment Accounts</h3>
-<p>
-Investment-oriented account services for supported client
-objectives.
-</p>
-</div>
-
-<div class="card">
-<div class="icon">W</div>
-<h3>Wealth Services</h3>
-<p>
-Long-term financial planning and wealth-management support.
-</p>
-</div>
-
-<div class="card">
-<div class="icon">P</div>
-<h3>Financial Planning</h3>
-<p>
-Structured planning support for informed financial decisions.
-</p>
-</div>
-
-</div>
-
-</div>
-
+  <div class="section">
+    <div class="section-title"><div class="section-kicker">Planning & wealth</div><h2>Make room for a longer view.</h2><p>Explore planning and investment-related information with a focus on informed decisions, transparency and understanding the risks involved.</p></div>
+    <div class="grid">
+      <article class="card"><div class="icon">⌂</div><h3>Financial planning</h3><p>Consider your objectives, time horizon and financial priorities with appropriate professional guidance.</p><a href="#contact" class="learn">Make an enquiry&nbsp; ↗</a></article>
+      <article class="card"><div class="icon">◇</div><h3>Investment information</h3><p>Learn about investment-related service areas and the considerations that may apply before investing.</p><a href="#contact" class="learn">Request information&nbsp; ↗</a></article>
+      <article class="card"><div class="icon">⌁</div><h3>Long-term goals</h3><p>Explore ways to organise your financial priorities and prepare for future conversations.</p><a href="#contact" class="learn">Talk to our team&nbsp; ↗</a></article>
+    </div>
+  </div>
 </section>
 
-
-<section id="international">
-
-<div class="section">
-
-<div class="section-title">
-
-<h2>International Services</h2>
-
-<p>
-Services supporting eligible clients with cross-border
-financial activity.
-</p>
-
-</div>
-
-<div class="grid">
-
-<div class="card">
-<div class="icon">↔</div>
-<h3>International Transfers</h3>
-<p>
-Supported international payment and transfer services.
-</p>
-</div>
-
-<div class="card">
-<div class="icon">FX</div>
-<h3>Currency Services</h3>
-<p>
-Currency-related services for supported international
-transactions.
-</p>
-</div>
-
-<div class="card">
-<div class="icon">G</div>
-<h3>Global Support</h3>
-<p>
-Support for financial activity involving multiple countries.
-</p>
-</div>
-
-</div>
-
-</div>
-
+<section class="feature-band" id="international">
+  <div class="feature-layout">
+    <div class="feature-copy">
+      <div class="section-title"><div class="section-kicker">The Imperium experience</div><h2>One relationship. A more connected view.</h2><p>We are building a digital experience that brings useful account access and support into a clear, consistent environment.</p></div>
+      <a href="#contact" class="button">Speak with Imperium&nbsp; ↗</a>
+    </div>
+    <div class="feature-list">
+      <div class="feature-row"><div class="feature-number">01</div><div><h3>Clarity at every step</h3><p>Simple navigation and straightforward information help make the next step easier to understand.</p></div></div>
+      <div class="feature-row"><div class="feature-number">02</div><div><h3>Access built around clients</h3><p>Sign in to the client portal to view the account information currently available to you.</p></div></div>
+      <div class="feature-row"><div class="feature-number">03</div><div><h3>Support with a human touch</h3><p>Reach our team directly when you need assistance or want to understand a service.</p></div></div>
+      <div class="feature-row"><div class="feature-number">04</div><div><h3>International enquiries</h3><p>Ask about cross-border service availability, supported currencies and any applicable requirements.</p></div></div>
+    </div>
+  </div>
 </section>
-
 
 <section>
-
-<div class="section">
-
-<div class="section-title">
-
-<h2>Digital Security</h2>
-
-<p>
-Client access uses modern authentication and database-access
-controls.
-</p>
-
-</div>
-
-<div class="security">
-
-<div class="security-box">
-
-<h3>Security Features</h3>
-
-<ul class="security-list">
-
-<li>
-<strong>Authentication</strong>
-Client accounts are authenticated through Supabase Auth.
-</li>
-
-<li>
-<strong>Session Management</strong>
-Authenticated sessions are managed by Supabase.
-</li>
-
-<li>
-<strong>Row Level Security</strong>
-Database access is restricted using Supabase RLS policies.
-</li>
-
-<li>
-<strong>Sign Out</strong>
-Clients can securely terminate their active session.
-</li>
-
-<li>
-<strong>Database Protection</strong>
-Private service-role credentials are not exposed in the website.
-</li>
-
-<li>
-<strong>HTTPS</strong>
-The website should be served over HTTPS in production.
-</li>
-
-</ul>
-
-</div>
-
-</div>
-
-</div>
-
+  <div class="section">
+    <div class="section-title"><div class="section-kicker">Trust & technology</div><h2>Designed with care for your information.</h2><p>We are building the platform around sensible access controls and a straightforward client experience. No digital service can remove every risk, so always protect your sign-in details.</p></div>
+    <div class="security"><div class="security-box"><h3>Our digital foundations</h3><ul class="security-list">
+      <li><strong>Account authentication</strong>Client access uses a managed authentication service.</li>
+      <li><strong>Controlled data access</strong>Database access is restricted through configured permissions and row-level policies.</li>
+      <li><strong>Secure sign-in sessions</strong>Use the sign-out control when you finish using a shared device.</li>
+      <li><strong>Privacy-conscious design</strong>We aim to request and display only information needed for the client experience.</li>
+      <li><strong>Support contact</strong>Reach the official support address for account assistance.</li>
+      <li><strong>Ongoing improvement</strong>Platform controls and service information should be reviewed as the product evolves.</li>
+    </ul></div></div>
+  </div>
 </section>
-
 
 <section class="about" id="about">
-
-<div class="section">
-
-<div class="about-content">
-
-<h2>About Imperium</h2>
-
-<p>
-Imperium is focused on providing a modern and professional
-digital financial-services experience.
-</p>
-
-<p>
-Our approach centres on clarity, responsible financial planning,
-convenient digital services and client-focused support.
-</p>
-
-</div>
-
-</div>
-
+  <div class="section">
+    <div class="about-content"><div class="section-kicker">About Imperium</div><h2>A modern financial-services experience with a clear point of view.</h2><p>Imperium Finance Global is developing a digital platform focused on accessible client account information, considered service design and responsive support.</p><p>Our aim is to make the experience feel clear and dependable — from the first enquiry through to everyday use of the client portal.</p></div>
+  </div>
 </section>
-
 
 <section class="contact" id="contact">
-
-<h2>Let's Talk</h2>
-
-<p>
-Have a question about Imperium's services? Get in touch.
-</p>
-
-<a
-href="mailto:imperiumfinanceglob@outlook.com"
-class="button gold"
->
-Contact Imperium
-</a>
-
+  <div class="section-kicker">Start a conversation</div>
+  <h2>Let's move forward, together.</h2>
+  <p>Have a question about your account or want to learn more about Imperium? Our team is ready to hear from you.</p>
+  <a href="mailto:imperiumfinanceglob@outlook.com" class="button gold">Email Imperium&nbsp; ↗</a>
 </section>
 
-
 <footer>
-
-<p>
-© 2026 <strong>Imperium</strong>. All rights reserved.
-</p>
-
-<p style="margin-top:8px">
-Digital financial-services platform.
-</p>
-
+  <p><strong>IMPERIUM FINANCE GLOBAL</strong> &nbsp; © 2026. All rights reserved.</p>
+  <p>Digital financial-services platform. Services are subject to availability, eligibility and applicable terms. Nothing on this website is an offer or guarantee of a financial product or investment return. <a href="mailto:imperiumfinanceglob@outlook.com">Contact support</a></p>
 </footer>
-
 </div>
 
 
