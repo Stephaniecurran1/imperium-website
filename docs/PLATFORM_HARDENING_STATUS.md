@@ -25,8 +25,8 @@ The database reports these applied migrations:
 
 - `20261222071015_harden_admin_transaction_rpc_overloads`
 - `20261222071044_tighten_unused_admin_rpcs_and_optimize_rls`
-- `20261222072000_add_admin_read_access_to_accounts_and_transactions`
-- `20261222072200_consolidate_customer_and_admin_read_policies`
+- `20261222071444_add_admin_read_access_to_accounts_and_transactions`
+- `20261222071524_consolidate_customer_and_admin_read_policies`
 - `20261222072341_add_admin_transaction_idempotency_and_positive_amounts`
 
 Changes applied and verified:
