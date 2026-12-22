@@ -28,6 +28,7 @@ The database reports these applied migrations:
 - `20261222071444_add_admin_read_access_to_accounts_and_transactions`
 - `20261222071524_consolidate_customer_and_admin_read_policies`
 - `20261222072341_add_admin_transaction_idempotency_and_positive_amounts`
+- `20261222072758_move_security_definer_helpers_to_private_schema`
 
 Changes applied and verified:
 
@@ -41,14 +42,15 @@ Changes applied and verified:
 - Added `balance_before` to transaction records so an idempotent replay returns the original balance values.
 - Stored transaction amounts remain positive to satisfy the existing database CHECK constraint; debit/credit direction is represented by `transaction_type`. The website now renders signs from that type.
 - Revoked authenticated execution on legacy administrator credit, debit, client-list, and set-balance RPCs that the current website does not call.
-- Kept the `is_admin()` helper available to authenticated requests because the administrator RLS policy and protected administrator function depend on it.
+- Moved the SECURITY DEFINER implementation of `is_admin()` and the administrator transaction implementation into the unexposed `private` schema. The public API functions are SECURITY INVOKER wrappers; RLS policies call the private helper directly.
+- Restricted private helper and transaction-function execution to authenticated users, revoked anonymous/PUBLIC execution, and kept the internal transaction function's administrator check.
 - Rewrote five RLS policies to evaluate `auth.uid()` as a scalar subquery, removing the five corresponding RLS initialization-plan performance warnings.
 - Added administrator SELECT access to all accounts and transactions while preserving customer-only visibility. Consolidated each table's customer/admin conditions into one authenticated SELECT policy to avoid duplicate permissive-policy performance warnings. Verified the final policy definitions in `pg_policies`.
 - Added indexes for six foreign-key columns: `accounts.profile_id`, `audit_logs.actor_id`, `audit_logs.target_account_id`, `audit_logs.target_profile_id`, `audit_logs.transaction_id`, and `transactions.account_id`.
 - Verified the Auth user-created trigger is attached to `auth.users`, and the public-schema RLS event trigger is enabled.
 - Verified that anonymous execution is revoked for the privileged functions inspected. Authenticated execution remains enabled only for the active admin transaction RPC and `is_admin()` among the inspected admin functions.
 
-The current security advisor reports three warning findings: leaked-password protection is disabled, and two SECURITY DEFINER functions (`admin_create_transaction` and `is_admin()`) are callable by authenticated users. The duplicate-permissive-policy performance warnings introduced by the first admin read-policy migration were cleared by consolidating the customer/admin predicates into one policy per table. Both functions have internal admin checks or are used by admin RLS, but the exposure should be reviewed before production. Do not remove their grants without replacing the current authorization design and testing it.
+After moving the privileged implementations into the `private` schema and replacing the public functions with SECURITY INVOKER wrappers, the latest Supabase security advisor no longer reports either SECURITY DEFINER exposure. The only remaining security advisor warning is leaked-password protection, which is unavailable on the current plan. The private schema must remain excluded from the project's exposed Data API schemas; verify this in the Dashboard before production.
 
 The database changes have been applied through Supabase migrations. The new idempotency columns and index, six-argument RPC signature, and authenticated execute grant were verified after migration. No account balances or transaction records were changed during this review. Although account rows exist, they have not been verified as safe test fixtures, so the transaction RPC has not been integration-tested against them. The active RPC must not be exercised against live customer funds.
 
@@ -61,9 +63,9 @@ The automated suite checks inline JavaScript parsing, approved support email, ab
 ## Remaining security and production blockers
 
 1. Enable Supabase Auth leaked-password protection in the project's Authentication → Sign In / Providers → Email settings by turning on “Prevent use of leaked passwords”. This is an Auth dashboard configuration item; it has not been changed by the database migrations. Supabase documents that the feature is available on Pro plan and above. See https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
-2. Review whether the website's administrator transaction RPC and `is_admin()` helper should remain exposed in the public API schema. They currently have internal admin authorization checks / admin RLS use, but Supabase's advisor flags both SECURITY DEFINER functions callable by authenticated users.
+2. Verify that the `private` schema remains excluded from the exposed Data API schemas in the Supabase Dashboard.
 3. Review the restored migration files and verify that a clean staging project can apply them in order without drift or destructive side effects.
-4. Add authenticated integration tests for administrator and customer access, transaction statuses, debit limits, concurrency, replay/idempotency, and failure recovery. The new CI checks are static smoke tests only; the active RPC has not yet been integration-tested with a test account.
+4. Add authenticated integration tests for administrator and customer access, transaction statuses, debit limits, concurrency, replay/idempotency, and failure recovery. The new CI checks are static smoke tests only; the active RPC has not yet been integration-tested with a confirmed test account.
 5. Implement server-side deposit, withdrawal, and transfer workflows only after selecting and integrating licensed payment providers, with settlement, reconciliation, chargeback, limits, and failure handling.
 6. Complete identity verification/KYC, AML and sanctions screening, fraud controls, complaints handling, privacy/data-retention controls, and jurisdiction-specific legal/compliance review before accepting customers or funds.
 7. Verify production hosting, HTTPS, domain/DNS, secrets management, backups, monitoring, alerting, incident response, and deployment rollback.
