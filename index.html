@@ -760,6 +760,7 @@ color:#475467
 overflow:auto
 }
 
+.admin-date-note{font-size:12px;color:#68766f;margin-top:7px;line-height:1.6}
 .admin-notice{
 margin-top:20px;
 background:#fff9ed;
@@ -1993,6 +1994,12 @@ placeholder="0.00"
 
 
 <div class="form-group">
+<label for="adminEffectiveDate">Effective date</label>
+<input id="adminEffectiveDate" type="date" aria-describedby="adminEffectiveDateHelp">
+<p id="adminEffectiveDateHelp" class="admin-date-note">Choose the date this transaction should appear against. The system separately records when it is entered.</p>
+</div>
+
+<div class="form-group">
 
 <label for="adminDescription">
 Description
@@ -2983,8 +2990,9 @@ if(!accountIds.length) return;
 
 const {data:transactions,error} = await supabaseClient
 .from("transactions")
-.select("id,account_id,transaction_reference,transaction_type,description,amount,balance_after,status,created_at")
+.select("id,account_id,transaction_reference,transaction_type,description,amount,balance_after,status,effective_date,created_at")
 .in("account_id",accountIds)
+.order("effective_date",{ascending:false})
 .order("created_at",{ascending:false})
 .limit(100);
 
@@ -3013,7 +3021,7 @@ const positive=String(transaction.transaction_type||"").toLowerCase()!=="debit";
 return `
 <div class="transaction">
 <span><strong>${escapeHtml(transaction.description||"Account transaction")}</strong><br>
-<small style="color:#98a2b3">${escapeHtml(transaction.transaction_type||"")} · ${formatDate(transaction.created_at)} · Ref: ${escapeHtml(transaction.transaction_reference||"—")}</small></span>
+<small style="color:#98a2b3">${escapeHtml(transaction.transaction_type||"")} · ${formatDate(transaction.effective_date || transaction.created_at)} · Ref: ${escapeHtml(transaction.transaction_reference||"—")}</small></span>
 <span class="${positive?"positive":"negative"}">${positive?"+":""}${formatMoney(amount,transaction._displayCurrency)}</span>
 </div>`;
 }).join("");
@@ -3035,9 +3043,9 @@ if(!rows.length){
 showMessage("dashboardMessage","There are no transaction records available to export.","error");
 return;
 }
-const columns=["Date","Reference","Type","Description","Amount","Currency","Status"];
+const columns=["Effective date","Reference","Type","Description","Amount","Currency","Status"];
 const csv=[columns,...rows.map(t=>[
-t.created_at,t.transaction_reference||"",t.transaction_type||"",t.description||"",
+t.effective_date||t.created_at,t.transaction_reference||"",t.transaction_type||"",t.description||"",
 Math.abs(Number(t.amount)),t._displayCurrency,t.status||""
 ])].map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
 const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
@@ -3451,7 +3459,7 @@ await supabaseClient
 .from("transactions")
 
 .select(
-"id,account_id,transaction_reference,transaction_type,description,amount,balance_after,status,created_at"
+"id,account_id,transaction_reference,transaction_type,description,amount,balance_after,status,effective_date,created_at"
 )
 
 .in(
@@ -3459,6 +3467,12 @@ await supabaseClient
 accountIds
 )
 
+.order(
+"effective_date",
+{
+ascending:false
+}
+)
 .order(
 "created_at",
 {
@@ -3508,7 +3522,7 @@ document.getElementById(
 
 <tr>
 
-<th>Date</th>
+<th>Effective date</th>
 <th>Reference</th>
 <th>Description</th>
 <th>Amount</th>
@@ -3537,7 +3551,7 @@ return `
 
 <td>
 ${formatDate(
-transaction.created_at
+transaction.effective_date || transaction.created_at
 )}
 </td>
 
@@ -3615,6 +3629,14 @@ ADMIN CREATE TRANSACTION
 
 let clientTransactionRecords = [];
 
+function getLocalDateInputValue(){
+const now = new Date();
+const pad = value => String(value).padStart(2,"0");
+return now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+}
+
+document.getElementById("adminEffectiveDate").value = getLocalDateInputValue();
+
 let pendingAdminTransaction = null;
 const pendingAdminTransactionStorageKey = "imperium_pending_admin_transaction";
 
@@ -3625,6 +3647,16 @@ pendingAdminTransaction = JSON.parse(savedTransaction);
 if(!pendingAdminTransaction || !pendingAdminTransaction.key || !pendingAdminTransaction.details){
 pendingAdminTransaction = null;
 window.sessionStorage.removeItem(pendingAdminTransactionStorageKey);
+}else if(!pendingAdminTransaction.effectiveDate){
+pendingAdminTransaction.effectiveDate = getLocalDateInputValue();
+pendingAdminTransaction.details = JSON.stringify([
+pendingAdminTransaction.accountId,
+pendingAdminTransaction.type,
+pendingAdminTransaction.amount,
+pendingAdminTransaction.description,
+pendingAdminTransaction.effectiveDate
+]);
+window.sessionStorage.setItem(pendingAdminTransactionStorageKey,JSON.stringify(pendingAdminTransaction));
 }
 }
 }catch(storageError){
@@ -3674,6 +3706,8 @@ document
 .value
 .trim();
 
+const effectiveDate = document.getElementById("adminEffectiveDate").value;
+
 
 if(!accountId){
 
@@ -3716,6 +3750,11 @@ return;
 
 }
 
+if(!/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate) || effectiveDate > getLocalDateInputValue()){
+showMessage("adminMessage","Choose a valid effective date that is not in the future.","error");
+return;
+}
+
 
 /*
 IMPORTANT:
@@ -3743,7 +3782,8 @@ const requestDetails = JSON.stringify([
 accountId,
 type,
 amount,
-description
+description,
+effectiveDate
 ]);
 
 if(pendingAdminTransaction && pendingAdminTransaction.details !== requestDetails){
@@ -3751,6 +3791,7 @@ document.getElementById("adminAccount").value = pendingAdminTransaction.accountI
 document.getElementById("adminTransactionType").value = pendingAdminTransaction.type;
 document.getElementById("adminAmount").value = pendingAdminTransaction.amount;
 document.getElementById("adminDescription").value = pendingAdminTransaction.description;
+document.getElementById("adminEffectiveDate").value = pendingAdminTransaction.effectiveDate || getLocalDateInputValue();
 showMessage(
 "adminMessage",
 "A previous transaction request is awaiting confirmation. Its original details have been restored; submit again to safely retry it.",
@@ -3767,6 +3808,7 @@ accountId,
 type,
 amount,
 description,
+effectiveDate,
 key:window.crypto.randomUUID()
 };
 window.sessionStorage.setItem(
@@ -3791,13 +3833,15 @@ data,
 error
 } =
 await supabaseClient.rpc(
-"admin_create_transaction",
+"admin_create_transaction_with_effective_date",
 {
 p_account_id:accountId,
 p_amount:Math.abs(amount),
 p_transaction_type:type,
 p_description:description,
-p_idempotency_key:pendingAdminTransaction.key
+p_status:"completed",
+p_idempotency_key:pendingAdminTransaction.key,
+p_effective_date:effectiveDate
 }
 );
 
@@ -3835,6 +3879,8 @@ document.getElementById(
 document.getElementById(
 "adminDescription"
 ).value="";
+
+document.getElementById("adminEffectiveDate").value = getLocalDateInputValue();
 
 
 await loadAdminData();
