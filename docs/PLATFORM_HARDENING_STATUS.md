@@ -36,6 +36,7 @@ Changes applied and verified:
 - Hardened the active administrator transaction function: it requires an authenticated administrator, validates account/type/amount/description/status, locks the account row, prevents negative debits, writes an audit record, and changes the balance only for `completed` transactions. Pending, failed, and reversed records do not alter the account balance.
 - The active RPC defaults `p_status` to `completed` and requires a UUID idempotency key from the website.
 - Added a unique partial index on transaction idempotency keys and an advisory transaction lock so concurrent retries using the same key are serialised.
+- The browser persists the pending key and request details in tab-scoped session storage across page reloads. If the form differs from a pending request, the original details are restored before retrying.
 - A repeated request with the same key and identical details returns the original transaction result; reusing a key with different details is rejected.
 - Added `balance_before` to transaction records so an idempotent replay returns the original balance values.
 - Stored transaction amounts remain positive to satisfy the existing database CHECK constraint; debit/credit direction is represented by `transaction_type`. The website now renders signs from that type.
