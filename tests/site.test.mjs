@@ -42,6 +42,6 @@ test("auth-state callback does not await database work under the auth lock", () 
   const callbackEnd = html.indexOf("\n);", callbackStart);
   assert.notEqual(callbackEnd, -1, "auth-state listener should close");
   const callback = html.slice(callbackStart, callbackEnd);
-  assert.doesNotMatch(callback, /\bawait\b/);
+  assert.doesNotMatch(callback.replace(/\/\/.*$/gm, ""), /\bawait\b/);
   assert.match(callback, /setTimeout\(\(\) => \{ loadDashboard\(\); \}, 0\)/);
 });
