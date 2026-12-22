@@ -9,6 +9,9 @@ This document records checks completed against the repository and connected Supa
 ### Website changes committed on this branch
 
 - Confirmed the public contact link uses `imperiumfinanceglob@outlook.com`; the old placeholder is absent.
+- Added a client password-recovery request screen and password-update screen using Supabase Auth; recovery requests use a generic response to avoid confirming whether an email has an account.
+- Pinned the browser-loaded Supabase JavaScript client to exact version `2.102.0` rather than the moving major-version CDN tag.
+- Added static smoke tests for password recovery and the pinned client version.
 - Deferred dashboard loading out of the Supabase auth-state callback so it does not await database requests while the auth event lock is held.
 - Removed the duplicate initial `getSession()` bootstrap; the `INITIAL_SESSION` event is the single session bootstrap path.
 - Made client and administrator transaction amounts use the currency of the related account rather than always formatting as GBP.
@@ -62,13 +65,14 @@ The automated suite checks inline JavaScript parsing, approved support email, ab
 
 ## Remaining security and production blockers
 
-1. Enable Supabase Auth leaked-password protection in the project's Authentication → Sign In / Providers → Email settings by turning on “Prevent use of leaked passwords”. This is an Auth dashboard configuration item; it has not been changed by the database migrations. Supabase documents that the feature is available on Pro plan and above. See https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
-2. Verify that the `private` schema remains excluded from the exposed Data API schemas in the Supabase Dashboard.
-3. Review the restored migration files and verify that a clean staging project can apply them in order without drift or destructive side effects.
-4. Add authenticated integration tests for administrator and customer access, transaction statuses, debit limits, concurrency, replay/idempotency, and failure recovery. The new CI checks are static smoke tests only; the active RPC has not yet been integration-tested with a confirmed test account.
-5. Implement server-side deposit, withdrawal, and transfer workflows only after selecting and integrating licensed payment providers, with settlement, reconciliation, chargeback, limits, and failure handling.
-6. Complete identity verification/KYC, AML and sanctions screening, fraud controls, complaints handling, privacy/data-retention controls, and jurisdiction-specific legal/compliance review before accepting customers or funds.
-7. Verify production hosting, HTTPS, domain/DNS, secrets management, backups, monitoring, alerting, incident response, and deployment rollback.
+1. Configure the deployed website origin as an allowed Supabase Auth redirect URL and verify the password-reset email template/SMTP delivery. The new recovery flow is implemented in code but cannot be confirmed end-to-end until the redirect allowlist and email delivery are configured and tested.
+2. Enable Supabase Auth leaked-password protection in the project's Authentication → Sign In / Providers → Email settings by turning on “Prevent use of leaked passwords”. This is an Auth dashboard configuration item; it has not been changed by the database migrations. Supabase documents that the feature is available on Pro plan and above. See https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
+3. Verify that the `private` schema remains excluded from the exposed Data API schemas in the Supabase Dashboard.
+4. Review the restored migration files and verify that a clean staging project can apply them in order without drift or destructive side effects.
+5. Add authenticated integration tests for administrator and customer access, transaction statuses, debit limits, concurrency, replay/idempotency, and failure recovery. The new CI checks are static smoke tests only; the active RPC has not yet been integration-tested with a confirmed test account.
+6. Implement server-side deposit, withdrawal, and transfer workflows only after selecting and integrating licensed payment providers, with settlement, reconciliation, chargeback, limits, and failure handling.
+7. Complete identity verification/KYC, AML and sanctions screening, fraud controls, complaints handling, privacy/data-retention controls, and jurisdiction-specific legal/compliance review before accepting customers or funds.
+8. Verify production hosting, HTTPS, domain/DNS, secrets management, backups, monitoring, alerting, incident response, and deployment rollback.
 
 ## Edge Function
 
