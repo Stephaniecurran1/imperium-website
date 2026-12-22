@@ -3553,6 +3553,18 @@ await loadDashboard();
 }
 catch(error){
 
+// A database error means the RPC transaction rolled back. Clear the key
+// so the administrator can correct the rejected request. Keep it for
+// transport failures where the commit outcome may be unknown.
+if(error && error.code){
+pendingAdminTransaction = null;
+try{
+window.sessionStorage.removeItem(pendingAdminTransactionStorageKey);
+}catch(storageError){
+console.warn("Unable to clear rejected transaction request:", storageError);
+}
+}
+
 console.error(
 "Administrative transaction error:",
 error
