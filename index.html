@@ -2604,10 +2604,9 @@ async function checkAdminAccess(user){
 
 adminButton.style.display="none";
 
-adminSection.classList.remove("show");
-
-
 if(!user || !user.id){
+
+adminSection.classList.remove("show");
 
 return false;
 
