@@ -29,6 +29,9 @@ test("administrator transaction requests use the protected RPC and positive amou
   assert.match(html, /p_transaction_type\s*:\s*type/);
   assert.match(html, /p_idempotency_key\s*:\s*pendingAdminTransaction\.key/);
   assert.match(html, /window\.crypto\.randomUUID\(\)/);
+  assert.match(html, /window\.sessionStorage\.setItem\(/);
+  assert.match(html, /window\.sessionStorage\.getItem\(/);
+  assert.match(html, /window\.sessionStorage\.removeItem\(/);
 });
 
 test("transaction amounts are displayed using transaction type, not signed storage", () => {
