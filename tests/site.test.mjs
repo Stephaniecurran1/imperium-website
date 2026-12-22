@@ -123,3 +123,16 @@ test("customer-facing support, complaints, privacy and terms are available", () 
     assert.match(html, new RegExp('id="' + id + '"'));
   }
 });
+
+
+test("administrator client management is present and uses the protected Profile table", () => {
+  assert.match(html, /id="adminClientManagement"/);
+  assert.match(html, /id="adminClientSearch"/);
+  assert.match(html, /async function loadAdminClients\s*\(/);
+  assert.match(html, /\.from\("Profile"\)/);
+  assert.match(html, /function filterAdminClients\s*\(/);
+  assert.match(html, /function showAdminClientDetail\s*\(/);
+  assert.match(html, /adminAccountRecords\.filter\(account => account\.profile_id === profileId\)/);
+  assert.match(html, /Read-only view/);
+  assert.doesNotMatch(html, /\.from\("admin_users"\)|\.from\("audit_logs"\)/);
+});
