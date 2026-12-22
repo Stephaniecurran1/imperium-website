@@ -57,7 +57,7 @@ begin
   if auth.uid() is null or not private.is_admin() then
     raise exception 'Administrator authorization required';
   end if;
-  if p_status not in ('in_review','verified','rejected') then
+  if p_status is null or p_status not in ('in_review','verified','rejected') then
     raise exception 'Choose a valid verification review status';
   end if;
   if char_length(coalesce(p_review_note,'')) > 500 then
@@ -117,8 +117,8 @@ begin
     )
   );
 
-  -- Intentionally do not change accounts.status: a separate service/provider
-  -- activation process is required before any account can be represented as active.
+  -- Intentionally leave accounts.status = 'pending_activation': a separate
+  -- service/provider activation process is required before any account can be active.
   return v_review;
 end;
 $function$;
