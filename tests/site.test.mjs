@@ -140,6 +140,7 @@ test("administrator client management is present and uses the protected Profile 
  
 test("administrator can set an effective date while preserving the actual entry timestamp", () => {
   assert.match(html, /id="adminEffectiveDate" type="date"/);
+  assert.match(html, /admin_create_transaction_with_effective_date/);
   assert.match(html, /p_effective_date:effectiveDate/);
   assert.match(html, /effective_date \\|\\| transaction\\.created_at/);
   assert.match(html, /effectiveDate > getLocalDateInputValue\\(\\)/);
