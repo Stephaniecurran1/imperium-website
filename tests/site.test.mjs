@@ -80,6 +80,12 @@ test("public privileged RPC wrappers use invoker security and private implementa
   assert.match(migration, /create or replace function public\.is_admin[\s\S]*?security invoker/i);
 });
 
+test("administrator authorization uses the protected is_admin RPC, not the unexposed admin_users table", () => {
+  assert.match(html, /supabaseClient\.rpc\("is_admin"\)/);
+  assert.match(html, /if\(\s*data\s*===\s*true\s*\)/);
+  assert.doesNotMatch(html, /\.from\("admin_users"\)/);
+});
+
 test("administrator dashboard reads are present for accounts and transactions", () => {
   assert.match(html, /async function loadAdminData\s*\(/);
   assert.match(html, /async function loadAdminTransactions\s*\(/);

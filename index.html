@@ -2611,18 +2611,7 @@ const {
 data,
 error
 } =
-await supabaseClient
-
-.from("admin_users")
-
-.select("user_id")
-
-.eq(
-"user_id",
-user.id
-)
-
-.maybeSingle();
+await supabaseClient.rpc("is_admin");
 
 
 if(error){
@@ -2637,10 +2626,7 @@ return false;
 }
 
 
-if(
-data &&
-data.user_id === user.id
-){
+if(data === true){
 
 adminButton.style.display=
 "inline-block";
