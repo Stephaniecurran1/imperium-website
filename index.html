@@ -1107,6 +1107,13 @@ footer a{color:#d9c18f}
 .application-reject{background:#8d3e35;color:#fff}
 @media(max-width:760px){.application-form-grid{grid-template-columns:1fr}}
 
+.verification-panel{display:grid;gap:8px;min-width:230px;padding:10px;border:1px solid var(--line);border-radius:7px;background:#fbfaf6}
+.verification-panel>strong{font-size:12px;color:var(--ink)}
+.verification-check{display:flex;align-items:center;gap:7px;font-size:11px;color:#526158}
+.verification-panel select,.verification-panel textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:5px;background:#fff;font:inherit;font-size:12px}
+.verification-panel textarea{min-height:58px;resize:vertical}
+.verification-panel small{font-size:10px;color:var(--muted);line-height:1.5}
+
 /* ADMIN CLIENT MANAGEMENT */
 .admin-client-toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:18px 0}
 .admin-client-toolbar input{flex:1;min-width:220px;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
@@ -2937,8 +2944,22 @@ async function loadAccountApplicationState(user){
     status.textContent="Your "+latest.account_type+" account application ("+latest.currency+") was received on "+date+" and is awaiting review.";
     form.classList.add("hidden");
   }else if(latest.status==="approved"){
+    const {data:review,error:reviewError}=await supabaseClient.from("account_verification_reviews")
+      .select("status,identity_confirmed,address_confirmed,contact_confirmed,application_details_confirmed,review_note,updated_at")
+      .eq("application_id",latest.id).maybeSingle();
     status.className="application-status approved";
-    status.textContent="Your application was approved. An account record has been created and is pending activation while the required checks and service arrangements are completed. No account number or payment access is available yet.";
+    if(reviewError){
+      console.error("Verification review status could not be loaded:",reviewError);
+      status.textContent="Your application was approved. Verification review status is temporarily unavailable. Your account remains pending activation.";
+    }else if(!review){
+      status.textContent="Your application was approved. Verification review has not started. Your account remains pending activation; no account number or payment access is available.";
+    }else if(review.status==="verified"){
+      status.textContent="The internal verification review has been marked complete. Service activation is still pending and no account number or payment access is available yet.";
+    }else if(review.status==="rejected"){
+      status.textContent="Your application requires further verification review. Please contact support at imperiumfinanceglob@outlook.com. Your account remains pending activation.";
+    }else{
+      status.textContent="Your application was approved and verification review is in progress. Your account remains pending activation; no account number or payment access is available yet.";
+    }
     form.classList.add("hidden");
   }else{
     status.className="application-status rejected";
@@ -3324,22 +3345,55 @@ async function loadAdminClients(accounts){
 async function loadAdminApplications(){
   const container=document.getElementById("adminApplicationsList");
   const {data:applications,error}=await supabaseClient.from("account_applications")
-    .select("id,applicant_id,full_name,phone,country,account_type,currency,status,created_at")
+    .select("id,applicant_id,full_name,phone,country,account_type,currency,status,created_account_id,created_at")
     .order("created_at",{ascending:true}).limit(100);
   if(error) throw error;
   if(!applications?.length){
     container.innerHTML='<p style="color:#667085;padding:12px">There are no account applications to review.</p>';
     return;
   }
-  container.innerHTML='<table class="admin-table"><thead><tr><th>Applicant</th><th>Contact</th><th>Request</th><th>Submitted</th><th>Status</th><th>Review</th></tr></thead><tbody>'+
-    applications.map(app=>'<tr><td>'+escapeHtml(app.full_name)+'<br><small>'+escapeHtml(app.country)+'</small></td>'+
-    '<td>'+escapeHtml(app.phone)+'</td><td>'+escapeHtml(app.account_type)+' · '+escapeHtml(app.currency)+'</td>'+
-    '<td>'+escapeHtml(formatDate(app.created_at))+'</td><td><span class="status-pill">'+escapeHtml(app.status)+'</span></td><td>'+
-    (app.status==="pending"?'<input class="application-review-note" id="applicationNote-'+escapeHtml(app.id)+'" maxlength="500" placeholder="Optional review note" aria-label="Review note">'+
-    '<div class="application-actions" style="margin-top:7px"><button class="application-approve" type="button" onclick="reviewAccountApplication(\''+escapeHtml(app.id)+'\',\'approved\')">Approve</button>'+
-    '<button class="application-reject" type="button" onclick="reviewAccountApplication(\''+escapeHtml(app.id)+'\',\'rejected\')">Decline</button></div>':
-    (app.status==="approved"?"Approved — pending activation":"Declined"))+'</td></tr>').join('')+
-    '</tbody></table>';
+  const approvedIds=applications.filter(app=>app.status==="approved").map(app=>app.id);
+  let reviews=[];
+  if(approvedIds.length){
+    const {data,error:reviewError}=await supabaseClient.from("account_verification_reviews")
+      .select("application_id,status,identity_confirmed,address_confirmed,contact_confirmed,application_details_confirmed,review_note,updated_at")
+      .in("application_id",approvedIds);
+    if(reviewError) throw reviewError;
+    reviews=data||[];
+  }
+  const reviewByApplication=new Map(reviews.map(review=>[review.application_id,review]));
+  container.innerHTML='<p class="portal-hint">Record checks completed through an appropriate external process. Do not upload or store identity documents here. This checklist is an internal record, not proof of regulatory KYC/AML compliance.</p>'+
+    '<table class="admin-table"><thead><tr><th>Applicant</th><th>Contact</th><th>Request</th><th>Submitted</th><th>Status</th><th>Review / verification</th></tr></thead><tbody>'+
+    applications.map(app=>{
+      let controls="";
+      if(app.status==="pending"){
+        controls='<input class="application-review-note" id="applicationNote-'+escapeHtml(app.id)+'" maxlength="500" placeholder="Optional review note" aria-label="Optional review note">'+
+        '<div class="application-actions" style="margin-top:7px"><button class="application-approve" type="button" onclick="reviewAccountApplication(\''+escapeHtml(app.id)+'\',\'approved\')">Approve</button>'+
+        '<button class="application-reject" type="button" onclick="reviewAccountApplication(\''+escapeHtml(app.id)+'\',\'rejected\')">Decline</button></div>';
+      }else if(app.status==="approved"){
+        const review=reviewByApplication.get(app.id)||{};
+        const check=(key,label)=>'<label class="verification-check"><input type="checkbox" id="verify-'+key+'-'+escapeHtml(app.id)+'" '+(review[key]?'checked':'')+'> '+label+'</label>';
+        controls='<div class="verification-panel"><strong>Verification checklist</strong>'+
+          check("identity_confirmed","Identity reviewed")+
+          check("address_confirmed","Address reviewed")+
+          check("contact_confirmed","Contact details confirmed")+
+          check("application_details_confirmed","Application details checked")+
+          '<select id="verificationStatus-'+escapeHtml(app.id)+'" aria-label="Verification review status">'+
+          '<option value="in_review" '+(review.status==="in_review"||!review.status?'selected':'')+'>In review</option>'+
+          '<option value="verified" '+(review.status==="verified"?'selected':'')+'>Review complete</option>'+
+          '<option value="rejected" '+(review.status==="rejected"?'selected':'')+'>Further information required</option></select>'+
+          '<textarea id="verificationNote-'+escapeHtml(app.id)+'" maxlength="500" placeholder="Internal review note (no document numbers or sensitive details)">'+escapeHtml(review.review_note||"")+'</textarea>'+
+          '<button class="application-approve" type="button" onclick="saveAccountVerification(\''+escapeHtml(app.id)+'\')">Save verification review</button>'+
+          '<small>Account remains pending activation after this review.</small></div>';
+      }else{
+        controls="Declined";
+      }
+      return '<tr><td>'+escapeHtml(app.full_name)+'<br><small>'+escapeHtml(app.country)+'</small></td>'+
+        '<td>'+escapeHtml(app.phone)+'</td><td>'+escapeHtml(app.account_type)+' · '+escapeHtml(app.currency)+'</td>'+
+        '<td>'+escapeHtml(formatDate(app.created_at))+'</td><td><span class="status-pill">'+escapeHtml(app.status)+'</span>'+
+        (app.status==="approved"&&reviewByApplication.has(app.id)?'<br><small>'+escapeHtml(reviewByApplication.get(app.id).status)+'</small>':'')+
+        '</td><td>'+controls+'</td></tr>';
+    }).join('')+'</tbody></table>';
 }
 
 async function reviewAccountApplication(applicationId,decision){
@@ -3357,6 +3411,38 @@ async function reviewAccountApplication(applicationId,decision){
   }catch(error){
     console.error("Application review failed:",error);
     showMessage("adminMessage",error.message||"Unable to review this application.","error");
+  }
+}
+
+async function saveAccountVerification(applicationId){
+  const value=id=>document.getElementById(id+"-"+applicationId)?.checked===true;
+  const reviewStatus=document.getElementById("verificationStatus-"+applicationId)?.value||"in_review";
+  const note=document.getElementById("verificationNote-"+applicationId)?.value.trim()||null;
+  const checks={
+    identity_confirmed:value("verify-identity_confirmed"),
+    address_confirmed:value("verify-address_confirmed"),
+    contact_confirmed:value("verify-contact_confirmed"),
+    application_details_confirmed:value("verify-application_details_confirmed")
+  };
+  if(reviewStatus==="verified"&&!Object.values(checks).every(Boolean)){
+    showMessage("adminMessage","Complete all four review checks before marking verification review complete.","error");
+    return;
+  }
+  try{
+    const {error}=await supabaseClient.rpc("admin_update_account_verification",{
+      p_application_id:applicationId,p_status:reviewStatus,
+      p_identity_confirmed:checks.identity_confirmed,
+      p_address_confirmed:checks.address_confirmed,
+      p_contact_confirmed:checks.contact_confirmed,
+      p_application_details_confirmed:checks.application_details_confirmed,
+      p_review_note:note
+    });
+    if(error) throw error;
+    showMessage("adminMessage","Verification review saved. The account remains pending activation.","success");
+    await loadAdminData();
+  }catch(error){
+    console.error("Verification review update failed:",error);
+    showMessage("adminMessage",error.message||"Unable to save verification review.","error");
   }
 }
 
