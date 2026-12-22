@@ -3329,6 +3329,20 @@ ADMIN CREATE TRANSACTION
 ========================================================= */
 
 let pendingAdminTransaction = null;
+const pendingAdminTransactionStorageKey = "imperium_pending_admin_transaction";
+
+try{
+const savedTransaction = window.sessionStorage.getItem(pendingAdminTransactionStorageKey);
+if(savedTransaction){
+pendingAdminTransaction = JSON.parse(savedTransaction);
+if(!pendingAdminTransaction || !pendingAdminTransaction.key || !pendingAdminTransaction.details){
+pendingAdminTransaction = null;
+window.sessionStorage.removeItem(pendingAdminTransactionStorageKey);
+}
+}
+}catch(storageError){
+console.warn("Unable to restore pending transaction request:", storageError);
+}
 
 async function adminCreateTransaction(){
 
@@ -3445,11 +3459,42 @@ amount,
 description
 ]);
 
-if(!pendingAdminTransaction || pendingAdminTransaction.details !== requestDetails){
+if(pendingAdminTransaction && pendingAdminTransaction.details !== requestDetails){
+document.getElementById("adminAccount").value = pendingAdminTransaction.accountId;
+document.getElementById("adminTransactionType").value = pendingAdminTransaction.type;
+document.getElementById("adminAmount").value = pendingAdminTransaction.amount;
+document.getElementById("adminDescription").value = pendingAdminTransaction.description;
+showMessage(
+"adminMessage",
+"A previous transaction request is awaiting confirmation. Its original details have been restored; submit again to safely retry it.",
+"error"
+);
+return;
+}
+
+if(!pendingAdminTransaction){
+try{
 pendingAdminTransaction = {
 details:requestDetails,
+accountId,
+type,
+amount,
+description,
 key:window.crypto.randomUUID()
 };
+window.sessionStorage.setItem(
+pendingAdminTransactionStorageKey,
+JSON.stringify(pendingAdminTransaction)
+);
+}catch(storageError){
+pendingAdminTransaction = null;
+showMessage(
+"adminMessage",
+"Secure retry protection is unavailable in this browser session. Enable session storage and try again.",
+"error"
+);
+return;
+}
 }
 
 try{
@@ -3481,6 +3526,7 @@ throw new Error("The transaction was not confirmed by the database.");
 }
 
 pendingAdminTransaction = null;
+window.sessionStorage.removeItem(pendingAdminTransactionStorageKey);
 
 
 showMessage(
