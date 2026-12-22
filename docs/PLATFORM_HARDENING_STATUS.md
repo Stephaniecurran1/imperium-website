@@ -19,7 +19,7 @@ This document records checks completed against the repository and connected Supa
 
 ## Supabase verification and changes
 
-The connected project `cicaewedvqhzyiuhvpsg` is currently `ACTIVE_HEALTHY` on PostgreSQL 17. The five public application tables have RLS enabled. The application tables were previously observed to have no client/account/transaction rows. A further applied migration now adds administrator-only SELECT policies to `accounts` and `transactions`, using the existing `is_admin()` check, so the administrator dashboard can list all accounts and related transactions while ordinary customers remain restricted to their own rows.
+The connected project `cicaewedvqhzyiuhvpsg` is currently `ACTIVE_HEALTHY` on PostgreSQL 17. The five public application tables have RLS enabled. The latest read-only count found 3 account rows and 1 profile row, with 0 transaction rows and 0 audit rows. These existing account records were not inspected for personal details or used as test fixtures because their test/live status is unknown. A further applied migration adds administrator-only SELECT access to `accounts` and `transactions`, using the existing `is_admin()` check, so the administrator dashboard can list all accounts and related transactions while ordinary customers remain restricted to their own rows.
 
 The database reports these applied migrations:
 
@@ -50,7 +50,7 @@ Changes applied and verified:
 
 The current security advisor reports three warning findings: leaked-password protection is disabled, and two SECURITY DEFINER functions (`admin_create_transaction` and `is_admin()`) are callable by authenticated users. The duplicate-permissive-policy performance warnings introduced by the first admin read-policy migration were cleared by consolidating the customer/admin predicates into one policy per table. Both functions have internal admin checks or are used by admin RLS, but the exposure should be reviewed before production. Do not remove their grants without replacing the current authorization design and testing it.
 
-The database changes have been applied through Supabase migrations. The new idempotency columns and index, six-argument RPC signature, and authenticated execute grant were verified after migration. No account balances or transaction records were changed during this review. The transaction RPC has not been integration-tested against a test account; no such test account/data is available in this project. The active RPC must not be exercised against live customer funds.
+The database changes have been applied through Supabase migrations. The new idempotency columns and index, six-argument RPC signature, and authenticated execute grant were verified after migration. No account balances or transaction records were changed during this review. Although account rows exist, they have not been verified as safe test fixtures, so the transaction RPC has not been integration-tested against them. The active RPC must not be exercised against live customer funds.
 
 ## Repository reproducibility and automated tests
 
