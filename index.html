@@ -2783,13 +2783,11 @@ transactions
 transaction => {
 
 const amount =
-Number(
-transaction.amount
-);
+Math.abs(Number(transaction.amount));
 
 
 const positive =
-amount >= 0;
+String(transaction.transaction_type || "").toLowerCase() !== "debit";
 
 
 return `
@@ -3243,9 +3241,10 @@ transactions
 transaction => {
 
 const amount =
-Number(
-transaction.amount
-);
+Math.abs(Number(transaction.amount));
+
+const positive =
+String(transaction.transaction_type || "").toLowerCase() !== "debit";
 
 return `
 
@@ -3328,6 +3327,8 @@ transaction.status ||
 /* =========================================================
 ADMIN CREATE TRANSACTION
 ========================================================= */
+
+let pendingAdminTransaction = null;
 
 async function adminCreateTransaction(){
 
@@ -3437,6 +3438,20 @@ Do not put a service-role key in this file.
 */
 
 
+const requestDetails = JSON.stringify([
+accountId,
+type,
+amount,
+description
+]);
+
+if(!pendingAdminTransaction || pendingAdminTransaction.details !== requestDetails){
+pendingAdminTransaction = {
+details:requestDetails,
+key:window.crypto.randomUUID()
+};
+}
+
 try{
 
 const {
@@ -3449,7 +3464,8 @@ await supabaseClient.rpc(
 p_account_id:accountId,
 p_amount:Math.abs(amount),
 p_transaction_type:type,
-p_description:description
+p_description:description,
+p_idempotency_key:pendingAdminTransaction.key
 }
 );
 
@@ -3459,6 +3475,12 @@ if(error){
 throw error;
 
 }
+
+if(!data || data.success !== true){
+throw new Error("The transaction was not confirmed by the database.");
+}
+
+pendingAdminTransaction = null;
 
 
 showMessage(
