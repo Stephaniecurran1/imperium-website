@@ -1091,6 +1091,22 @@ footer a{color:#d9c18f}
 @media(max-width:760px){.portal-profile-grid{grid-template-columns:1fr}.profile-detail{align-items:flex-start}}
 
 
+/* CUSTOMER ACCOUNT APPLICATIONS */
+.account-application-card{margin:0 0 22px}
+.application-heading-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.application-heading-row h3{margin-bottom:5px}
+.application-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin-top:18px}
+.application-status{padding:12px 14px;border-radius:6px;background:#f3f4ef;border:1px solid #e3e6dc;color:#4c5b50;font-size:13px;margin:14px 0}
+.application-status.pending{background:#fff8e9;border-color:#ead9b4;color:#705521}
+.application-status.approved{background:#edf7ef;border-color:#c9dfcd;color:#2d6740}
+.application-status.rejected{background:#fff1ef;border-color:#edcfca;color:#8b3e35}
+.application-review-note{width:100%;min-width:150px;padding:8px;border:1px solid var(--line);border-radius:5px;font:inherit;font-size:12px}
+.application-actions{display:flex;gap:7px;flex-wrap:wrap}
+.application-actions button{border:0;border-radius:4px;padding:8px 10px;font-size:11px;font-weight:800;cursor:pointer}
+.application-approve{background:#244b39;color:#fff}
+.application-reject{background:#8d3e35;color:#fff}
+@media(max-width:760px){.application-form-grid{grid-template-columns:1fr}}
+
 /* ADMIN CLIENT MANAGEMENT */
 .admin-client-toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:18px 0}
 .admin-client-toolbar input{flex:1;min-width:220px;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
@@ -1683,6 +1699,22 @@ Sign Out
   <a href="#portal-services">Account services</a>
   <a href="#portal-help">Help & security</a>
 </div>
+<section class="portal-profile-card account-application-card" aria-labelledby="application-heading" id="account-application">
+  <div class="application-heading-row"><div><h3 id="application-heading">Open an account</h3><p class="portal-hint">Submit an application for review. Any account created after approval remains pending activation until the required checks and service arrangements are complete.</p></div><span class="status-pill">Application centre</span></div>
+  <div id="accountApplicationStatus" class="application-status" role="status" aria-live="polite">Checking your application status…</div>
+  <form id="accountApplicationForm" onsubmit="submitAccountApplication(event)">
+    <div class="application-form-grid">
+      <div class="form-group"><label for="applicationFullName">Full legal name</label><input id="applicationFullName" type="text" maxlength="120" autocomplete="name" required></div>
+      <div class="form-group"><label for="applicationPhone">Phone number</label><input id="applicationPhone" type="tel" maxlength="40" autocomplete="tel" required></div>
+      <div class="form-group"><label for="applicationCountry">Country of residence</label><input id="applicationCountry" type="text" maxlength="80" autocomplete="country-name" required></div>
+      <div class="form-group"><label for="applicationAccountType">Account type requested</label><select id="applicationAccountType" required><option value="current">Current account</option><option value="savings">Savings account</option><option value="investment">Investment account</option></select></div>
+      <div class="form-group"><label for="applicationCurrency">Preferred currency</label><select id="applicationCurrency" required><option value="GBP">GBP — Pound sterling</option><option value="EUR">EUR — Euro</option><option value="USD">USD — US dollar</option></select></div>
+    </div>
+    <p class="portal-hint">Please provide accurate contact details. Do not submit passwords, card details or identity documents in this form. Further verification may be requested through an appropriate secure process.</p>
+    <button class="button gold" id="accountApplicationSubmit" type="submit">Submit application</button>
+  </form>
+</section>
+
 <div class="portal-profile-grid">
   <section class="portal-profile-card" aria-labelledby="profile-heading">
     <h3 id="profile-heading">Your profile</h3>
@@ -1909,6 +1941,12 @@ the protected audit system.
 
 
 <!-- ADMIN CLIENT MANAGEMENT -->
+<div class="admin-card" style="margin-top:20px" id="adminAccountApplications">
+  <h4>Account applications</h4>
+  <p>Review customer requests. Approval creates a zero-balance account record in pending activation; it does not create an external bank account or activate payment services.</p>
+  <div id="adminApplicationsList" class="admin-table-wrap"><p class="spinner-text">Loading applications…</p></div>
+</div>
+
 <div class="admin-card" style="margin-top:20px" id="adminClientManagement">
   <h4>Client management</h4>
   <p>Search registered client profiles and inspect their linked account records. This workspace is read-only for profile and account administration.</p>
@@ -2772,6 +2810,8 @@ document.getElementById("profileEmail").textContent=user.email||"Not available";
 document.getElementById("profileVerification").textContent=user.email_confirmed_at?"Verified":"Not verified";
 document.getElementById("profileCreated").textContent=user.created_at?formatDate(user.created_at):"—";
 
+await loadAccountApplicationState(user);
+
 
 const isAdmin =
 await checkAdminAccess(user);
@@ -2864,6 +2904,76 @@ message.className =
 
 }
 
+
+/* =========================================================
+CUSTOMER ACCOUNT APPLICATIONS
+========================================================= */
+async function loadAccountApplicationState(user){
+  const form=document.getElementById("accountApplicationForm");
+  const status=document.getElementById("accountApplicationStatus");
+  if(!form||!status||!user) return;
+  form.reset();
+  document.getElementById("applicationFullName").value=user.user_metadata?.full_name||"";
+  const {data,error}=await supabaseClient.from("account_applications")
+    .select("id,full_name,account_type,currency,status,decision_note,created_account_id,created_at,reviewed_at")
+    .eq("applicant_id",user.id).order("created_at",{ascending:false}).limit(1);
+  if(error){
+    console.error("Account application status could not be loaded:",error);
+    status.className="application-status";
+    status.textContent="Your application status is temporarily unavailable. Please try again later.";
+    form.classList.add("hidden");
+    return;
+  }
+  const latest=data?.[0];
+  if(!latest){
+    status.className="application-status";
+    status.textContent="You have not submitted an account application yet.";
+    form.classList.remove("hidden");
+    return;
+  }
+  const date=formatDate(latest.created_at);
+  if(latest.status==="pending"){
+    status.className="application-status pending";
+    status.textContent="Your "+latest.account_type+" account application ("+latest.currency+") was received on "+date+" and is awaiting review.";
+    form.classList.add("hidden");
+  }else if(latest.status==="approved"){
+    status.className="application-status approved";
+    status.textContent="Your application was approved. An account record has been created and is pending activation while the required checks and service arrangements are completed. No account number or payment access is available yet.";
+    form.classList.add("hidden");
+  }else{
+    status.className="application-status rejected";
+    status.textContent="Your previous application was not approved."+ (latest.decision_note?" Review note: "+latest.decision_note:"") +" You may submit a new application with updated information.";
+    form.classList.remove("hidden");
+  }
+}
+
+async function submitAccountApplication(event){
+  event.preventDefault();
+  const button=document.getElementById("accountApplicationSubmit");
+  const status=document.getElementById("accountApplicationStatus");
+  const values={
+    p_full_name:document.getElementById("applicationFullName").value.trim(),
+    p_phone:document.getElementById("applicationPhone").value.trim(),
+    p_country:document.getElementById("applicationCountry").value.trim(),
+    p_account_type:document.getElementById("applicationAccountType").value,
+    p_currency:document.getElementById("applicationCurrency").value
+  };
+  button.disabled=true;button.textContent="Submitting…";
+  try{
+    const {error}=await supabaseClient.rpc("submit_account_application",values);
+    if(error) throw error;
+    status.className="application-status pending";
+    status.textContent="Your application has been submitted and is awaiting administrator review.";
+    document.getElementById("accountApplicationForm").classList.add("hidden");
+    await loadAccountApplicationState((await supabaseClient.auth.getUser()).data.user);
+  }catch(error){
+    console.error("Account application submission failed:",error);
+    status.className="application-status rejected";
+    status.textContent=error.message||"We could not submit your application. Please check your details and try again.";
+  }finally{
+    button.disabled=false;button.textContent="Submit application";
+  }
+}
 
 /* =========================================================
 DISPLAY ACCOUNTS
@@ -3147,6 +3257,8 @@ accounts || []
 
 await loadAdminClients(accounts || []);
 
+await loadAdminApplications();
+
 
 const accountIds =
 (accounts || [])
@@ -3207,6 +3319,45 @@ async function loadAdminClients(accounts){
   renderAdminClients(adminClientRecords);
   document.getElementById("adminClientCount").textContent =
     adminClientRecords.length + (adminClientRecords.length === 1 ? " client record" : " client records");
+}
+
+async function loadAdminApplications(){
+  const container=document.getElementById("adminApplicationsList");
+  const {data:applications,error}=await supabaseClient.from("account_applications")
+    .select("id,applicant_id,full_name,phone,country,account_type,currency,status,created_at")
+    .order("created_at",{ascending:true}).limit(100);
+  if(error) throw error;
+  if(!applications?.length){
+    container.innerHTML='<p style="color:#667085;padding:12px">There are no account applications to review.</p>';
+    return;
+  }
+  container.innerHTML='<table class="admin-table"><thead><tr><th>Applicant</th><th>Contact</th><th>Request</th><th>Submitted</th><th>Status</th><th>Review</th></tr></thead><tbody>'+
+    applications.map(app=>'<tr><td>'+escapeHtml(app.full_name)+'<br><small>'+escapeHtml(app.country)+'</small></td>'+
+    '<td>'+escapeHtml(app.phone)+'</td><td>'+escapeHtml(app.account_type)+' · '+escapeHtml(app.currency)+'</td>'+
+    '<td>'+escapeHtml(formatDate(app.created_at))+'</td><td><span class="status-pill">'+escapeHtml(app.status)+'</span></td><td>'+
+    (app.status==="pending"?'<input class="application-review-note" id="applicationNote-'+escapeHtml(app.id)+'" maxlength="500" placeholder="Optional review note" aria-label="Review note">'+
+    '<div class="application-actions" style="margin-top:7px"><button class="application-approve" type="button" onclick="reviewAccountApplication(\''+escapeHtml(app.id)+'\',\'approved\')">Approve</button>'+
+    '<button class="application-reject" type="button" onclick="reviewAccountApplication(\''+escapeHtml(app.id)+'\',\'rejected\')">Decline</button></div>':
+    (app.status==="approved"?"Approved — pending activation":"Declined"))+'</td></tr>').join('')+
+    '</tbody></table>';
+}
+
+async function reviewAccountApplication(applicationId,decision){
+  const note=document.getElementById("applicationNote-"+applicationId)?.value.trim()||null;
+  if(decision==="rejected"&&!note){
+    if(!window.confirm("Decline this application without adding a review note?")) return;
+  }
+  try{
+    const {error}=await supabaseClient.rpc("admin_review_account_application",{
+      p_application_id:applicationId,p_decision:decision,p_decision_note:note
+    });
+    if(error) throw error;
+    showMessage("adminMessage",decision==="approved"?"Application approved. The account record is pending activation.":"Application declined.","success");
+    await loadAdminData();
+  }catch(error){
+    console.error("Application review failed:",error);
+    showMessage("adminMessage",error.message||"Unable to review this application.","error");
+  }
 }
 
 function filterAdminClients(){
