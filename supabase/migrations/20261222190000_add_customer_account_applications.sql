@@ -122,7 +122,7 @@ begin
   if auth.uid() is null or not private.is_admin() then
     raise exception 'Administrator authorization required';
   end if;
-  if p_decision not in ('approved','rejected') then
+  if p_decision is null or p_decision not in ('approved','rejected') then
     raise exception 'Choose approve or reject';
   end if;
   if char_length(coalesce(p_decision_note,'')) > 500 then
