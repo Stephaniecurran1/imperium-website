@@ -1075,6 +1075,20 @@ footer a{color:#d9c18f}
 .portal-shortcuts a:hover{border-color:var(--gold);background:#faf8f2}
 @media(max-width:760px){.info-grid{grid-template-columns:1fr}.trust-inner{padding-left:20px;padding-right:20px}}
 
+
+/* CLIENT PROFILE & STATEMENT TOOLS */
+.portal-profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 22px}
+.portal-profile-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:22px}
+.portal-profile-card h3{font:400 21px Georgia,serif;color:var(--ink);margin-bottom:14px}
+.profile-detail{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #edf0eb;font-size:13px}
+.profile-detail span:first-child{color:#758078}.profile-detail strong{color:var(--ink);text-align:right;overflow-wrap:anywhere}
+.statement-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0}
+.statement-tools input,.statement-tools select{border:1px solid #dce3dc;border-radius:5px;padding:10px 12px;font:inherit;font-size:13px;background:white;color:var(--ink)}
+.statement-tools input{flex:1;min-width:170px}
+.statement-tools button{border:1px solid #244b39;background:#244b39;color:#fff;border-radius:5px;padding:10px 14px;font-weight:700;cursor:pointer}
+.portal-hint{font-size:12px;color:#77837b;line-height:1.7;margin-top:12px}
+@media(max-width:760px){.portal-profile-grid{grid-template-columns:1fr}.profile-detail{align-items:flex-start}}
+
 </style>
 </head>
 
@@ -1654,6 +1668,22 @@ Sign Out
   <a href="#portal-services">Account services</a>
   <a href="#portal-help">Help & security</a>
 </div>
+<div class="portal-profile-grid">
+  <section class="portal-profile-card" aria-labelledby="profile-heading">
+    <h3 id="profile-heading">Your profile</h3>
+    <div class="profile-detail"><span>Registered email</span><strong id="profileEmail">Loading…</strong></div>
+    <div class="profile-detail"><span>Email verification</span><strong id="profileVerification">—</strong></div>
+    <div class="profile-detail"><span>Member since</span><strong id="profileCreated">—</strong></div>
+    <p class="portal-hint">For a change to your registered email or personal details, contact support so the request can be verified.</p>
+  </section>
+  <section class="portal-profile-card" aria-labelledby="password-heading">
+    <h3 id="password-heading">Change password</h3>
+    <div class="form-group"><label for="portalNewPassword">New password</label><input id="portalNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div>
+    <div class="form-group"><label for="portalConfirmPassword">Confirm new password</label><input id="portalConfirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Re-enter new password"></div>
+    <button class="button full" type="button" onclick="changePortalPassword()">Update password</button>
+    <p id="portalPasswordMessage" class="portal-hint" role="status" aria-live="polite">Use a unique password you do not use on other websites.</p>
+  </section>
+</div>
 
 <div
 id="dashboardMessage"
@@ -1728,9 +1758,15 @@ id="investmentAccountNumber"
 
 <div class="dashboard-panel" id="portal-activity">
 
-<h3>
-Recent Activity
-</h3>
+<h3>Account activity & statements</h3>
+<p class="portal-hint">Search the transaction records available to your signed-in accounts. Export includes only the records currently loaded in this view.</p>
+<div class="statement-tools">
+  <input id="transactionSearch" type="search" placeholder="Search description or reference" aria-label="Search transactions" oninput="filterClientTransactions()">
+  <select id="transactionTypeFilter" aria-label="Filter transaction type" onchange="filterClientTransactions()">
+    <option value="">All types</option><option value="credit">Credits</option><option value="debit">Debits</option>
+  </select>
+  <button type="button" onclick="exportClientTransactions()">Export CSV</button>
+</div>
 
 <div id="transactionsList">
 
@@ -2700,6 +2736,10 @@ user.user_metadata?.full_name ||
 user.email ||
 "Authenticated client";
 
+document.getElementById("profileEmail").textContent=user.email||"Not available";
+document.getElementById("profileVerification").textContent=user.email_confirmed_at?"Verified":"Not verified";
+document.getElementById("profileCreated").textContent=user.created_at?formatDate(user.created_at):"—";
+
 
 const isAdmin =
 await checkAdminAccess(user);
@@ -2910,159 +2950,97 @@ investment.account_number
 LOAD TRANSACTIONS
 ========================================================= */
 
-async function loadTransactions(
-accounts
-){
+async function loadTransactions(accounts){
 
 const accountIds = (accounts || []).map(account => account.id);
-const accountCurrencyById = new Map(
-(accounts || []).map(account => [account.id, account.currency || "GBP"])
-);
+const accountCurrencyById = new Map((accounts || []).map(account => [account.id, account.currency || "GBP"]));
+if(!accountIds.length) return;
 
-if(!accountIds.length){
-return;
-}
-
-const {
-data:transactions,
-error
-} =
-await supabaseClient
-
+const {data:transactions,error} = await supabaseClient
 .from("transactions")
-
-.select(
-"id,account_id,transaction_reference,transaction_type,description,amount,balance_after,status,created_at"
-)
-
-.in(
-"account_id",
-accountIds
-)
-
-.order(
-"created_at",
-{
-ascending:false
-}
-)
-
-.limit(10);
-
+.select("id,account_id,transaction_reference,transaction_type,description,amount,balance_after,status,created_at")
+.in("account_id",accountIds)
+.order("created_at",{ascending:false})
+.limit(100);
 
 if(error){
-
 console.error(error);
-
-document.getElementById(
-"transactionsList"
-).innerHTML =
-'<p style="color:#a33d3d">Unable to load transactions.</p>';
-
+document.getElementById("transactionsList").innerHTML='<p style="color:#a33d3d">Unable to load transactions.</p>';
 return;
-
 }
 
-
-if(
-!transactions ||
-!transactions.length
-){
-
-document.getElementById(
-"transactionsList"
-).innerHTML =
-'<p style="color:#667085">No recent transactions.</p>';
-
-return;
-
+clientTransactionRecords = (transactions || []).map(transaction => ({
+...transaction,
+_displayCurrency:accountCurrencyById.get(transaction.account_id) || "GBP"
+}));
+renderClientTransactions(clientTransactionRecords);
 }
 
-
-const html =
-transactions
-.map(
-transaction => {
-
-const amount =
-Math.abs(Number(transaction.amount));
-
-
-const positive =
-String(transaction.transaction_type || "").toLowerCase() !== "debit";
-
-
+function renderClientTransactions(transactions){
+const container=document.getElementById("transactionsList");
+if(!transactions.length){
+container.innerHTML='<p style="color:#667085">No transactions match your search.</p>';
+return;
+}
+container.innerHTML=transactions.map(transaction=>{
+const amount=Math.abs(Number(transaction.amount));
+const positive=String(transaction.transaction_type||"").toLowerCase()!=="debit";
 return `
-
 <div class="transaction">
-
-<span>
-
-<strong>
-${escapeHtml(
-transaction.description ||
-"Account transaction"
-)}
-</strong>
-
-<br>
-
-<small style="color:#98a2b3">
-
-${escapeHtml(
-transaction.transaction_type ||
-""
-)}
-
-·
-
-${formatDate(
-transaction.created_at
-)}
-
-</small>
-
-</span>
-
-<span class="${
-positive
-?
-"positive"
-:
-"negative"
-}">
-
-${
-positive
-?
-"+"
-:
-""
+<span><strong>${escapeHtml(transaction.description||"Account transaction")}</strong><br>
+<small style="color:#98a2b3">${escapeHtml(transaction.transaction_type||"")} · ${formatDate(transaction.created_at)} · Ref: ${escapeHtml(transaction.transaction_reference||"—")}</small></span>
+<span class="${positive?"positive":"negative"}">${positive?"+":""}${formatMoney(amount,transaction._displayCurrency)}</span>
+</div>`;
+}).join("");
 }
 
-${formatMoney(
-amount,
-accountCurrencyById.get(transaction.account_id) || "GBP"
-)}
-
-</span>
-
-</div>
-
-`;
-
-}
-)
-.join("");
-
-
-document.getElementById(
-"transactionsList"
-).innerHTML =
-html;
-
+function filterClientTransactions(){
+const query=(document.getElementById("transactionSearch")?.value||"").trim().toLowerCase();
+const type=(document.getElementById("transactionTypeFilter")?.value||"").toLowerCase();
+const filtered=clientTransactionRecords.filter(transaction=>{
+const haystack=[transaction.description,transaction.transaction_reference,transaction.transaction_type,transaction.status].join(" ").toLowerCase();
+return (!query||haystack.includes(query))&&(!type||String(transaction.transaction_type||"").toLowerCase()===type);
+});
+renderClientTransactions(filtered);
 }
 
+function exportClientTransactions(){
+const rows=clientTransactionRecords;
+if(!rows.length){
+showMessage("dashboardMessage","There are no transaction records available to export.","error");
+return;
+}
+const columns=["Date","Reference","Type","Description","Amount","Currency","Status"];
+const csv=[columns,...rows.map(t=>[
+t.created_at,t.transaction_reference||"",t.transaction_type||"",t.description||"",
+Math.abs(Number(t.amount)),t._displayCurrency,t.status||""
+])].map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+const url=URL.createObjectURL(blob);
+const link=document.createElement("a");
+link.href=url;link.download="imperium-account-activity.csv";
+document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+}
+
+async function changePortalPassword(){
+const password=document.getElementById("portalNewPassword").value;
+const confirm=document.getElementById("portalConfirmPassword").value;
+const message=document.getElementById("portalPasswordMessage");
+message.textContent="";
+if(password.length<8){message.textContent="Use a password with at least 8 characters.";return;}
+if(password!==confirm){message.textContent="The passwords do not match.";return;}
+const button=document.querySelector('#portal-password-update');
+try{
+const {error}=await supabaseClient.auth.updateUser({password});
+if(error) throw error;
+document.getElementById("portalNewPassword").value="";
+document.getElementById("portalConfirmPassword").value="";
+message.textContent="Your password has been updated.";
+}catch(error){
+console.error("Password update failed:",error);
+message.textContent="We could not update your password. Please sign in again and retry.";
+}
+}
 
 /* =========================================================
 ADMIN DATA
@@ -3529,6 +3507,8 @@ transaction.status ||
 /* =========================================================
 ADMIN CREATE TRANSACTION
 ========================================================= */
+
+let clientTransactionRecords = [];
 
 let pendingAdminTransaction = null;
 const pendingAdminTransactionStorageKey = "imperium_pending_admin_transaction";
