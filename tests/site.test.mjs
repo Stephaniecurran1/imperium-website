@@ -136,3 +136,19 @@ test("administrator client management is present and uses the protected Profile 
   assert.match(html, /Read-only view/);
   assert.doesNotMatch(html, /\.from\("admin_users"\)|\.from\("audit_logs"\)/);
 });
+
+ 
+test("administrator can set an effective date while preserving the actual entry timestamp", () => {
+  assert.match(html, /id="adminEffectiveDate" type="date"/);
+  assert.match(html, /p_effective_date:effectiveDate/);
+  assert.match(html, /effective_date \\|\\| transaction\\.created_at/);
+  assert.match(html, /effectiveDate > getLocalDateInputValue\\(\\)/);
+  const migration = readFileSync(
+    new URL("../supabase/migrations/20261222173000_add_backdated_transaction_effective_dates.sql", import.meta.url),
+    "utf8"
+  );
+  assert.match(migration, /add column if not exists effective_date date/i);
+  assert.match(migration, /p_effective_date date/i);
+  assert.match(migration, /entry_timestamp/i);
+  assert.match(migration, /revoke all on function public\\.admin_create_transaction/i);
+});
