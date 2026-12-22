@@ -1,0 +1,98 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const inlineScripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
+  .map((match) => match[1])
+  .filter((script) => script.trim().length > 0);
+
+test("the page contains inline JavaScript and every inline script parses", () => {
+  assert.ok(inlineScripts.length > 0, "expected at least one inline script");
+  for (const [index, script] of inlineScripts.entries()) {
+    assert.doesNotThrow(() => new Function(script), `inline script ${index + 1} should parse`);
+  }
+});
+
+test("the public support email is the approved Imperium address", () => {
+  assert.match(html, /imperiumfinanceglob@outlook\.com/i);
+  assert.doesNotMatch(html, /contact@imperium\.example/i);
+});
+
+test("the browser does not contain a Supabase service-role secret", () => {
+  assert.doesNotMatch(html, /service_role|sb_secret_[A-Za-z0-9_]+/i);
+});
+
+test("Supabase client is loaded from an exact pinned version", () => {
+  assert.match(html, /@supabase\/supabase-js@2\.102\.0/);
+  assert.doesNotMatch(html, /@supabase\/supabase-js@2(?:["']|<)/);
+});
+
+test("client password recovery supports request, recovery session, and password update", () => {
+  assert.match(html, /id="recoveryForm"/);
+  assert.match(html, /id="newPasswordForm"/);
+  assert.match(html, /resetPasswordForEmail\(email,\s*\{/);
+  assert.match(html, /redirectTo:window\.location\.origin \+ window\.location\.pathname/);
+  assert.match(html, /event === "PASSWORD_RECOVERY" && session/);
+  assert.match(html, /supabaseClient\.auth\.updateUser\(\{\s*password:password\s*\}\)/);
+  assert.match(html, /passwords do not match/i);
+  assert.match(html, /Keep the response generic to avoid revealing whether an account exists/);
+});
+
+test("administrator transaction requests use the protected RPC and positive amount", () => {
+  assert.match(html, /\.rpc\(\s*"admin_create_transaction"/);
+  assert.match(html, /p_amount\s*:\s*Math\.abs\(amount\)/);
+  assert.match(html, /p_transaction_type\s*:\s*type/);
+  assert.match(html, /p_idempotency_key\s*:\s*pendingAdminTransaction\.key/);
+  assert.match(html, /window\.crypto\.randomUUID\(\)/);
+  assert.match(html, /window\.sessionStorage\.setItem\(/);
+  assert.match(html, /window\.sessionStorage\.getItem\(/);
+  assert.match(html, /window\.sessionStorage\.removeItem\(/);
+  assert.match(html, /if\(error && error\.code\)/);
+});
+
+test("transaction amounts are displayed using transaction type, not signed storage", () => {
+  assert.match(html, /Math\.abs\(Number\(transaction\.amount\)\)/);
+  assert.match(html, /String\(transaction\.transaction_type \|\| ""\)\.toLowerCase\(\) !== "debit"/);
+});
+
+test("the database migration enforces replay protection and positive stored amounts", () => {
+  const migration = readFileSync(
+    new URL("../supabase/migrations/20261222072341_add_admin_transaction_idempotency_and_positive_amounts.sql", import.meta.url),
+    "utf8"
+  );
+  assert.match(migration, /create unique index if not exists transactions_idempotency_key_uidx/i);
+  assert.match(migration, /pg_advisory_xact_lock\(hashtextextended\(p_idempotency_key::text, 0\)\)/i);
+  assert.match(migration, /balance_before, balance_after, status, idempotency_key/i);
+  assert.match(migration, /v_description, p_amount, coalesce\(v_account\.balance, 0\), v_new_balance/i);
+  assert.match(migration, /Idempotency key was already used with different transaction details/i);
+});
+
+test("public privileged RPC wrappers use invoker security and private implementations", () => {
+  const migration = readFileSync(
+    new URL("../supabase/migrations/20261222072758_move_security_definer_helpers_to_private_schema.sql", import.meta.url),
+    "utf8"
+  );
+  assert.match(migration, /create schema if not exists private/i);
+  assert.match(migration, /create or replace function private\.admin_create_transaction/i);
+  assert.match(migration, /create or replace function public\.admin_create_transaction[\s\S]*?security invoker/i);
+  assert.match(migration, /create or replace function private\.is_admin[\s\S]*?security definer/i);
+  assert.match(migration, /create or replace function public\.is_admin[\s\S]*?security invoker/i);
+});
+
+test("administrator dashboard reads are present for accounts and transactions", () => {
+  assert.match(html, /async function loadAdminData\s*\(/);
+  assert.match(html, /async function loadAdminTransactions\s*\(/);
+  assert.match(html, /\.from\("accounts"\)/);
+  assert.match(html, /\.from\("transactions"\)/);
+});
+
+test("auth-state callback does not await database work under the auth lock", () => {
+  const callbackStart = html.indexOf("supabaseClient.auth.onAuthStateChange(");
+  assert.notEqual(callbackStart, -1, "auth-state listener should exist");
+  const callbackEnd = html.indexOf("\n);", callbackStart);
+  assert.notEqual(callbackEnd, -1, "auth-state listener should close");
+  const callback = html.slice(callbackStart, callbackEnd);
+  assert.doesNotMatch(callback.replace(/\/\/.*$/gm, ""), /\bawait\b/);
+  assert.match(callback, /setTimeout\(\(\) => \{ loadDashboard\(\); \}, 0\)/);
+});

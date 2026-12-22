@@ -6,7 +6,7 @@
 
 <title>Imperium | Financial Services</title>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0"></script>
 
 <style>
 *{
@@ -1364,7 +1364,7 @@ Have a question about Imperium's services? Get in touch.
 </p>
 
 <a
-href="mailto:contact@imperium.example"
+href="mailto:imperiumfinanceglob@outlook.com"
 class="button gold"
 >
 Contact Imperium
@@ -1460,7 +1460,12 @@ Sign In
 
 <div class="form-options">
 
-<span></span>
+<a
+href="#"
+onclick="showPasswordRecovery();return false"
+>
+Forgot password?
+</a>
 
 <a
 href="#"
@@ -1470,6 +1475,92 @@ Create account
 </a>
 
 </div>
+
+</div>
+
+
+<!-- PASSWORD RECOVERY REQUEST -->
+
+<div id="recoveryScreen" class="hidden">
+
+<h2>Reset Your Password</h2>
+
+<p>
+Enter the email address associated with your Imperium client account.
+</p>
+
+<div id="recoveryMessage" class="message"></div>
+
+<form id="recoveryForm">
+
+<div class="form-group">
+<label for="recoveryEmail">Email Address</label>
+<input
+id="recoveryEmail"
+type="email"
+autocomplete="email"
+required
+placeholder="Enter your email address"
+>
+</div>
+
+<button type="submit" id="recoveryButton" class="button full">
+Send Reset Link
+</button>
+
+</form>
+
+<div class="form-options">
+<a href="#" onclick="showLogin();return false">Back to sign in</a>
+<span></span>
+</div>
+
+</div>
+
+
+<!-- SET NEW PASSWORD -->
+
+<div id="newPasswordScreen" class="hidden">
+
+<h2>Choose a New Password</h2>
+
+<p>
+Enter a new password for your Imperium client account.
+</p>
+
+<div id="newPasswordMessage" class="message"></div>
+
+<form id="newPasswordForm">
+
+<div class="form-group">
+<label for="newPassword">New Password</label>
+<input
+id="newPassword"
+type="password"
+autocomplete="new-password"
+minlength="8"
+required
+placeholder="Enter a new password"
+>
+</div>
+
+<div class="form-group">
+<label for="confirmNewPassword">Confirm New Password</label>
+<input
+id="confirmNewPassword"
+type="password"
+autocomplete="new-password"
+minlength="8"
+required
+placeholder="Re-enter your new password"
+>
+</div>
+
+<button type="submit" id="newPasswordButton" class="button full">
+Update Password
+</button>
+
+</form>
 
 </div>
 
@@ -2023,6 +2114,12 @@ document.getElementById("loginScreen");
 const registerScreen =
 document.getElementById("registerScreen");
 
+const recoveryScreen =
+document.getElementById("recoveryScreen");
+
+const newPasswordScreen =
+document.getElementById("newPasswordScreen");
+
 const dashboard =
 document.getElementById("dashboard");
 
@@ -2061,9 +2158,9 @@ loginModal.classList.remove("show");
 function showLogin(){
 
 loginScreen.classList.remove("hidden");
-
 registerScreen.classList.add("hidden");
-
+recoveryScreen.classList.add("hidden");
+newPasswordScreen.classList.add("hidden");
 clearMessages();
 
 }
@@ -2072,9 +2169,33 @@ clearMessages();
 function showRegistration(){
 
 loginScreen.classList.add("hidden");
-
 registerScreen.classList.remove("hidden");
+recoveryScreen.classList.add("hidden");
+newPasswordScreen.classList.add("hidden");
+clearMessages();
 
+}
+
+
+function showPasswordRecovery(){
+
+loginScreen.classList.add("hidden");
+registerScreen.classList.add("hidden");
+recoveryScreen.classList.remove("hidden");
+newPasswordScreen.classList.add("hidden");
+document.getElementById("recoveryEmail").value =
+document.getElementById("email").value.trim();
+clearMessages();
+
+}
+
+
+function showNewPassword(){
+
+loginScreen.classList.add("hidden");
+registerScreen.classList.add("hidden");
+recoveryScreen.classList.add("hidden");
+newPasswordScreen.classList.remove("hidden");
 clearMessages();
 
 }
@@ -2095,6 +2216,14 @@ loginMessage.textContent="";
 registerMessage.className="message";
 
 registerMessage.textContent="";
+
+["recoveryMessage","newPasswordMessage"].forEach((id) => {
+const element = document.getElementById(id);
+if(element){
+element.className="message";
+element.textContent="";
+}
+});
 
 }
 
@@ -2120,6 +2249,146 @@ element.textContent=text;
 
 element.className=
 "message "+type;
+
+}
+
+
+/* =========================================================
+PASSWORD RECOVERY
+========================================================= */
+
+async function requestPasswordReset(event){
+
+event.preventDefault();
+
+const email =
+document.getElementById("recoveryEmail").value.trim();
+
+const button =
+document.getElementById("recoveryButton");
+
+button.disabled=true;
+button.textContent="Sending...";
+
+try{
+
+const { error } =
+await supabaseClient.auth.resetPasswordForEmail(email,{
+redirectTo:window.location.origin + window.location.pathname
+});
+
+if(error) throw error;
+
+// Keep the response generic to avoid revealing whether an account exists.
+showMessage(
+"recoveryMessage",
+"If an account exists for that email address, a password-reset link will be sent. Check your inbox and spam folder.",
+"success"
+);
+
+}
+catch(error){
+
+console.error("Password reset request failed:",error);
+
+showMessage(
+"recoveryMessage",
+"Unable to request a password reset right now. Please try again later.",
+"error"
+);
+
+}
+finally{
+
+button.disabled=false;
+button.textContent="Send Reset Link";
+
+}
+
+}
+
+
+async function updateRecoveredPassword(event){
+
+event.preventDefault();
+
+const password =
+document.getElementById("newPassword").value;
+
+const confirmation =
+document.getElementById("confirmNewPassword").value;
+
+if(password.length < 8){
+
+showMessage(
+"newPasswordMessage",
+"Choose a password with at least 8 characters.",
+"error"
+);
+return;
+
+}
+
+if(password !== confirmation){
+
+showMessage(
+"newPasswordMessage",
+"The passwords do not match.",
+"error"
+);
+return;
+
+}
+
+const button =
+document.getElementById("newPasswordButton");
+
+button.disabled=true;
+button.textContent="Updating...";
+
+try{
+
+const { error } =
+await supabaseClient.auth.updateUser({
+password:password
+});
+
+if(error) throw error;
+
+showMessage(
+"newPasswordMessage",
+"Your password has been updated. Please sign in with your new password.",
+"success"
+);
+
+await supabaseClient.auth.signOut();
+
+showLogin();
+
+showMessage(
+"loginMessage",
+"Your password has been updated. Sign in with your new password.",
+"success"
+);
+
+}
+catch(error){
+
+console.error("Password update failed:",error);
+
+showMessage(
+"newPasswordMessage",
+error.message || "Unable to update your password. Request a new reset link and try again.",
+"error"
+);
+
+}
+finally{
+
+button.disabled=false;
+button.textContent="Update Password";
+
+}
 
 }
 
@@ -2551,7 +2820,7 @@ account => account.id
 );
 
 await loadTransactions(
-accountIds
+accounts
 );
 
 }else{
@@ -2640,7 +2909,7 @@ current.balance,
 current.currency
 )
 :
-"£0.00";
+"—";
 
 
 document.getElementById(
@@ -2664,7 +2933,7 @@ savings.balance,
 savings.currency
 )
 :
-"£0.00";
+"—";
 
 
 document.getElementById(
@@ -2688,7 +2957,7 @@ investment.balance,
 investment.currency
 )
 :
-"£0.00";
+"—";
 
 
 document.getElementById(
@@ -2709,8 +2978,17 @@ LOAD TRANSACTIONS
 ========================================================= */
 
 async function loadTransactions(
-accountIds
+accounts
 ){
+
+const accountIds = (accounts || []).map(account => account.id);
+const accountCurrencyById = new Map(
+(accounts || []).map(account => [account.id, account.currency || "GBP"])
+);
+
+if(!accountIds.length){
+return;
+}
 
 const {
 data:transactions,
@@ -2774,13 +3052,11 @@ transactions
 transaction => {
 
 const amount =
-Number(
-transaction.amount
-);
+Math.abs(Number(transaction.amount));
 
 
 const positive =
-amount >= 0;
+String(transaction.transaction_type || "").toLowerCase() !== "debit";
 
 
 return `
@@ -2833,7 +3109,7 @@ positive
 
 ${formatMoney(
 amount,
-"GBP"
+accountCurrencyById.get(transaction.account_id) || "GBP"
 )}
 
 </span>
@@ -2936,7 +3212,7 @@ account => account.id
 if(accountIds.length){
 
 await loadAdminTransactions(
-accountIds
+accounts || []
 );
 
 }else{
@@ -3138,8 +3414,17 @@ ADMIN TRANSACTIONS
 ========================================================= */
 
 async function loadAdminTransactions(
-accountIds
+accounts
 ){
+
+const accountIds = (accounts || []).map(account => account.id);
+const accountCurrencyById = new Map(
+(accounts || []).map(account => [account.id, account.currency || "GBP"])
+);
+
+if(!accountIds.length){
+return;
+}
 
 const {
 data:transactions,
@@ -3225,9 +3510,10 @@ transactions
 transaction => {
 
 const amount =
-Number(
-transaction.amount
-);
+Math.abs(Number(transaction.amount));
+
+const positive =
+String(transaction.transaction_type || "").toLowerCase() !== "debit";
 
 return `
 
@@ -3254,7 +3540,7 @@ transaction.description ||
 </td>
 
 <td class="${
-amount >= 0
+positive
 ?
 "positive"
 :
@@ -3262,7 +3548,7 @@ amount >= 0
 }">
 
 ${
-amount >= 0
+positive
 ?
 "+"
 :
@@ -3271,7 +3557,7 @@ amount >= 0
 
 ${formatMoney(
 amount,
-"GBP"
+accountCurrencyById.get(transaction.account_id) || "GBP"
 )}
 
 </td>
@@ -3310,6 +3596,22 @@ transaction.status ||
 /* =========================================================
 ADMIN CREATE TRANSACTION
 ========================================================= */
+
+let pendingAdminTransaction = null;
+const pendingAdminTransactionStorageKey = "imperium_pending_admin_transaction";
+
+try{
+const savedTransaction = window.sessionStorage.getItem(pendingAdminTransactionStorageKey);
+if(savedTransaction){
+pendingAdminTransaction = JSON.parse(savedTransaction);
+if(!pendingAdminTransaction || !pendingAdminTransaction.key || !pendingAdminTransaction.details){
+pendingAdminTransaction = null;
+window.sessionStorage.removeItem(pendingAdminTransactionStorageKey);
+}
+}
+}catch(storageError){
+console.warn("Unable to restore pending transaction request:", storageError);
+}
 
 async function adminCreateTransaction(){
 
@@ -3419,15 +3721,52 @@ Do not put a service-role key in this file.
 */
 
 
+const requestDetails = JSON.stringify([
+accountId,
+type,
+amount,
+description
+]);
+
+if(pendingAdminTransaction && pendingAdminTransaction.details !== requestDetails){
+document.getElementById("adminAccount").value = pendingAdminTransaction.accountId;
+document.getElementById("adminTransactionType").value = pendingAdminTransaction.type;
+document.getElementById("adminAmount").value = pendingAdminTransaction.amount;
+document.getElementById("adminDescription").value = pendingAdminTransaction.description;
+showMessage(
+"adminMessage",
+"A previous transaction request is awaiting confirmation. Its original details have been restored; submit again to safely retry it.",
+"error"
+);
+return;
+}
+
+if(!pendingAdminTransaction){
 try{
+pendingAdminTransaction = {
+details:requestDetails,
+accountId,
+type,
+amount,
+description,
+key:window.crypto.randomUUID()
+};
+window.sessionStorage.setItem(
+pendingAdminTransactionStorageKey,
+JSON.stringify(pendingAdminTransaction)
+);
+}catch(storageError){
+pendingAdminTransaction = null;
+showMessage(
+"adminMessage",
+"Secure retry protection is unavailable in this browser session. Enable session storage and try again.",
+"error"
+);
+return;
+}
+}
 
-const signedAmount =
-type === "debit"
-?
--Math.abs(amount)
-:
-Math.abs(amount);
-
+try{
 
 const {
 data,
@@ -3437,9 +3776,10 @@ await supabaseClient.rpc(
 "admin_create_transaction",
 {
 p_account_id:accountId,
-p_amount:signedAmount,
+p_amount:Math.abs(amount),
 p_transaction_type:type,
-p_description:description
+p_description:description,
+p_idempotency_key:pendingAdminTransaction.key
 }
 );
 
@@ -3448,6 +3788,17 @@ if(error){
 
 throw error;
 
+}
+
+if(!data || data.success !== true){
+throw new Error("The transaction was not confirmed by the database.");
+}
+
+pendingAdminTransaction = null;
+try{
+window.sessionStorage.removeItem(pendingAdminTransactionStorageKey);
+}catch(storageError){
+console.warn("Unable to clear completed transaction retry state:", storageError);
 }
 
 
@@ -3475,6 +3826,18 @@ await loadDashboard();
 }
 catch(error){
 
+// A database error means the RPC transaction rolled back. Clear the key
+// so the administrator can correct the rejected request. Keep it for
+// transport failures where the commit outcome may be unknown.
+if(error && error.code){
+pendingAdminTransaction = null;
+try{
+window.sessionStorage.removeItem(pendingAdminTransactionStorageKey);
+}catch(storageError){
+console.warn("Unable to clear rejected transaction request:", storageError);
+}
+}
+
 console.error(
 "Administrative transaction error:",
 error
@@ -3501,12 +3864,19 @@ async function signOut(){
 
 try{
 
-await supabaseClient.auth.signOut();
+const { error } = await supabaseClient.auth.signOut();
+if(error) throw error;
 
 }
 catch(error){
 
-console.error(error);
+console.error("Sign out failed:", error);
+showMessage(
+"dashboardMessage",
+"Unable to sign out securely. Please try again.",
+"error"
+);
+return;
 
 }
 
@@ -3532,32 +3902,28 @@ AUTH STATE
 ========================================================= */
 
 supabaseClient.auth.onAuthStateChange(
-async (
-event,
-session
-) => {
+(event, session) => {
 
-if(session){
-
-if(
-event === "SIGNED_IN" ||
-event === "INITIAL_SESSION"
-){
-
-await loadDashboard();
-
+// Do not await Supabase queries inside this callback: auth events run
+// under an internal lock. Defer dashboard work until the callback returns.
+if(event === "PASSWORD_RECOVERY" && session){
+window.setTimeout(() => {
+loginModal.classList.add("show");
+showNewPassword();
+},0);
+return;
 }
 
-}else{
+if(session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")){
+window.setTimeout(() => { loadDashboard(); }, 0);
+return;
+}
 
+if(!session){
 dashboard.classList.remove("show");
-
 adminSection.classList.remove("show");
-
 adminButton.style.display="none";
-
 mainWebsite.style.display="block";
-
 }
 
 }
@@ -3750,40 +4116,27 @@ document
 register
 );
 
-
-/* =========================================================
-INITIAL SESSION CHECK
-========================================================= */
-
-(async function(){
-
-try{
-
-const {
-data:{
-session
-}
-} =
-await supabaseClient.auth.getSession();
-
-
-if(session){
-
-await loadDashboard();
-
-}
-
-}
-catch(error){
-
-console.error(
-"Session check failed:",
-error
+document
+.getElementById("recoveryForm")
+.addEventListener(
+"submit",
+requestPasswordReset
 );
 
-}
+document
+.getElementById("newPasswordForm")
+.addEventListener(
+"submit",
+updateRecoveredPassword
+);
 
-})();
+
+/* =========================================================
+INITIAL SESSION
+========================================================= */
+// Supabase emits INITIAL_SESSION through onAuthStateChange above.
+// A second getSession bootstrap is intentionally avoided to prevent
+// duplicate dashboard loads and competing auth initialization paths.
 
 </script>
 
