@@ -153,3 +153,29 @@ test("administrator can set an effective date while preserving the actual entry 
   assert.match(migration, /entry_timestamp/i);
   assert.ok(migration.includes("revoke all on function public.admin_create_transaction_with_effective_date"));
 });
+
+
+test("customer account applications use authenticated submission and admin review RPCs", () => {
+  assert.match(html, /id="accountApplicationForm"/);
+  assert.match(html, /submit_account_application/);
+  assert.match(html, /admin_review_account_application/);
+  assert.match(html, /pending activation/i);
+  assert.match(html, /id="adminAccountApplications"/);
+  assert.doesNotMatch(html, /service_role|sb_secret_[A-Za-z0-9_]+/i);
+});
+
+test("account application migration restricts writes and records administrator decisions", () => {
+  const migration = readFileSync(
+    new URL("../supabase/migrations/20261222190000_add_customer_account_applications.sql", import.meta.url),
+    "utf8"
+  );
+  assert.match(migration, /enable row level security/i);
+  assert.match(migration, /applicant_id = \(select auth\.uid\(\)\)/i);
+  assert.match(migration, /private\.is_admin\(\)/i);
+  assert.match(migration, /security definer/i);
+  assert.match(migration, /administrator authorization required/i);
+  assert.match(migration, /pending_activation/i);
+  assert.match(migration, /account_application_approved/i);
+  assert.match(migration, /account_application_rejected/i);
+  assert.match(migration, /revoke all on public\.account_applications from public, anon, authenticated/i);
+});
