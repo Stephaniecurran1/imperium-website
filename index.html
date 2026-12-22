@@ -3289,7 +3289,7 @@ amount >= 0
 
 ${formatMoney(
 amount,
-"GBP"
+accountCurrencyById.get(transaction.account_id) || "GBP"
 )}
 
 </td>
