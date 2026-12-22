@@ -23,6 +23,22 @@ test("the browser does not contain a Supabase service-role secret", () => {
   assert.doesNotMatch(html, /service_role|sb_secret_[A-Za-z0-9_]+/i);
 });
 
+test("Supabase client is loaded from an exact pinned version", () => {
+  assert.match(html, /@supabase\/supabase-js@2\.102\.0/);
+  assert.doesNotMatch(html, /@supabase\/supabase-js@2(?:["']|<)/);
+});
+
+test("client password recovery supports request, recovery session, and password update", () => {
+  assert.match(html, /id="recoveryForm"/);
+  assert.match(html, /id="newPasswordForm"/);
+  assert.match(html, /resetPasswordForEmail\(email,\s*\{/);
+  assert.match(html, /redirectTo:window\.location\.origin \+ window\.location\.pathname/);
+  assert.match(html, /event === "PASSWORD_RECOVERY" && session/);
+  assert.match(html, /supabaseClient\.auth\.updateUser\(\{\s*password:password\s*\}\)/);
+  assert.match(html, /passwords do not match/i);
+  assert.match(html, /Keep the response generic to avoid revealing whether an account exists/);
+});
+
 test("administrator transaction requests use the protected RPC and positive amount", () => {
   assert.match(html, /\.rpc\(\s*"admin_create_transaction"/);
   assert.match(html, /p_amount\s*:\s*Math\.abs\(amount\)/);
