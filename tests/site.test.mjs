@@ -52,6 +52,18 @@ test("the database migration enforces replay protection and positive stored amou
   assert.match(migration, /Idempotency key was already used with different transaction details/i);
 });
 
+test("public privileged RPC wrappers use invoker security and private implementations", () => {
+  const migration = readFileSync(
+    new URL("../supabase/migrations/20261222072758_move_security_definer_helpers_to_private_schema.sql", import.meta.url),
+    "utf8"
+  );
+  assert.match(migration, /create schema if not exists private/i);
+  assert.match(migration, /create or replace function private\.admin_create_transaction/i);
+  assert.match(migration, /create or replace function public\.admin_create_transaction[\s\S]*?security invoker/i);
+  assert.match(migration, /create or replace function private\.is_admin[\s\S]*?security definer/i);
+  assert.match(migration, /create or replace function public\.is_admin[\s\S]*?security invoker/i);
+});
+
 test("administrator dashboard reads are present for accounts and transactions", () => {
   assert.match(html, /async function loadAdminData\s*\(/);
   assert.match(html, /async function loadAdminTransactions\s*\(/);
