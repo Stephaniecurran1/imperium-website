@@ -4,45 +4,54 @@ Last reviewed: 21 December 2026
 
 ## Scope and current state
 
-This document records the checks completed against the repository and the connected Supabase project. It is not a certification of a regulated financial institution, payment system, or production banking platform.
+This document records checks completed against the repository and connected Supabase project. It is not a certification of a regulated financial institution, payment system, or production banking platform.
 
 ### Website changes committed on this branch
 
-- Confirmed the public contact link uses `imperiumfinanceglob@outlook.com`; the old `contact@imperium.example` placeholder is absent.
-- Deferred dashboard loading out of the Supabase auth-state callback. The callback no longer awaits database requests while the auth event lock is held.
+- Confirmed the public contact link uses `imperiumfinanceglob@outlook.com`; the old placeholder is absent.
+- Deferred dashboard loading out of the Supabase auth-state callback so it does not await database requests while the auth event lock is held.
 - Removed the duplicate initial `getSession()` bootstrap; the Supabase `INITIAL_SESSION` event is the single session bootstrap path.
 - Made client and administrator transaction amounts use the currency of the related account rather than always formatting as GBP.
-- Changed absent account balances to display an em dash rather than suggesting that an account exists with a zero balance.
-- Kept the dashboard visible if sign-out fails, and displayed an error instead of presenting a false signed-out state.
+- Changed absent account balances to display an em dash rather than suggesting an account exists with a zero balance.
+- Kept the dashboard visible if sign-out fails and displayed an error instead of presenting a false signed-out state.
+- Updated the administrator transaction RPC call to send a positive amount; the database determines the debit/credit sign from the transaction type.
 
-## Supabase verification status
+## Supabase verification and changes
 
-The project metadata reports the Supabase project as active. However, database inspection calls currently fail with PostgreSQL password-authentication errors for both the read-only database user and the migration-listing connection. Consequently, this review could not verify:
+The connected project was inspected directly. The project is active and healthy. The five public application tables have RLS enabled. The current database has no client/account/transaction rows.
 
-- The actual table definitions, constraints, indexes, foreign keys, or migration history.
-- Row Level Security enablement and policies for profiles, accounts, transactions, administrators, and audit records.
-- Whether the `admin_create_transaction` RPC exists and implements authorization, row locking, atomic balance updates, idempotency, and audit logging.
-- Whether account ownership and administrator access are enforced by database policies rather than relying on browser visibility.
+Changes applied and verified:
 
-No database schema, RLS policy, RPC, or migration was changed.
+- Revoked anonymous execution on exposed privileged functions.
+- Disabled authenticated execution on the duplicate and unsafe legacy `admin_create_transaction` overloads. Kept the single overload used by the website.
+- Hardened the active administrator transaction function: it requires an authenticated administrator, validates account/type/amount/description/status, locks the account row, prevents negative debits, writes an audit record, and changes the balance only for `completed` transactions. Pending, failed, and reversed records do not alter the account balance.
+- Revoked authenticated execution on legacy administrator credit, debit, client-list, and set-balance RPCs that the current website does not call.
+- Kept the `is_admin()` helper available to authenticated requests because the administrator RLS policy and protected administrator function depend on it.
+- Rewrote five RLS policies to evaluate `auth.uid()` as a scalar subquery, removing the five corresponding RLS initialization-plan performance warnings.
+- Added indexes for six foreign-key columns: `accounts.profile_id`, `audit_logs.actor_id`, `audit_logs.target_account_id`, `audit_logs.target_profile_id`, `audit_logs.transaction_id`, and `transactions.account_id`.
+- Verified that the Auth user-created trigger is attached to `auth.users`, and the public-schema RLS event trigger is enabled.
+
+After these changes, the Supabase advisor no longer reports the earlier anonymous SECURITY DEFINER warnings or RLS initialization-plan warnings. Remaining warnings are the intentionally exposed, administrator-guarded transaction RPC, the boolean `is_admin()` helper, and disabled leaked-password protection.
+
+The database changes have been applied through Supabase migrations. No account balances or transaction records were changed; the application tables were empty during inspection. The transaction RPC has not been exercised against a real account, because there are no account rows and no real-money workflow should be tested against live customer funds.
+
+## Remaining security and production blockers
+
+1. Enable Supabase Auth leaked-password protection in the project’s Authentication password/security settings. This is an Auth dashboard configuration item; it was not changed by the database migrations.
+2. Review whether the website’s administrator transaction RPC should remain exposed in the public API schema. It performs an internal `auth.uid()` and `is_admin()` check, but Supabase’s advisor still flags SECURITY DEFINER functions callable by authenticated users.
+3. Add automated tests for administrator and customer access, transaction statuses, debit limits, concurrency, replay/idempotency, and failure recovery. The active RPC has not yet been integration-tested with a test account.
+4. Implement server-side deposit, withdrawal, and transfer workflows only after selecting and integrating licensed payment providers, with settlement, reconciliation, chargeback, limits, and failure handling.
+5. Complete identity verification/KYC, AML and sanctions screening, fraud controls, complaints handling, privacy/data-retention controls, and jurisdiction-specific legal/compliance review before accepting customers or funds.
+6. Verify production hosting, HTTPS, domain/DNS, secrets management, backups, monitoring, alerting, incident response, and deployment rollback.
 
 ## Edge Function
 
-The project exposes an active `quick-action` function with JWT verification disabled. Its retrieved source is a greeting/demo endpoint, not a financial transaction service. It must not be used to authorize or process deposits, withdrawals, transfers, or account changes. Before any production use, either remove/disable this demo endpoint or replace it with a narrowly scoped, authenticated implementation and verify its authorization model.
-
-## Production blockers — do not enable real-money activity
-
-1. Restore authorized database inspection access and review the complete schema, migrations, RLS policies, grants, triggers, and RPC source.
-2. Implement and test server-side ledger operations. Every posting must be atomic, idempotent, authorized, auditable, currency-aware, and protected against concurrent balance changes. Clients must never write balances directly.
-3. Add real deposit/withdrawal/transfer provider integrations only after selecting licensed providers and documenting settlement, reconciliation, chargebacks, limits, and failure handling. No provider credentials or integration details were supplied during this review.
-4. Complete identity verification/KYC, AML and sanctions screening, fraud controls, complaints handling, privacy/data-retention controls, and jurisdiction-specific legal/compliance review before accepting customers or funds.
-5. Add automated tests for authentication, account isolation, administrator authorization, transaction invariants, concurrency, replay/idempotency, and failure recovery; run staging and security tests before deployment.
-6. Verify production hosting, HTTPS, domain/DNS, secrets management, backups, monitoring, alerting, incident response, and deployment rollback.
+The project exposes an active `quick-action` function with JWT verification disabled. Its retrieved source is a greeting/demo endpoint, not a financial transaction service. It must not be used to authorize or process deposits, withdrawals, transfers, or account changes. Before production use, either remove/disable this demo endpoint or replace it with a narrowly scoped, authenticated implementation and verify its authorization model.
 
 ## Scope of this branch
 
-The current repository is a single-page HTML/CSS/JavaScript website with a Supabase client portal and a basic administrator interface. The code changes above improve several client-side behaviors but do not turn the site into a complete core-banking platform. Do not describe deposits, withdrawals, transfers, cards, investments, or other services as operational until their backend, provider, legal, and operational controls have been implemented and independently verified.
+The repository is a single-page HTML/CSS/JavaScript website with a Supabase client portal and a basic administrator interface. The changes above improve client-side behavior and database security, but do not turn the site into a complete core-banking platform. Do not describe deposits, withdrawals, transfers, cards, investments, or other services as operational until their backend, provider, legal, and operational controls have been implemented and independently verified.
 
 ## Deployment
 
-Changes are on the working branch `platform/hardening-and-dashboard`. They have not been deployed to the live site or merged into `main`.
+Website changes are on the working branch `platform/hardening-and-dashboard` and have not been deployed to the live site or merged into `main`. Supabase database migrations have been applied to the connected project.
