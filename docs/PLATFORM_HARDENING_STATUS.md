@@ -14,7 +14,8 @@ This document records checks completed against the repository and connected Supa
 - Made client and administrator transaction amounts use the currency of the related account rather than always formatting as GBP.
 - Changed absent account balances to display an em dash rather than suggesting an account exists with a zero balance.
 - Kept the dashboard visible if sign-out fails and displayed an error instead of presenting a false signed-out state.
-- Updated the administrator transaction RPC call to send a positive amount; the database determines the debit/credit sign from the transaction type.
+- Updated administrator transaction requests to include a persistent idempotency key for safe retries.
+- Displayed transaction signs from transaction type while keeping stored amounts positive, matching the database constraint.
 
 ## Supabase verification and changes
 
@@ -26,13 +27,18 @@ The database reports these applied migrations:
 - `20261222071044_tighten_unused_admin_rpcs_and_optimize_rls`
 - `20261222072000_add_admin_read_access_to_accounts_and_transactions`
 - `20261222072200_consolidate_customer_and_admin_read_policies`
+- `20261222072341_add_admin_transaction_idempotency_and_positive_amounts`
 
 Changes applied and verified:
 
 - Revoked anonymous execution on exposed privileged functions.
 - Disabled authenticated execution on the duplicate and unsafe legacy `admin_create_transaction` overloads. Kept the single overload used by the website.
 - Hardened the active administrator transaction function: it requires an authenticated administrator, validates account/type/amount/description/status, locks the account row, prevents negative debits, writes an audit record, and changes the balance only for `completed` transactions. Pending, failed, and reversed records do not alter the account balance.
-- The active RPC defaults `p_status` to `completed`, matching the website's current four-argument RPC call.
+- The active RPC defaults `p_status` to `completed` and requires a UUID idempotency key from the website.
+- Added a unique partial index on transaction idempotency keys and an advisory transaction lock so concurrent retries using the same key are serialised.
+- A repeated request with the same key and identical details returns the original transaction result; reusing a key with different details is rejected.
+- Added `balance_before` to transaction records so an idempotent replay returns the original balance values.
+- Stored transaction amounts remain positive to satisfy the existing database CHECK constraint; debit/credit direction is represented by `transaction_type`. The website now renders signs from that type.
 - Revoked authenticated execution on legacy administrator credit, debit, client-list, and set-balance RPCs that the current website does not call.
 - Kept the `is_admin()` helper available to authenticated requests because the administrator RLS policy and protected administrator function depend on it.
 - Rewrote five RLS policies to evaluate `auth.uid()` as a scalar subquery, removing the five corresponding RLS initialization-plan performance warnings.
@@ -43,13 +49,13 @@ Changes applied and verified:
 
 The current security advisor reports three warning findings: leaked-password protection is disabled, and two SECURITY DEFINER functions (`admin_create_transaction` and `is_admin()`) are callable by authenticated users. The duplicate-permissive-policy performance warnings introduced by the first admin read-policy migration were cleared by consolidating the customer/admin predicates into one policy per table. Both functions have internal admin checks or are used by admin RLS, but the exposure should be reviewed before production. Do not remove their grants without replacing the current authorization design and testing it.
 
-The database changes have been applied through Supabase migrations. No account balances or transaction records were changed during this review. The transaction RPC has not been integration-tested against a test account; no such test account/data is available in this project. The active RPC must not be exercised against live customer funds.
+The database changes have been applied through Supabase migrations. The new idempotency columns and index, six-argument RPC signature, and authenticated execute grant were verified after migration. No account balances or transaction records were changed during this review. The transaction RPC has not been integration-tested against a test account; no such test account/data is available in this project. The active RPC must not be exercised against live customer funds.
 
 ## Repository reproducibility and automated tests
 
-The working Git branch currently contains `CNAME`, `README.md`, `index.html`, and this status document. The exact SQL statements recorded in Supabase migration history for both applied migrations have now been restored as repository files under `supabase/migrations/`. Their committed contents were re-fetched from GitHub after creation. This makes the applied database changes reviewable alongside the website changes.
+The working branch contains the single-page website, repository documentation, restored Supabase migration files, a dependency-free Node.js test harness, and a GitHub Actions workflow. The applied transaction idempotency migration is also committed under `supabase/migrations/` so the database change is reviewable and reproducible.
 
-No `package.json`, automated test suite, or CI workflow is present in the branch. The website is a single-page HTML/CSS/JavaScript application. Add a test harness and automated checks before merge, covering at minimum JavaScript syntax, auth registration/sign-in/session handling, admin authorization, customer/admin RLS access, transaction status behavior, debit limits, concurrency, replay/idempotency, and failure recovery.
+The automated suite checks inline JavaScript parsing, approved support email, absence of browser service-role secrets, protected admin RPC payload shape, transaction idempotency key usage, positive amount storage, transaction sign rendering, admin data-query paths, and auth callback behavior. These remain static smoke tests; they do not replace authenticated integration tests for admin/customer access, transaction status behavior, debit limits, concurrency, replay behavior, and failure recovery.
 
 ## Remaining security and production blockers
 
