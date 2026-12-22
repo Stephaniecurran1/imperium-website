@@ -3823,12 +3823,13 @@ data,
 error
 } =
 await supabaseClient.rpc(
-"admin_create_transaction",
+"admin_create_transaction_with_effective_date",
 {
 p_account_id:accountId,
 p_amount:Math.abs(amount),
 p_transaction_type:type,
 p_description:description,
+p_status:"completed",
 p_idempotency_key:pendingAdminTransaction.key,
 p_effective_date:effectiveDate
 }
