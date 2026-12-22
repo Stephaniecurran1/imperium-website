@@ -159,7 +159,7 @@ test("customer account applications use authenticated submission and admin revie
   assert.match(html, /id="accountApplicationForm"/);
   assert.match(html, /submit_account_application/);
   assert.match(html, /admin_review_account_application/);
-  assert.match(html, /pending_activation/);
+  assert.match(html, /pending activation/i);
   assert.match(html, /id="adminAccountApplications"/);
   assert.doesNotMatch(html, /service_role|sb_secret_[A-Za-z0-9_]+/i);
 });
