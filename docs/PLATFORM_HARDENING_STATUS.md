@@ -53,7 +53,7 @@ No `package.json`, automated test suite, or CI workflow is present in the branch
 
 ## Remaining security and production blockers
 
-1. Enable Supabase Auth leaked-password protection in the project's Authentication password/security settings. This is an Auth dashboard configuration item; it has not been changed by the database migrations. See https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
+1. Enable Supabase Auth leaked-password protection in the project's Authentication → Sign In / Providers → Email settings by turning on “Prevent use of leaked passwords”. This is an Auth dashboard configuration item; it has not been changed by the database migrations. Supabase documents that the feature is available on Pro plan and above. See https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
 2. Review whether the website's administrator transaction RPC and `is_admin()` helper should remain exposed in the public API schema. They currently have internal admin authorization checks / admin RLS use, but Supabase's advisor flags both SECURITY DEFINER functions callable by authenticated users.
 3. Review the restored migration files and verify that a clean staging project can apply them in order without drift or destructive side effects.
 4. Add authenticated integration tests for administrator and customer access, transaction statuses, debit limits, concurrency, replay/idempotency, and failure recovery. The new CI checks are static smoke tests only; the active RPC has not yet been integration-tested with a test account.
