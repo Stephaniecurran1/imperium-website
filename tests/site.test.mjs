@@ -179,3 +179,31 @@ test("account application migration restricts writes and records administrator d
   assert.match(migration, /account_application_rejected/i);
   assert.match(migration, /revoke all on public\.account_applications from public, anon, authenticated/i);
 });
+
+
+test("account verification review is admin-recorded, customer-readable and does not activate accounts", () => {
+  assert.match(html, /account_verification_reviews/);
+  assert.match(html, /admin_update_account_verification/);
+  assert.match(html, /identity_confirmed/);
+  assert.match(html, /address_confirmed/);
+  assert.match(html, /contact_confirmed/);
+  assert.match(html, /application_details_confirmed/);
+  assert.match(html, /account remains pending activation/i);
+  assert.match(html, /Do not upload or store identity documents here/i);
+  assert.doesNotMatch(html, /service_role|sb_secret_[A-Za-z0-9_]+/i);
+});
+
+test("verification review migration protects records and requires every check before completion", () => {
+  const migration = readFileSync(
+    new URL("../supabase/migrations/20261222200000_add_account_verification_reviews.sql", import.meta.url),
+    "utf8"
+  );
+  assert.match(migration, /enable row level security/i);
+  assert.match(migration, /applicant_id = \(select auth\.uid\(\)\)/i);
+  assert.match(migration, /private\.is_admin\(\)/i);
+  assert.match(migration, /administrator authorization required/i);
+  assert.match(migration, /all verification checks must be complete/i);
+  assert.match(migration, /account_verification_review_updated/i);
+  assert.match(migration, /revoke all on public\.account_verification_reviews from public, anon, authenticated/i);
+  assert.match(migration, /pending_activation/i);
+});
