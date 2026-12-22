@@ -3526,7 +3526,11 @@ throw new Error("The transaction was not confirmed by the database.");
 }
 
 pendingAdminTransaction = null;
+try{
 window.sessionStorage.removeItem(pendingAdminTransactionStorageKey);
+}catch(storageError){
+console.warn("Unable to clear completed transaction retry state:", storageError);
+}
 
 
 showMessage(
