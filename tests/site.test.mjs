@@ -27,6 +27,25 @@ test("administrator transaction requests use the protected RPC and positive amou
   assert.match(html, /\.rpc\(\s*"admin_create_transaction"/);
   assert.match(html, /p_amount\s*:\s*Math\.abs\(amount\)/);
   assert.match(html, /p_transaction_type\s*:\s*type/);
+  assert.match(html, /p_idempotency_key\s*:\s*pendingAdminTransaction\.key/);
+  assert.match(html, /window\.crypto\.randomUUID\(\)/);
+});
+
+test("transaction amounts are displayed using transaction type, not signed storage", () => {
+  assert.match(html, /Math\.abs\(Number\(transaction\.amount\)\)/);
+  assert.match(html, /String\(transaction\.transaction_type \|\| ""\)\.toLowerCase\(\) !== "debit"/);
+});
+
+test("the database migration enforces replay protection and positive stored amounts", () => {
+  const migration = readFileSync(
+    new URL("../supabase/migrations/20261222072341_add_admin_transaction_idempotency_and_positive_amounts.sql", import.meta.url),
+    "utf8"
+  );
+  assert.match(migration, /create unique index if not exists transactions_idempotency_key_uidx/i);
+  assert.match(migration, /pg_advisory_xact_lock\(hashtextextended\(p_idempotency_key::text, 0\)\)/i);
+  assert.match(migration, /balance_before, balance_after, status, idempotency_key/i);
+  assert.match(migration, /v_description, p_amount, coalesce\(v_account\.balance, 0\), v_new_balance/i);
+  assert.match(migration, /Idempotency key was already used with different transaction details/i);
 });
 
 test("administrator dashboard reads are present for accounts and transactions", () => {
