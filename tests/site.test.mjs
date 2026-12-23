@@ -248,3 +248,15 @@ test("public information pages explain fees, eligibility, current availability a
   assert.match(html, /does not open a bank account, create a deposit relationship or guarantee acceptance/i);
   assert.match(html, /appropriately authorised provider/i);
 });
+
+test("customer payment service pages are provider-ready but do not imply live payment processing", () => {
+  for (const phrase of ["Add money", "Withdraw money", "Make a transfer", "How payments will work"]) {
+    assert.ok(html.includes(phrase), `expected payment service content: ${phrase}`);
+  }
+  assert.match(html, /Provider connection pending/);
+  assert.match(html, /Funding not yet available/);
+  assert.match(html, /Withdrawals not yet available/);
+  assert.match(html, /Transfers not yet available/);
+  assert.match(html, /not currently connected to a payment provider/i);
+  assert.match(html, /provider's actual status/i);
+});
