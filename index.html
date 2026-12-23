@@ -1951,14 +1951,14 @@ Loading account activity...
 
   <section class="payment-flow-panel" id="paymentRequestPanel" aria-labelledby="paymentRequestHeading" hidden>
     <h4 id="paymentRequestHeading">Submit a payment request</h4>
-    <p>Requests are reviewed by Imperium. Approval or decline is an internal decision only; no funds are moved and your account balance is not changed.</p>
+    <p>Requests are reviewed by Imperium. Approval or decline is an internal decision only; it does not create a ledger entry, move funds or change your account balance.</p>
     <form id="paymentRequestForm" onsubmit="submitPaymentRequest(event)">
       <div class="application-form-grid">
         <div class="form-group"><label for="paymentRequestType">Service</label><select id="paymentRequestType" required><option value="funding">Add money</option><option value="withdrawal">Withdraw money</option><option value="transfer">Make a transfer</option></select></div>
         <div class="form-group"><label for="paymentRequestAccount">Account</label><select id="paymentRequestAccount" required><option value="">Loading accounts…</option></select></div>
         <div class="form-group"><label for="paymentRequestAmount">Amount</label><input id="paymentRequestAmount" type="number" min="0.01" max="100000000" step="0.01" required placeholder="0.00"></div>
         <div class="form-group payment-recipient-field"><label for="paymentRequestRecipient">Recipient name</label><input id="paymentRequestRecipient" maxlength="120" autocomplete="off"></div>
-        <div class="form-group payment-recipient-field"><label for="paymentRequestDestination">Destination details / reference</label><input id="paymentRequestDestination" maxlength="160" autocomplete="off" placeholder="Do not enter card PINs or passwords"></div>
+        <div class="form-group payment-recipient-field"><label for="paymentRequestDestination">Destination details / reference</label><input id="paymentRequestDestination" maxlength="160" autocomplete="off" placeholder="Bank and last four digits only; no full account numbers"></div>
         <div class="form-group"><label for="paymentRequestNote">Additional note (optional)</label><input id="paymentRequestNote" maxlength="500" placeholder="Any relevant details"></div>
       </div>
       <div id="paymentRequestMessage" class="message" role="status" aria-live="polite"></div>
