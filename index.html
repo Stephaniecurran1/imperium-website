@@ -1149,6 +1149,15 @@ footer a{color:#d9c18f}
 .payment-flow-step p{color:#718078;font-size:11px;line-height:1.65}
 @media(max-width:760px){.payment-service-grid,.payment-flow-steps{grid-template-columns:1fr}}
 
+
+/* Dedicated administrator workspace and truthful account-record labels */
+.dashboard.admin-mode .dashboard-content > :not(#adminSection){display:none!important}
+.dashboard.admin-mode #adminSection{display:block;margin-top:0}
+.dashboard.admin-mode .dashboard-header{background:linear-gradient(110deg,#092019,#1b4939)}
+.dashboard.admin-mode .admin-header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.dashboard.admin-mode .admin-header .admin-status{margin-top:10px}
+#accountAccessNotice:not([hidden]){display:block;margin:0 0 22px;padding:14px 16px;background:#f5f0e4;border:1px solid #e4d4b2;border-radius:7px;color:#594b31}
+@media(max-width:600px){.dashboard.admin-mode .admin-header{align-items:flex-start}}
 </style>
 </head>
 
@@ -1732,7 +1741,7 @@ id="dashboard"
 
 <div>
 
-<h2>
+<h2 id="dashboardTitle">
 Imperium Client Portal
 </h2>
 
@@ -1759,6 +1768,13 @@ onclick="showAdminSection()"
 >
 Administration
 </button>
+
+<button
+id="clientPortalButton"
+class="admin-button"
+style="display:none"
+onclick="showCustomerPortal()"
+>Client portal</button>
 
 <button
 class="signout"
@@ -2888,6 +2904,11 @@ return;
 
 
 adminSection.classList.add("show");
+dashboard.classList.add("admin-mode");
+document.getElementById("dashboardTitle").textContent="Imperium Administration";
+document.getElementById("clientWelcome").textContent="Secure administration workspace";
+adminButton.style.display="none";
+document.getElementById("clientPortalButton").style.display="inline-block";
 
 await loadAdminData();
 
@@ -2898,6 +2919,23 @@ block:"start"
 
 }
 
+
+/* =========================================================
+ADMIN / CUSTOMER VIEW SWITCH
+========================================================= */
+async function showCustomerPortal(){
+  const {data:{user},error}=await supabaseClient.auth.getUser();
+  if(error||!user) return;
+  const authorized=await checkAdminAccess(user);
+  if(!authorized) return;
+  dashboard.classList.remove("admin-mode");
+  adminSection.classList.remove("show");
+  document.getElementById("dashboardTitle").textContent="Imperium Client Portal";
+  document.getElementById("clientWelcome").textContent=user.user_metadata?.full_name||user.email||"Authenticated client";
+  document.getElementById("clientPortalButton").style.display="none";
+  adminButton.style.display="inline-block";
+  document.getElementById("dashboard").scrollIntoView({behavior:"smooth",block:"start"});
+}
 
 /* =========================================================
 LOAD DASHBOARD
@@ -3020,11 +3058,19 @@ document.getElementById(
 
 
 if(isAdmin){
-  // Administrators land directly in the administration workspace after sign-in.
-  // Keep the customer portal available above, but open and focus the admin tools.
+  // Administrators land in a dedicated view; customer content is hidden until they switch back.
   adminSection.classList.add("show");
+  dashboard.classList.add("admin-mode");
+  document.getElementById("dashboardTitle").textContent="Imperium Administration";
+  document.getElementById("clientWelcome").textContent="Secure administration workspace";
+  adminButton.style.display="none";
+  document.getElementById("clientPortalButton").style.display="inline-block";
   await loadAdminData();
   adminSection.scrollIntoView({behavior:"smooth",block:"start"});
+}else{
+  dashboard.classList.remove("admin-mode");
+  document.getElementById("dashboardTitle").textContent="Imperium Client Portal";
+  document.getElementById("clientPortalButton").style.display="none";
 }
 
 }
@@ -3143,10 +3189,10 @@ const availableAccounts = allAccounts.filter(account => account.status === "acti
 const pendingActivation = allAccounts.some(account => account.status === "pending_activation");
 const notice = document.getElementById("accountAccessNotice");
 if (notice) {
-  notice.hidden = !(pendingActivation || availableAccounts.length === 0);
+  notice.hidden = false;
   notice.textContent = pendingActivation
     ? "Your account application has been approved, but account setup is still pending. Account balances and payment access will appear here after activation."
-    : (availableAccounts.length === 0 ? "No active accounts are currently available. Please check your application status or contact support if you need assistance." : "");
+    : (availableAccounts.length === 0 ? "No active accounts are currently available. Please check your application status or contact support if you need assistance." : "These are Imperium account records. No connected financial-services provider currently holds or moves funds through this portal. Balances shown are internal records, not confirmation of externally held or safeguarded funds.");
 }
 
 const current =
@@ -3200,7 +3246,7 @@ document.getElementById(
 ).textContent =
 current?.account_number
 ?
-"Account: "+
+"Imperium reference: "+
 current.account_number
 :
 "";
@@ -3224,7 +3270,7 @@ document.getElementById(
 ).textContent =
 savings?.account_number
 ?
-"Account: "+
+"Imperium reference: "+
 savings.account_number
 :
 "";
@@ -3248,7 +3294,7 @@ document.getElementById(
 ).textContent =
 investment?.account_number
 ?
-"Account: "+
+"Imperium reference: "+
 investment.account_number
 :
 "";
@@ -3735,7 +3781,7 @@ function showAdminClientDetail(profileId){
     <td>${escapeHtml(account.account_type || "—")}</td>
     <td>${escapeHtml(account.currency || "GBP")}</td>
     <td>${formatMoney(account.balance,account.currency)}</td>
-    <td>${escapeHtml(account.status || "—")}</td></tr>`).join("") : '<tr><td colspan="5">No account records are linked to this client.</td></tr>';
+    <td>${escapeHtml(account.status==="active"?"Internal record · provider not connected":account.status || "—")}</td></tr>`).join("") : '<tr><td colspan="5">No account records are linked to this client.</td></tr>';
   detail.hidden = false;
   detail.innerHTML = `
     <h5>${escapeHtml(profile.full_name || "Client details")}</h5>
@@ -3895,8 +3941,7 @@ account.currency
 <span class="status-pill">
 
 ${escapeHtml(
-account.status ||
-"active"
+account.status==="active"?"Internal record · provider not connected":account.status || "Unknown"
 )}
 
 </span>
