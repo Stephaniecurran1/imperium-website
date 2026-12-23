@@ -299,3 +299,18 @@ test("administrator sign-in opens and focuses the administration workspace", () 
   assert.match(html, /async function showAdminSection\(\)[\s\S]*?adminSection\.classList\.add\("show"\)/);
   assert.doesNotMatch(html, /adminSection\.classList\.toggle\("show"\)/);
 });
+
+
+test("administrator gets a separate workspace with an explicit return to the client portal", () => {
+  assert.match(html, /id="clientPortalButton"/);
+  assert.match(html, /async function showCustomerPortal\(/);
+  assert.match(html, /dashboard\.classList\.add\("admin-mode"\)/);
+  assert.match(html, /\.dashboard\.admin-mode \.dashboard-content > :not\(#adminSection\)/);
+  assert.match(html, /dashboardTitle/);
+});
+
+test("account references and balances are clearly disclosed as internal records without a connected provider", () => {
+  assert.match(html, /Imperium reference:/);
+  assert.match(html, /not confirmation of externally held or safeguarded funds/i);
+  assert.match(html, /Internal record · provider not connected/);
+});
