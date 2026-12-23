@@ -1861,7 +1861,8 @@ Sign Out
     <h3 id="profile-heading">Your profile</h3>
     <div class="profile-detail"><span>Registered email</span><strong id="profileEmail">Loading…</strong></div>
     <div class="profile-detail"><span>Email verification</span><strong id="profileVerification">—</strong></div>
-    <div class="profile-detail"><span>Member since</span><strong id="profileCreated">—</strong></div>
+    <div class="profile-detail"><span>Customer account number</span><strong id="profileCustomerAccountNumber">Loading…</strong></div>
+    <div class="profile-detail"><span>Actual registration date</span><strong id="profileCreated">—</strong></div>
     <p class="portal-hint">For a change to your registered email or personal details, contact support so the request can be verified.</p>
   </section>
   <section class="portal-profile-card" aria-labelledby="password-heading">
@@ -3038,6 +3039,9 @@ user.email ||
 document.getElementById("profileEmail").textContent=user.email||"Not available";
 document.getElementById("profileVerification").textContent=user.email_confirmed_at?"Verified":"Not verified";
 document.getElementById("profileCreated").textContent=user.created_at?formatDate(user.created_at):"—";
+const {data:customerProfile}=await supabaseClient.from("Profile").select("customer_account_number,registration_date").eq("id",user.id).maybeSingle();
+document.getElementById("profileCustomerAccountNumber").textContent=customerProfile?.customer_account_number||"Not assigned";
+if(customerProfile?.registration_date)document.getElementById("profileCreated").textContent=formatDate(customerProfile.registration_date);
 
 await loadAccountApplicationState(user);
 await loadCustomerPaymentRequests(user);
@@ -3715,7 +3719,7 @@ let adminAccountRecords = [];
 async function loadAdminClients(accounts){
   const {data:profiles,error} = await supabaseClient
     .from("Profile")
-    .select("id,full_name,email,Created_at,registration_date")
+    .select("id,full_name,email,Created_at,registration_date,customer_account_number,registration_date_updated_at")
     .order("Created_at",{ascending:false});
   if(error) throw error;
   adminClientRecords = profiles || [];
@@ -3860,13 +3864,14 @@ function renderAdminClients(profiles){
   }
   container.innerHTML = `
     <table class="admin-table">
-      <thead><tr><th>Client</th><th>Email</th><th>Member since</th><th>Accounts</th><th>Action</th></tr></thead>
+      <thead><tr><th>Client</th><th>Customer account number</th><th>Email</th><th>Actual registration date</th><th>Accounts</th><th>Action</th></tr></thead>
       <tbody>${profiles.map(profile => {
         const accountCount = adminAccountRecords.filter(account => account.profile_id === profile.id).length;
         return `<tr>
           <td>${escapeHtml(profile.full_name || "Client")}</td>
+          <td><strong>${escapeHtml(profile.customer_account_number || "Not assigned")}</strong></td>
           <td>${escapeHtml(profile.email || "—")}</td>
-          <td>${escapeHtml(formatDate(profile.registration_date || profile.Created_at) || "—")}</td>
+          <td>${escapeHtml(formatDate(profile.registration_date || profile.Created_at) || "—")}${profile.registration_date_updated_at ? '<br><small>Administrator-corrected</small>' : ""}</td>
           <td>${accountCount}</td>
           <td><button class="admin-client-row-button" type="button" onclick="showAdminClientDetail('${escapeHtml(profile.id)}')">View details</button></td>
         </tr>`;
@@ -3911,13 +3916,14 @@ function showAdminClientDetail(profileId){
     <p style="color:#68766f;font-size:13px">${escapeHtml(profile.email || "No email on profile")}</p>
     <div class="admin-client-detail-grid">
       <div><span>Client reference</span><strong>${escapeHtml(profile.id)}</strong></div>
-      <div><span>Registration date</span><strong>${escapeHtml(formatDate(profile.registration_date || profile.Created_at) || "—")}</strong></div>
+      <div><span>Customer account number</span><strong>${escapeHtml(profile.customer_account_number || "Not assigned")}</strong></div>
+      <div><span>Actual registration date</span><strong>${escapeHtml(formatDate(profile.registration_date || profile.Created_at) || "—")}${profile.registration_date_updated_at ? " · Administrator-corrected" : ""}</strong></div>
       <div><span>System record created</span><strong>${escapeHtml(formatDate(profile.Created_at) || "—")}</strong></div>
       <div><span>Linked accounts</span><strong>${accounts.length}</strong></div>
     </div>
     <div class="admin-control-panel" style="margin-top:16px">
-      <h5>Update customer registration date</h5>
-      <p>Record the date the customer originally registered. The system creation timestamp remains unchanged.</p>
+      <h5>Update actual customer registration date</h5>
+      <p>This is the customer’s recorded original registration date. If corrected by an administrator, the corrected date is displayed here while the original system creation timestamp remains unchanged.</p>
       <label for="adminCustomerRegistrationDate">Registration date</label>
       <input id="adminCustomerRegistrationDate" type="date" max="${escapeHtml(getLocalDateInputValue())}" value="${escapeHtml(String(profile.registration_date || profile.Created_at || "").slice(0,10))}">
       <label for="adminCustomerRegistrationReason">Reason for date correction</label>
