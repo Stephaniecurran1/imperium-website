@@ -441,3 +441,22 @@ test("administrator can backdate customer registration while preserving the real
   assert.match(migration, /security invoker/i);
   assert.match(migration, /revoke all on function public\.admin_update_customer_registration_date/i);
 });
+
+
+test("each customer receives a distinct Imperium customer account number and actual registration date is clearly labelled", () => {
+  assert.match(html, /customer_account_number/);
+  assert.match(html, /Customer account number/);
+  assert.match(html, /Actual registration date/);
+  assert.match(html, /Administrator-corrected/);
+  const migration = readFileSync(
+    new URL("../supabase/migrations/20261223014500_customer_account_numbers_and_registration_date_label.sql", import.meta.url),
+    "utf8"
+  );
+  assert.match(migration, /imperium_customer_reference_seq/i);
+  assert.match(migration, /IFG-/);
+  assert.match(migration, /create unique index if not exists profile_customer_account_number_unique/i);
+  assert.match(migration, /before insert on public\."Profile"/i);
+  assert.match(migration, /registration_date_updated_at/);
+  assert.match(migration, /registration_date_updated_by/);
+  assert.match(migration, /actual_profile_created_at_preserved/);
+});
