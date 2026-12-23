@@ -230,3 +230,11 @@ test("profile table grants restrict access to authenticated reads and updates", 
   assert.match(migration, /revoke all on table public\."Profile" from public, anon, authenticated/i);
   assert.match(migration, /grant select, update on table public\."Profile" to authenticated/i);
 });
+
+
+test("customer balances exclude accounts pending activation", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /const availableAccounts = allAccounts\.filter\(account => account\.status === "active"\)/);
+  assert.match(html, /Your account application has been approved, but account setup is still pending/);
+  assert.match(html, /id="accountAccessNotice"/);
+});
