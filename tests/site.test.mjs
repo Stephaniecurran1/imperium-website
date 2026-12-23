@@ -325,3 +325,13 @@ test("client portal overview summarises record counts and links to key customer 
   assert.match(html, /requestCount\.textContent=String\(\(data\|\|\[\]\)\.length\)/);
   assert.match(html, /href="#portal-account-overview"/);
 });
+
+test("administrator overview displays live counts from loaded account and review records", () => {
+  assert.match(html, /id="adminMetricAccounts"/);
+  assert.match(html, /id="adminMetricApplications"/);
+  assert.match(html, /id="adminMetricPayments"/);
+  assert.match(html, /filter\(request=>request\.status==="pending"\)/);
+  assert.match(html, /filter\(application=>application\.status==="pending"\)/);
+  assert.match(html, /customer account records currently loaded/i);
+  assert.match(html, /pending requests in the latest review list/i);
+});
