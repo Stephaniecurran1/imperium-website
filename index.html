@@ -2139,7 +2139,7 @@ class="message"
       <h5>Update account status</h5>
       <p>Status changes affect the internal platform record only. “Active” does not mean a provider has opened or activated an account.</p>
       <label for="adminStatusAccount">Account</label><select id="adminStatusAccount"><option value="">Select account…</option></select>
-      <label for="adminNewAccountStatus">New status</label><select id="adminNewAccountStatus"><option value="pending_activation">Pending activation</option><option value="active">Active · internal record</option><option value="on_hold">On hold</option><option value="closed">Closed</option></select>
+      <label for="adminNewAccountStatus">New status</label><select id="adminNewAccountStatus"><option value="pending_activation">Pending activation</option><option value="active">Active · internal record</option><option value="deactivated">Deactivated</option><option value="on_hold">On hold</option><option value="closed">Closed</option></select>
       <label for="adminStatusReason">Reason</label><textarea id="adminStatusReason" maxlength="500" placeholder="Required reason for the status change"></textarea>
       <div class="admin-control-actions"><button type="button" onclick="adminUpdateAccountStatus()">Save account status</button></div>
     </div>
@@ -3795,7 +3795,16 @@ async function reviewAccountApplication(applicationId,decision){
       p_application_id:applicationId,p_decision:decision,p_decision_note:note
     });
     if(error) throw error;
-    showMessage("adminMessage",decision==="approved"?"Application approved. The account record is pending activation.":"Application declined.","success");
+    let approvalMessage="Application declined.";
+    if(decision==="approved"){
+      let assignedReference="";
+      if(data?.created_account_id){
+        const {data:createdAccount}=await supabaseClient.from("accounts").select("account_number").eq("id",data.created_account_id).maybeSingle();
+        assignedReference=createdAccount?.account_number||"";
+      }
+      approvalMessage="Application approved. Imperium reference "+(assignedReference||"assigned")+". Account is pending activation.";
+    }
+    showMessage("adminMessage",approvalMessage,"success");
     await loadAdminData();
   }catch(error){
     console.error("Application review failed:",error);
@@ -3927,9 +3936,23 @@ async function adminCreateAccount(){
   const {error}=await supabaseClient.rpc("admin_create_account",{p_profile_id:profileId,p_account_type:type,p_currency:currency,p_reason:reason});
   if(error){showMessage("adminMessage",error.message||"Unable to create account record.","error");return;}
   document.getElementById("adminNewAccountReason").value="";
-  showMessage("adminMessage","Internal account record created and awaiting activation.","success");
+  showMessage("adminMessage","Internal account record created. Imperium reference: "+(data?.account_number||"assigned")+". Status: pending activation.","success");
   await loadAdminData();
 }
+async function adminQuickAccountStatus(accountId,status){
+  const labels={active:"activate",deactivated:"deactivate",pending_activation:"set to pending activation"};
+  const label=labels[status];
+  if(!label)return;
+  const reason=window.prompt("Enter the reason to "+label+" this account:");
+  if(reason===null)return;
+  if(!reason.trim()){showMessage("adminMessage","A reason is required for every account status change.","error");return;}
+  if(!window.confirm("Confirm: "+label+" this account? The change will be recorded in the audit trail."))return;
+  const {error}=await supabaseClient.rpc("admin_update_account_status",{p_account_id:accountId,p_status:status,p_reason:reason.trim()});
+  if(error){showMessage("adminMessage",error.message||"Unable to update account status.","error");return;}
+  showMessage("adminMessage","Account "+label+" successfully. Change recorded in the audit trail.","success");
+  await loadAdminData();
+}
+
 async function adminUpdateAccountStatus(){
   const accountId=document.getElementById("adminStatusAccount").value;
   const status=document.getElementById("adminNewAccountStatus").value;
@@ -4105,8 +4128,9 @@ container.innerHTML = `
 <th>Account</th>
 <th>Type</th>
 <th>Currency</th>
-<th>Balance</th>
+<th>Recorded balance</th>
 <th>Status</th>
+<th>Quick actions</th>
 
 </tr>
 
@@ -4154,11 +4178,19 @@ account.currency
 <span class="status-pill">
 
 ${escapeHtml(
-account.status==="active"?"Internal record · provider not connected":account.status || "Unknown"
+account.status==="active"?"Internal record · provider not connected":account.status==="pending_activation"?"Pending activation":account.status==="deactivated"?"Deactivated":account.status==="on_hold"?"On hold":account.status==="closed"?"Closed":account.status || "Unknown"
 )}
 
 </span>
 
+</td>
+<td>
+<div class="admin-control-actions">
+<button class="admin-mini-button" type="button" onclick="adminQuickAccountStatus('${escapeHtml(account.id)}','active')">Activate</button>
+<button class="admin-mini-button secondary" type="button" onclick="adminQuickAccountStatus('${escapeHtml(account.id)}','deactivated')">Deactivate</button>
+<button class="admin-mini-button secondary" type="button" onclick="adminQuickAccountStatus('${escapeHtml(account.id)}','pending_activation')">Set pending</button>
+</div>
+<small>Changes require a reason.</small>
 </td>
 
 </tr>
