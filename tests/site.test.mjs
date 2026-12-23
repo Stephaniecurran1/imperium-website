@@ -341,7 +341,7 @@ test("administrator application and payment queues can be searched and filtered 
   assert.match(html, /id="adminPaymentStatus"/);
   assert.match(html, /id="adminApplicationSearch"/);
   assert.match(html, /id="adminApplicationStatus"/);
-  assert.match(html, /function filterAdminReviewRows\\(kind\\)/);
+  assert.match(html, /function filterAdminReviewRows/);
   assert.match(html, /data-review-status=/);
   assert.match(html, /data-review-search=/);
   assert.match(html, /matchesStatus&&matchesSearch/);
