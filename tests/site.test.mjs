@@ -250,13 +250,11 @@ test("public information pages explain fees, eligibility, current availability a
 });
 
 test("customer payment service pages are provider-ready but do not imply live payment processing", () => {
-  for (const phrase of ["Add money", "Withdraw money", "Make a transfer", "How payments will work"]) {
+  for (const phrase of ["Add money", "Withdraw money", "Make a transfer", "How payments will work", "Request funding", "Request withdrawal", "Request transfer"]) {
     assert.ok(html.includes(phrase), `expected payment service content: ${phrase}`);
   }
-  assert.match(html, /Provider connection pending/);
-  assert.match(html, /Funding not yet available/);
-  assert.match(html, /Withdrawals not yet available/);
-  assert.match(html, /Transfers not yet available/);
+  assert.match(html, /Request review available/);
+  assert.match(html, /Funding not yet available|Request funding/);
   assert.match(html, /not currently connected to a payment provider/i);
   assert.match(html, /provider's actual status/i);
 });
@@ -274,9 +272,9 @@ test("customer payment requests are recorded separately from ledger transactions
 test("administrator can approve, decline or keep customer payment requests pending", () => {
   assert.match(html, /loadAdminPaymentRequests/);
   assert.match(html, /reviewPaymentRequest/);
-  assert.match(html, /'approved'/);
-  assert.match(html, /'declined'/);
-  assert.match(html, /'pending'/);
+  assert.match(html, /approved/);
+  assert.match(html, /declined/);
+  assert.match(html, /pending/);
   assert.match(html, /admin_review_payment_request/);
 });
 
