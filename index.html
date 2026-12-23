@@ -721,6 +721,10 @@ padding:25px
 .admin-metric-label{display:block;color:#68766f;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
 .admin-metric-value{display:block;margin:8px 0 4px;color:#14372e;font-family:Georgia,serif;font-size:38px;font-weight:400;line-height:1.15}
 .admin-metrics .admin-card p{font-size:12px}
+.admin-review-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.admin-review-toolbar input,.admin-review-toolbar select{min-width:190px;max-width:100%;padding:10px 12px;border:1px solid #d8ded8;border-radius:6px;background:#fff;color:#263b31;font:inherit;font-size:13px}
+.admin-review-toolbar input{flex:1}
+.admin-table tr[hidden]{display:none}
 
 .admin-card h4{
 margin-bottom:8px
@@ -3481,12 +3485,27 @@ async function loadAdminPaymentRequests(){
   if(profilesResult.error) throw profilesResult.error;
   const accounts=new Map((accountsResult.data||[]).map(a=>[a.id,a.account_type]));
   const profiles=new Map((profilesResult.data||[]).map(p=>[p.id,p]));
-  container.innerHTML='<table class="admin-table"><thead><tr><th>Submitted</th><th>Customer</th><th>Request</th><th>Amount</th><th>Recipient / details</th><th>Status & decision</th></tr></thead><tbody>'+
+  container.innerHTML='<div class="admin-review-toolbar"><input type="search" id="adminPaymentSearch" placeholder="Search customer, reference or request" aria-label="Search payment requests" data-queue="payment" oninput="filterAdminReviewRows(this.dataset.queue)"><select id="adminPaymentStatus" aria-label="Filter payment requests by status" data-queue="payment" onchange="filterAdminReviewRows(this.dataset.queue)"><option value="all">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="declined">Declined</option></select></div><table class="admin-table"><thead><tr><th>Submitted</th><th>Customer</th><th>Request</th><th>Amount</th><th>Recipient / details</th><th>Status & decision</th></tr></thead><tbody>'+
     data.map(r=>{
       const customer=profiles.get(r.customer_id)||{};
-      return '<tr><td>'+formatDate(r.created_at)+'<br><small>'+escapeHtml(r.request_reference)+'</small></td><td>'+escapeHtml(customer.full_name||customer.email||"Client")+'<br><small>'+escapeHtml(customer.email||"")+'</small></td><td>'+escapeHtml(r.service_type)+' · '+escapeHtml(accounts.get(r.account_id)||"Account")+'<br><small>'+escapeHtml(r.customer_note||"")+'</small></td><td>'+formatMoney(r.amount,r.currency)+'</td><td>'+escapeHtml(r.recipient_name||"—")+'<br><small>'+escapeHtml(r.recipient_reference||"")+'</small></td><td><span class="status-pill">'+escapeHtml(r.status)+'</span><br><input id="paymentAdminNote-'+r.id+'" maxlength="500" placeholder="Decision note" value="'+escapeHtml(r.admin_note||"")+'" aria-label="Decision note"><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><button class="small-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'approved\')">Approve</button><button class="small-button danger-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'declined\')">Decline</button><button class="small-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'pending\')">Keep pending</button></div></td></tr>';
+      const searchText=[customer.full_name,customer.email,r.request_reference,r.service_type,r.customer_note,r.recipient_name].filter(Boolean).join(" ");
+      return '<tr data-review-status="'+escapeHtml(r.status)+'" data-review-search="'+escapeHtml(searchText)+'"><td>'+formatDate(r.created_at)+'<br><small>'+escapeHtml(r.request_reference)+'</small></td><td>'+escapeHtml(customer.full_name||customer.email||"Client")+'<br><small>'+escapeHtml(customer.email||"")+'</small></td><td>'+escapeHtml(r.service_type)+' · '+escapeHtml(accounts.get(r.account_id)||"Account")+'<br><small>'+escapeHtml(r.customer_note||"")+'</small></td><td>'+formatMoney(r.amount,r.currency)+'</td><td>'+escapeHtml(r.recipient_name||"—")+'<br><small>'+escapeHtml(r.recipient_reference||"")+'</small></td><td><span class="status-pill">'+escapeHtml(r.status)+'</span><br><input id="paymentAdminNote-'+r.id+'" maxlength="500" placeholder="Decision note" value="'+escapeHtml(r.admin_note||"")+'" aria-label="Decision note"><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><button class="small-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'approved\')">Approve</button><button class="small-button danger-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'declined\')">Decline</button><button class="small-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'pending\')">Keep pending</button></div></td></tr>';
     }).join("")+
     '</tbody></table><p class="admin-date-note">Approval or decline is an internal review decision only. No funds are moved, no ledger transaction is created and no account balance changes.</p>';
+}
+
+
+function filterAdminReviewRows(kind){
+  const isPayment=kind==="payment";
+  const search=document.getElementById(isPayment?"adminPaymentSearch":"adminApplicationSearch")?.value.trim().toLocaleLowerCase()||"";
+  const status=document.getElementById(isPayment?"adminPaymentStatus":"adminApplicationStatus")?.value||"all";
+  const container=document.getElementById(isPayment?"adminPaymentRequestsList":"adminApplicationsList");
+  if(!container) return;
+  container.querySelectorAll("tbody tr[data-review-status]").forEach(row=>{
+    const matchesStatus=status==="all"||row.dataset.reviewStatus===status;
+    const matchesSearch=!search||(row.dataset.reviewSearch||"").toLocaleLowerCase().includes(search);
+    row.hidden=!(matchesStatus&&matchesSearch);
+  });
 }
 
 async function reviewPaymentRequest(requestId,status){
@@ -3663,7 +3682,7 @@ async function loadAdminApplications(){
     reviews=data||[];
   }
   const reviewByApplication=new Map(reviews.map(review=>[review.application_id,review]));
-  container.innerHTML='<p class="portal-hint">Record checks completed through an appropriate external process. Do not upload or store identity documents here. This checklist is an internal record, not proof of regulatory KYC/AML compliance.</p>'+
+  container.innerHTML='<div class="admin-review-toolbar"><input type="search" id="adminApplicationSearch" placeholder="Search applicant, phone or country" aria-label="Search account applications" data-queue="application" oninput="filterAdminReviewRows(this.dataset.queue)"><select id="adminApplicationStatus" aria-label="Filter applications by status" data-queue="application" onchange="filterAdminReviewRows(this.dataset.queue)"><option value="all">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Declined</option></select></div><p class="portal-hint">Record checks completed through an appropriate external process. Do not upload or store identity documents here. This checklist is an internal record, not proof of regulatory KYC/AML compliance.</p>'+
     '<table class="admin-table"><thead><tr><th>Applicant</th><th>Contact</th><th>Request</th><th>Submitted</th><th>Status</th><th>Review / verification</th></tr></thead><tbody>'+
     applications.map(app=>{
       let controls="";
@@ -3689,7 +3708,8 @@ async function loadAdminApplications(){
       }else{
         controls="Declined";
       }
-      return '<tr><td>'+escapeHtml(app.full_name)+'<br><small>'+escapeHtml(app.country)+'</small></td>'+
+      const searchText=[app.full_name,app.phone,app.country,app.account_type,app.currency].filter(Boolean).join(" ");
+      return '<tr data-review-status="'+escapeHtml(app.status)+'" data-review-search="'+escapeHtml(searchText)+'"><td>'+escapeHtml(app.full_name)+'<br><small>'+escapeHtml(app.country)+'</small></td>'+
         '<td>'+escapeHtml(app.phone)+'</td><td>'+escapeHtml(app.account_type)+' · '+escapeHtml(app.currency)+'</td>'+
         '<td>'+escapeHtml(formatDate(app.created_at))+'</td><td><span class="status-pill">'+escapeHtml(app.status)+'</span>'+
         (app.status==="approved"&&reviewByApplication.has(app.id)?'<br><small>'+escapeHtml(reviewByApplication.get(app.id).status)+'</small>':'')+

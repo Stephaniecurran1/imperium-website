@@ -335,3 +335,14 @@ test("administrator overview displays live counts from loaded account and review
   assert.match(html, /customer account records currently loaded/i);
   assert.match(html, /pending requests in the latest review list/i);
 });
+
+test("administrator application and payment queues can be searched and filtered by status", () => {
+  assert.match(html, /id="adminPaymentSearch"/);
+  assert.match(html, /id="adminPaymentStatus"/);
+  assert.match(html, /id="adminApplicationSearch"/);
+  assert.match(html, /id="adminApplicationStatus"/);
+  assert.match(html, /function filterAdminReviewRows/);
+  assert.match(html, /data-review-status=/);
+  assert.match(html, /data-review-search=/);
+  assert.match(html, /matchesStatus&&matchesSearch/);
+});
