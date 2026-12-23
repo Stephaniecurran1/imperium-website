@@ -1911,21 +1911,53 @@ Loading account activity...
 
 <!-- SERVICES -->
 
-<div id="portal-services"
-class="dashboard-panel"
-style="margin-top:20px"
->
+<div id="portal-services" class="dashboard-panel" style="margin-top:20px">
+  <div class="application-heading-row">
+    <div>
+      <h3>Payments & account services</h3>
+      <p class="payment-services-intro">A single place to manage the payment services planned for your Imperium account. Each service will connect to an appropriately authorised financial-services provider when onboarding and technical approval are complete.</p>
+    </div>
+    <span class="status-pill">Service setup</span>
+  </div>
 
-<h3>
-Account Services
-</h3>
+  <div class="payment-service-grid">
+    <article class="payment-service-card">
+      <div class="payment-service-icon" aria-hidden="true">＋</div>
+      <h4>Add money</h4>
+      <p>Review the funding methods that will be supported, select an eligible account and follow the provider's secure payment instructions.</p>
+      <div class="service-state">Provider connection pending</div>
+      <button type="button" disabled aria-disabled="true">Funding not yet available</button>
+    </article>
+    <article class="payment-service-card">
+      <div class="payment-service-icon" aria-hidden="true">↗</div>
+      <h4>Withdraw money</h4>
+      <p>Choose an eligible destination, review the amount and any applicable fees, then confirm through the authorised provider.</p>
+      <div class="service-state">Provider connection pending</div>
+      <button type="button" disabled aria-disabled="true">Withdrawals not yet available</button>
+    </article>
+    <article class="payment-service-card">
+      <div class="payment-service-icon" aria-hidden="true">⇄</div>
+      <h4>Make a transfer</h4>
+      <p>Prepare a transfer to an eligible recipient, review the details and receive a provider-confirmed payment status and reference.</p>
+      <div class="service-state">Provider connection pending</div>
+      <button type="button" disabled aria-disabled="true">Transfers not yet available</button>
+    </article>
+  </div>
 
-<p style="color:#667085">
-This area provides service information and support links.
-Live deposits, withdrawals, transfers and card payments are
-not enabled on this website.
-</p>
+  <div class="payment-provider-notice" role="status">
+    <strong>Payment services are being prepared</strong>
+    Your account portal and transaction records are available, but this website is not currently connected to a payment provider. No money can be deposited, withdrawn or transferred through these pages at this time. When provider onboarding is approved, the secure provider flow and live transaction confirmations will be enabled here.
+  </div>
 
+  <section class="payment-flow-panel" aria-labelledby="payment-process-heading">
+    <h4 id="payment-process-heading">How payments will work</h4>
+    <p>When the service is activated, payment instructions and confirmation will be handled through the selected provider's approved secure connection. The portal will display the provider's actual status rather than treating a submitted request as a completed payment.</p>
+    <div class="payment-flow-steps">
+      <div class="payment-flow-step"><span>01 · SELECT</span><strong>Choose a service</strong><p>Select funding, withdrawal or transfer for an eligible activated account.</p></div>
+      <div class="payment-flow-step"><span>02 · AUTHORISE</span><strong>Provider security</strong><p>Complete the provider's required checks and authorisation in its secure flow.</p></div>
+      <div class="payment-flow-step"><span>03 · CONFIRM</span><strong>Verified status</strong><p>See the confirmed outcome and reference in your account activity.</p></div>
+    </div>
+  </section>
 </div>
 
 <div class="dashboard-panel" id="portal-help" style="margin-top:20px">
