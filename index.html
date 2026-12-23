@@ -717,6 +717,10 @@ margin-bottom:20px
 .admin-card{
 padding:25px
 }
+.admin-metrics .admin-card{min-height:150px}
+.admin-metric-label{display:block;color:#68766f;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.admin-metric-value{display:block;margin:8px 0 4px;color:#14372e;font-family:Georgia,serif;font-size:38px;font-weight:400;line-height:1.15}
+.admin-metrics .admin-card p{font-size:12px}
 
 .admin-card h4{
 margin-bottom:8px
@@ -2077,47 +2081,10 @@ class="message"
 </div>
 
 
-<div class="admin-card-grid">
-
-<div class="admin-card">
-
-<h4>
-Client Accounts
-</h4>
-
-<p>
-Review accounts associated with registered client profiles.
-</p>
-
-</div>
-
-
-<div class="admin-card">
-
-<h4>
-Transaction Records
-</h4>
-
-<p>
-Review account activity and authorized transaction records.
-</p>
-
-</div>
-
-
-<div class="admin-card">
-
-<h4>
-Audit & Security
-</h4>
-
-<p>
-Administrative activity is intended to be recorded through
-the protected audit system.
-</p>
-
-</div>
-
+<div class="admin-card-grid admin-metrics" aria-label="Administration overview">
+  <div class="admin-card"><span class="admin-metric-label">Account records</span><strong class="admin-metric-value" id="adminMetricAccounts">—</strong><p>Customer account records currently loaded.</p></div>
+  <div class="admin-card"><span class="admin-metric-label">Applications awaiting review</span><strong class="admin-metric-value" id="adminMetricApplications">—</strong><p>Pending applications in the latest review list.</p></div>
+  <div class="admin-card"><span class="admin-metric-label">Payment requests awaiting review</span><strong class="admin-metric-value" id="adminMetricPayments">—</strong><p>Pending requests in the latest review list.</p></div>
 </div>
 
 
@@ -3501,7 +3468,9 @@ async function loadAdminPaymentRequests(){
     .select("id,request_reference,customer_id,account_id,service_type,amount,currency,recipient_name,recipient_reference,customer_note,status,admin_note,created_at,reviewed_at")
     .order("created_at",{ascending:false}).limit(100);
   if(error){container.innerHTML='<p class="negative">Unable to load payment requests.</p>';console.error(error);return;}
-  if(!data?.length){container.innerHTML='<p>No customer payment requests are waiting for review.</p>';return;}
+  const pendingCount=(data||[]).filter(request=>request.status==="pending").length;
+  document.getElementById("adminMetricPayments").textContent=String(pendingCount);
+  if(!data?.length){container.innerHTML='<p>No customer payment requests have been submitted yet.</p>';return;}
   const accountIds=[...new Set(data.map(r=>r.account_id))];
   const customerIds=[...new Set(data.map(r=>r.customer_id))];
   const [accountsResult,profilesResult]=await Promise.all([
@@ -3596,6 +3565,8 @@ throw error;
 }
 
 
+document.getElementById("adminMetricAccounts").textContent=String((accounts||[]).length);
+
 populateAdminAccountSelect(
 accounts || []
 );
@@ -3677,6 +3648,7 @@ async function loadAdminApplications(){
     .select("id,applicant_id,full_name,phone,country,account_type,currency,status,created_account_id,created_at")
     .order("created_at",{ascending:true}).limit(100);
   if(error) throw error;
+  document.getElementById("adminMetricApplications").textContent=String((applications||[]).filter(application=>application.status==="pending").length);
   if(!applications?.length){
     container.innerHTML='<p style="color:#667085;padding:12px">There are no account applications to review.</p>';
     return;
