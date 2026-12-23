@@ -292,3 +292,10 @@ test("payment request migration protects customer ownership and audits admin dec
   assert.match(migration, /no funds moved and no ledger balance changed/i);
   assert.doesNotMatch(migration, /insert into public\.transactions|update public\.accounts/i);
 });
+
+
+test("administrator sign-in opens and focuses the administration workspace", () => {
+  assert.match(html, /if\(isAdmin\)\s*\{[\s\S]*?adminSection\.classList\.add\("show"\)[\s\S]*?await loadAdminData\(\)[\s\S]*?adminSection\.scrollIntoView/);
+  assert.match(html, /async function showAdminSection\(\)[\s\S]*?adminSection\.classList\.add\("show"\)/);
+  assert.doesNotMatch(html, /adminSection\.classList\.toggle\("show"\)/);
+});

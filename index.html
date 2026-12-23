@@ -2887,12 +2887,7 @@ return;
 }
 
 
-adminSection.classList.toggle("show");
-
-
-if(
-adminSection.classList.contains("show")
-){
+adminSection.classList.add("show");
 
 await loadAdminData();
 
@@ -2900,8 +2895,6 @@ adminSection.scrollIntoView({
 behavior:"smooth",
 block:"start"
 });
-
-}
 
 }
 
@@ -3027,9 +3020,11 @@ document.getElementById(
 
 
 if(isAdmin){
-
-await loadAdminData();
-
+  // Administrators land directly in the administration workspace after sign-in.
+  // Keep the customer portal available above, but open and focus the admin tools.
+  adminSection.classList.add("show");
+  await loadAdminData();
+  adminSection.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 }
