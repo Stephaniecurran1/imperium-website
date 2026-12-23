@@ -1127,6 +1127,28 @@ footer a{color:#d9c18f}
 .admin-client-row-button{border:0;background:none;color:#86672f;font-weight:800;text-align:left;cursor:pointer}
 .admin-client-row-button:hover{text-decoration:underline}
 @media(max-width:600px){.admin-client-detail-grid{grid-template-columns:1fr}}
+
+/* PROVIDER-READY CUSTOMER PAYMENT EXPERIENCE */
+.payment-services-intro{margin:14px 0 22px;color:var(--muted);font-size:13px;max-width:760px}
+.payment-service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px 0}
+.payment-service-card{background:#fff;border:1px solid var(--line);border-radius:9px;padding:24px;display:flex;flex-direction:column;min-height:250px}
+.payment-service-icon{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#f1eee5;color:#987844;font-family:Georgia,serif;font-size:20px;margin-bottom:17px}
+.payment-service-card h4{font-family:Georgia,serif;font-size:21px;font-weight:400;color:var(--ink);margin-bottom:8px}
+.payment-service-card p{font-size:12px;color:#6e7b73;line-height:1.8;margin-bottom:16px}
+.payment-service-card .service-state{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#80683c;margin-top:auto;margin-bottom:12px}
+.payment-service-card button{border:1px solid #d9d4c7;background:#f8f7f2;color:#657168;border-radius:4px;padding:11px 13px;font-size:11px;font-weight:800;cursor:not-allowed}
+.payment-provider-notice{padding:18px 20px;border:1px solid #e4d8bb;background:#f7f3e8;border-radius:7px;color:#665638;font-size:12px;line-height:1.8}
+.payment-provider-notice strong{display:block;color:#3b463e;font-size:13px;margin-bottom:4px}
+.payment-flow-panel{background:#fff;border:1px solid var(--line);border-radius:9px;padding:25px;margin-top:18px}
+.payment-flow-panel h4{font-family:Georgia,serif;font-size:23px;font-weight:400;color:var(--ink);margin-bottom:8px}
+.payment-flow-panel>p{font-size:12px;color:#6e7b73;line-height:1.8;max-width:760px}
+.payment-flow-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.payment-flow-step{padding:15px;background:#f7f6f1;border-radius:6px}
+.payment-flow-step span{display:block;color:#a1824a;font-size:10px;font-weight:800;letter-spacing:1px;margin-bottom:6px}
+.payment-flow-step strong{display:block;color:#24382e;font-size:12px;margin-bottom:4px}
+.payment-flow-step p{color:#718078;font-size:11px;line-height:1.65}
+@media(max-width:760px){.payment-service-grid,.payment-flow-steps{grid-template-columns:1fr}}
+
 </style>
 </head>
 
