@@ -14,10 +14,8 @@ security definer
 set search_path = ''
 as $function$
 begin
-  if new.customer_account_number is null or btrim(new.customer_account_number) = '' then
-    new.customer_account_number :=
+  new.customer_account_number :=
       'IFG-' || lpad(nextval('private.imperium_customer_reference_seq'::regclass)::text, 10, '0');
-  end if;
   return new;
 end;
 $function$;
