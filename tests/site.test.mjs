@@ -314,3 +314,14 @@ test("account references and balances are clearly disclosed as internal records 
   assert.match(html, /not confirmation of externally held or safeguarded funds/i);
   assert.match(html, /Internal record · provider not connected/);
 });
+
+
+test("client portal overview summarises record counts and links to key customer tasks", () => {
+  for (const id of ["portal-account-overview","portalAccountCount","portalTransactionCount","portalPaymentRequestCount"]) {
+    assert.ok(html.includes('id="' + id + '"'), "missing " + id);
+  }
+  assert.match(html, /These figures count internal platform records only/i);
+  assert.match(html, /transactionCount\.textContent=String\(clientTransactionRecords\.length\)/);
+  assert.match(html, /requestCount\.textContent=String\(\(data\|\|\[\]\)\.length\)/);
+  assert.match(html, /href="#portal-account-overview"/);
+});

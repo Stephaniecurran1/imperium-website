@@ -1158,6 +1158,20 @@ footer a{color:#d9c18f}
 .dashboard.admin-mode .admin-header .admin-status{margin-top:10px}
 #accountAccessNotice:not([hidden]){display:block;margin:0 0 22px;padding:14px 16px;background:#f5f0e4;border:1px solid #e4d4b2;border-radius:7px;color:#594b31}
 @media(max-width:600px){.dashboard.admin-mode .admin-header{align-items:flex-start}}
+
+/* CLIENT PORTAL OVERVIEW */
+.portal-overview{margin:0 0 24px;padding:25px 27px 20px;background:linear-gradient(120deg,#102d24,#1c4939);border:1px solid rgba(198,164,106,.32);border-radius:9px;color:#fff;box-shadow:0 12px 30px rgba(16,37,31,.08)}
+.portal-overview-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.portal-overview-kicker{font-size:9px;letter-spacing:2px;font-weight:800;color:#e2c995}
+.portal-overview-heading h3{font:400 28px Georgia,serif;color:#fff;margin:5px 0 3px}
+.portal-overview-heading p{font-size:12px;color:rgba(255,255,255,.7)}
+.portal-overview-note{font-size:10px;color:#e2c995;border:1px solid rgba(226,201,149,.3);padding:7px 10px;border-radius:20px}
+.portal-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.portal-overview-card{padding:15px 17px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:6px}
+.portal-overview-card span,.portal-overview-card small{display:block;color:rgba(255,255,255,.66);font-size:10px}
+.portal-overview-card strong{display:block;font:400 30px Georgia,serif;color:#fff;margin:3px 0}
+.portal-overview-disclosure{font-size:10px;color:rgba(255,255,255,.57);margin-top:15px;line-height:1.6}
+@media(max-width:600px){.portal-overview{padding:21px 18px}.portal-overview-grid{grid-template-columns:1fr}.portal-overview-heading h3{font-size:25px}}
 </style>
 </head>
 
@@ -1793,10 +1807,24 @@ Sign Out
 <div class="dashboard-content">
 
 <div class="portal-shortcuts" aria-label="Client portal shortcuts">
+  <a href="#portal-account-overview">Account overview</a>
   <a href="#portal-activity">Recent activity</a>
   <a href="#portal-services">Account services</a>
+  <a href="#account-application">Applications</a>
   <a href="#portal-help">Help & security</a>
 </div>
+<section class="portal-overview" id="portal-account-overview" aria-labelledby="portal-overview-heading">
+  <div class="portal-overview-heading">
+    <div><span class="portal-overview-kicker">YOUR IMPERIUM OVERVIEW</span><h3 id="portal-overview-heading">Your account at a glance</h3><p>Quick access to the account records and activity currently available in your portal.</p></div>
+    <span class="portal-overview-note">Updated when this dashboard loads</span>
+  </div>
+  <div class="portal-overview-grid">
+    <article class="portal-overview-card"><span>Account records</span><strong id="portalAccountCount">—</strong><small>Records linked to your profile</small></article>
+    <article class="portal-overview-card"><span>Transaction records</span><strong id="portalTransactionCount">—</strong><small>Entries currently available</small></article>
+    <article class="portal-overview-card"><span>Payment requests</span><strong id="portalPaymentRequestCount">—</strong><small>Requests submitted for review</small></article>
+  </div>
+  <p class="portal-overview-disclosure">These figures count internal platform records only. They do not indicate externally held funds or completed payments.</p>
+</section>
 <section class="portal-profile-card account-application-card" aria-labelledby="application-heading" id="account-application">
   <div class="application-heading-row"><div><h3 id="application-heading">Open an account</h3><p class="portal-hint">Submit an application for review. Any account created after approval remains pending activation until the required checks and service arrangements are complete.</p></div><span class="status-pill">Application centre</span></div>
   <div id="accountApplicationStatus" class="application-status" role="status" aria-live="polite">Checking your application status…</div>
@@ -3185,6 +3213,8 @@ DISPLAY ACCOUNTS
 function displayAccounts(accounts){
 
 const allAccounts = accounts || [];
+const accountCount=document.getElementById("portalAccountCount");
+if(accountCount) accountCount.textContent=String(allAccounts.length);
 const availableAccounts = allAccounts.filter(account => account.status === "active");
 const pendingActivation = allAccounts.some(account => account.status === "pending_activation");
 const notice = document.getElementById("accountAccessNotice");
@@ -3330,6 +3360,8 @@ clientTransactionRecords = (transactions || []).map(transaction => ({
 ...transaction,
 _displayCurrency:accountCurrencyById.get(transaction.account_id) || "GBP"
 }));
+const transactionCount=document.getElementById("portalTransactionCount");
+if(transactionCount) transactionCount.textContent=String(clientTransactionRecords.length);
 renderClientTransactions(clientTransactionRecords);
 }
 
@@ -3427,6 +3459,8 @@ async function loadCustomerPaymentRequests(user){
     .select("id,request_reference,account_id,service_type,amount,currency,recipient_name,recipient_reference,customer_note,status,admin_note,created_at,reviewed_at")
     .eq("customer_id",user.id).order("created_at",{ascending:false}).limit(50);
   if(error){container.innerHTML='<p class="negative">Unable to load payment requests.</p>';console.error(error);return;}
+  const requestCount=document.getElementById("portalPaymentRequestCount");
+  if(requestCount) requestCount.textContent=String((data||[]).length);
   const accountsResult=await supabaseClient.from("accounts").select("id,account_type").eq("profile_id",user.id);
   const accountNames=new Map((accountsResult.data||[]).map(a=>[a.id,a.account_type]));
   if(!data?.length){container.innerHTML='<p>No payment requests have been submitted.</p>';return;}
