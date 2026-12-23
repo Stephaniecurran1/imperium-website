@@ -1183,6 +1183,10 @@ footer a{color:#d9c18f}
 .portal-overview-card strong{display:block;font:400 30px Georgia,serif;color:#fff;margin:3px 0}
 .portal-overview-disclosure{font-size:10px;color:rgba(255,255,255,.57);margin-top:15px;line-height:1.6}
 @media(max-width:600px){.portal-overview{padding:21px 18px}.portal-overview-grid{grid-template-columns:1fr}.portal-overview-heading h3{font-size:25px}}
+
+/* Administrator account and asset controls */
+.admin-control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}.admin-control-panel{border:1px solid #e4e8ef;border-radius:12px;padding:18px;background:#fbfcfd}.admin-control-panel h5{font:600 18px Georgia,serif;color:#102747;margin-bottom:8px}.admin-control-panel p,.admin-control-note{font-size:12px;color:#667085;margin:6px 0 14px}.admin-control-panel label{display:block;font-size:12px;font-weight:700;color:#344054;margin:10px 0 5px}.admin-control-panel input,.admin-control-panel select,.admin-control-panel textarea{width:100%;padding:10px 11px;border:1px solid #d0d5dd;border-radius:7px;background:#fff;color:#172033}.admin-control-panel textarea{min-height:68px;resize:vertical}.admin-control-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.admin-control-actions button,.admin-mini-button{border:0;border-radius:7px;padding:9px 12px;background:#123b30;color:#fff;font-weight:700;font-size:12px}.admin-mini-button.secondary{background:#e9eef0;color:#123b30}.admin-mini-button.danger{background:#8c3b35}.admin-assets-wrap{margin-top:18px}.admin-assets-wrap .admin-table{min-width:760px}@media(max-width:760px){.admin-control-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 
@@ -2110,13 +2114,62 @@ class="message"
 
 <div class="admin-card" style="margin-top:20px" id="adminClientManagement">
   <h4>Client management</h4>
-  <p>Search registered client profiles and inspect their linked account records. This workspace is read-only for profile and account administration.</p>
+  <p>Search customer profiles, inspect linked account records and use the protected administrator controls below. Profile details remain read-only.</p>
   <div class="admin-client-toolbar">
     <input id="adminClientSearch" type="search" placeholder="Search client name or email" aria-label="Search clients" oninput="filterAdminClients()">
     <span id="adminClientCount" class="admin-client-count">Loading client records…</span>
   </div>
   <div id="adminClientsList" class="admin-table-wrap"><p class="spinner-text">Loading client profiles…</p></div>
   <div id="adminClientDetail" class="admin-client-detail" hidden aria-live="polite"><p>Select a client to inspect their linked accounts.</p></div>
+
+<div class="admin-card" style="margin-top:20px" id="adminAccountAssetControls">
+  <h4>Account &amp; asset administration</h4>
+  <p>Manage internal account records and recorded investment holdings. Every change requires a reason and is recorded in the administrator audit trail.</p>
+  <div class="admin-control-grid">
+    <div class="admin-control-panel">
+      <h5>Create a customer account record</h5>
+      <p>Creates a zero-balance internal record pending activation. It does not open an external bank account.</p>
+      <label for="adminNewAccountCustomer">Customer</label><select id="adminNewAccountCustomer"><option value="">Load customers…</option></select>
+      <label for="adminNewAccountType">Account type</label><select id="adminNewAccountType"><option value="current">Current</option><option value="savings">Savings</option><option value="investment">Investment</option></select>
+      <label for="adminNewAccountCurrency">Currency</label><select id="adminNewAccountCurrency"><option>GBP</option><option>EUR</option><option>USD</option></select>
+      <label for="adminNewAccountReason">Reason</label><textarea id="adminNewAccountReason" maxlength="500" placeholder="Reason for creating this internal account record"></textarea>
+      <div class="admin-control-actions"><button type="button" onclick="adminCreateAccount()">Create account record</button></div>
+    </div>
+    <div class="admin-control-panel">
+      <h5>Update account status</h5>
+      <p>Status changes affect the internal platform record only. “Active” does not mean a provider has opened or activated an account.</p>
+      <label for="adminStatusAccount">Account</label><select id="adminStatusAccount"><option value="">Select account…</option></select>
+      <label for="adminNewAccountStatus">New status</label><select id="adminNewAccountStatus"><option value="pending_activation">Pending activation</option><option value="active">Active · internal record</option><option value="on_hold">On hold</option><option value="closed">Closed</option></select>
+      <label for="adminStatusReason">Reason</label><textarea id="adminStatusReason" maxlength="500" placeholder="Required reason for the status change"></textarea>
+      <div class="admin-control-actions"><button type="button" onclick="adminUpdateAccountStatus()">Save account status</button></div>
+    </div>
+  </div>
+  <div class="admin-control-panel" style="margin-top:18px">
+    <h5>Investment asset records</h5>
+    <p>These are administrator-entered internal portfolio records. Valuations are not live market quotes and do not prove ownership, custody or execution.</p>
+    <input type="hidden" id="adminAssetId">
+    <div class="admin-control-grid">
+      <div>
+        <label for="adminAssetAccount">Linked customer account</label><select id="adminAssetAccount"><option value="">Select account…</option></select>
+        <label for="adminAssetName">Asset name</label><input id="adminAssetName" maxlength="120" placeholder="e.g. Global Equity Fund">
+        <label for="adminAssetType">Asset type</label><select id="adminAssetType"><option value="equity">Equity</option><option value="fund">Fund</option><option value="bond">Bond</option><option value="cash_equivalent">Cash equivalent</option><option value="other">Other</option></select>
+        <label for="adminAssetTicker">Ticker / reference (optional)</label><input id="adminAssetTicker" maxlength="24" placeholder="Ticker or internal reference">
+      </div>
+      <div>
+        <label for="adminAssetQuantity">Quantity</label><input id="adminAssetQuantity" type="number" min="0.00000001" step="0.00000001" placeholder="0">
+        <label for="adminAssetPurchasePrice">Purchase unit value</label><input id="adminAssetPurchasePrice" type="number" min="0" step="0.00000001" placeholder="0.00">
+        <label for="adminAssetCurrentValue">Current recorded unit value</label><input id="adminAssetCurrentValue" type="number" min="0" step="0.00000001" placeholder="0.00">
+        <label for="adminAssetCurrency">Currency</label><select id="adminAssetCurrency"><option>GBP</option><option>EUR</option><option>USD</option></select>
+        <label for="adminAssetValuationDate">Valuation date</label><input id="adminAssetValuationDate" type="date">
+      </div>
+    </div>
+    <label for="adminAssetNotes">Notes</label><textarea id="adminAssetNotes" maxlength="500" placeholder="Optional internal notes; do not enter sensitive personal or account credentials"></textarea>
+    <div class="admin-control-actions"><button type="button" onclick="adminSaveAsset()">Save asset record</button><button class="admin-mini-button secondary" type="button" onclick="adminClearAssetForm()">Clear form</button></div>
+    <p class="admin-control-note">Asset total is calculated from the recorded quantity and unit value. Archived records remain visible in the audit history and cannot be edited.</p>
+  </div>
+  <div id="adminAssetsList" class="admin-assets-wrap admin-table-wrap"><p class="spinner-text">Loading asset records…</p></div>
+</div>
+
 </div>
 
 <!-- ADMIN TOOLS -->
@@ -3605,6 +3658,7 @@ accounts || []
 );
 
 await loadAdminClients(accounts || []);
+await loadAdminAssets();
 
 await loadAdminApplications();
 await loadAdminPaymentRequests();
@@ -3667,8 +3721,11 @@ async function loadAdminClients(accounts){
   adminClientRecords = profiles || [];
   adminAccountRecords = accounts || [];
   renderAdminClients(adminClientRecords);
+  refreshAdminAccountControlSelects();
   document.getElementById("adminClientCount").textContent =
     adminClientRecords.length + (adminClientRecords.length === 1 ? " client record" : " client records");
+  const customerSelect=document.getElementById("adminNewAccountCustomer");
+  customerSelect.innerHTML='<option value="">Select customer…</option>'+adminClientRecords.map(profile=>'<option value="'+escapeHtml(profile.id)+'">'+escapeHtml(profile.full_name||profile.email||"Client")+' · '+escapeHtml(profile.email||profile.id)+'</option>').join("");
 }
 
 async function loadAdminApplications(){
@@ -3833,6 +3890,125 @@ function showAdminClientDetail(profileId){
     <p style="font-size:12px;color:#68766f;margin-top:12px">Read-only view. Account balances shown are database records, not confirmation of accessible or safeguarded customer funds.</p>
   `;
   detail.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+
+
+/* =========================================================
+ADMIN ACCOUNT AND ASSET CONTROLS
+========================================================= */
+let adminAssetRecords=[];
+
+function refreshAdminAccountControlSelects(){
+  const options=adminAccountRecords.map(account=>{
+    const profile=adminClientRecords.find(p=>p.id===account.profile_id);
+    const label=(profile?.full_name||profile?.email||"Customer")+" · "+(account.account_type||"Account")+" · "+(account.account_number||"No reference")+" · "+(account.currency||"GBP");
+    return '<option value="'+escapeHtml(account.id)+'">'+escapeHtml(label)+'</option>';
+  }).join("");
+  ["adminStatusAccount","adminAssetAccount"].forEach(id=>{
+    const el=document.getElementById(id);
+    const prior=el.value;
+    el.innerHTML='<option value="">Select account…</option>'+options;
+    if(prior&&adminAccountRecords.some(a=>a.id===prior))el.value=prior;
+  });
+}
+function accountControlChanged(){
+  const id=document.getElementById("adminAssetAccount").value;
+  const account=adminAccountRecords.find(a=>a.id===id);
+  if(account)document.getElementById("adminAssetCurrency").value=account.currency||"GBP";
+}
+async function adminCreateAccount(){
+  const profileId=document.getElementById("adminNewAccountCustomer").value;
+  const type=document.getElementById("adminNewAccountType").value;
+  const currency=document.getElementById("adminNewAccountCurrency").value;
+  const reason=document.getElementById("adminNewAccountReason").value.trim();
+  if(!profileId||!reason){showMessage("adminMessage","Choose a customer and enter a reason.","error");return;}
+  if(!window.confirm("Create a zero-balance internal account record pending activation? No external bank account will be opened."))return;
+  const {error}=await supabaseClient.rpc("admin_create_account",{p_profile_id:profileId,p_account_type:type,p_currency:currency,p_reason:reason});
+  if(error){showMessage("adminMessage",error.message||"Unable to create account record.","error");return;}
+  document.getElementById("adminNewAccountReason").value="";
+  showMessage("adminMessage","Internal account record created and awaiting activation.","success");
+  await loadAdminData();
+}
+async function adminUpdateAccountStatus(){
+  const accountId=document.getElementById("adminStatusAccount").value;
+  const status=document.getElementById("adminNewAccountStatus").value;
+  const reason=document.getElementById("adminStatusReason").value.trim();
+  if(!accountId||!reason){showMessage("adminMessage","Select an account and enter a reason.","error");return;}
+  if(!window.confirm("Save this internal account status change? The change will be recorded in the audit trail."))return;
+  const {error}=await supabaseClient.rpc("admin_update_account_status",{p_account_id:accountId,p_status:status,p_reason:reason});
+  if(error){showMessage("adminMessage",error.message||"Unable to update account status.","error");return;}
+  document.getElementById("adminStatusReason").value="";
+  showMessage("adminMessage","Account status updated and audited.","success");
+  await loadAdminData();
+}
+async function loadAdminAssets(){
+  const container=document.getElementById("adminAssetsList");
+  const {data,error}=await supabaseClient.from("account_assets").select("*").order("created_at",{ascending:false}).limit(250);
+  if(error)throw error;
+  adminAssetRecords=data||[];
+  renderAdminAssets();
+  refreshAdminAccountControlSelects();
+  const date=document.getElementById("adminAssetValuationDate");
+  if(date&&!date.value)date.value=getLocalDateInputValue();
+  document.getElementById("adminAssetAccount").onchange=accountControlChanged;
+}
+function renderAdminAssets(){
+  const container=document.getElementById("adminAssetsList");
+  if(!adminAssetRecords.length){container.innerHTML='<p style="color:#667085;padding:12px">No investment asset records have been added.</p>';return;}
+  container.innerHTML='<table class="admin-table"><thead><tr><th>Asset</th><th>Account</th><th>Quantity</th><th>Purchase unit</th><th>Recorded unit value</th><th>Recorded total</th><th>Valuation date</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+
+    adminAssetRecords.map(asset=>{
+      const account=adminAccountRecords.find(a=>a.id===asset.account_id);
+      const total=Number(asset.quantity)*Number(asset.current_unit_value);
+      return '<tr><td>'+escapeHtml(asset.asset_name)+'<br><small>'+escapeHtml(asset.asset_type)+' '+escapeHtml(asset.ticker_symbol||"")+'</small></td><td>'+escapeHtml(account?.account_number||asset.account_id)+'</td><td>'+escapeHtml(asset.quantity)+'</td><td>'+formatMoney(asset.purchase_price,asset.currency)+'</td><td>'+formatMoney(asset.current_unit_value,asset.currency)+'</td><td>'+formatMoney(total,asset.currency)+'</td><td>'+escapeHtml(formatDate(asset.valuation_date))+'</td><td>'+escapeHtml(asset.status)+'</td><td>'+(asset.status==="held"?'<button class="admin-mini-button secondary" type="button" onclick="adminEditAsset(\''+escapeHtml(asset.id)+'\')">Edit</button> <button class="admin-mini-button danger" type="button" onclick="adminArchiveAsset(\''+escapeHtml(asset.id)+'\')">Archive</button>':'—')+'</td></tr>';
+    }).join("")+'</tbody></table>';
+}
+function adminEditAsset(assetId){
+  const asset=adminAssetRecords.find(a=>a.id===assetId);if(!asset||asset.status!=="held")return;
+  document.getElementById("adminAssetId").value=asset.id;
+  document.getElementById("adminAssetAccount").value=asset.account_id;
+  document.getElementById("adminAssetName").value=asset.asset_name;
+  document.getElementById("adminAssetType").value=asset.asset_type;
+  document.getElementById("adminAssetTicker").value=asset.ticker_symbol||"";
+  document.getElementById("adminAssetQuantity").value=asset.quantity;
+  document.getElementById("adminAssetPurchasePrice").value=asset.purchase_price;
+  document.getElementById("adminAssetCurrentValue").value=asset.current_unit_value;
+  document.getElementById("adminAssetCurrency").value=asset.currency;
+  document.getElementById("adminAssetValuationDate").value=asset.valuation_date;
+  document.getElementById("adminAssetNotes").value=asset.notes||"";
+  document.getElementById("adminAssetName").focus();
+}
+function adminClearAssetForm(){
+  ["adminAssetId","adminAssetName","adminAssetTicker","adminAssetQuantity","adminAssetPurchasePrice","adminAssetCurrentValue","adminAssetNotes"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("adminAssetAccount").value="";
+  document.getElementById("adminAssetType").value="equity";
+  document.getElementById("adminAssetCurrency").value="GBP";
+  document.getElementById("adminAssetValuationDate").value=getLocalDateInputValue();
+}
+async function adminSaveAsset(){
+  const assetId=document.getElementById("adminAssetId").value||null;
+  const accountId=document.getElementById("adminAssetAccount").value;
+  const name=document.getElementById("adminAssetName").value.trim();
+  const quantity=Number(document.getElementById("adminAssetQuantity").value);
+  const purchase=Number(document.getElementById("adminAssetPurchasePrice").value);
+  const current=Number(document.getElementById("adminAssetCurrentValue").value);
+  const valuationDate=document.getElementById("adminAssetValuationDate").value;
+  if(!accountId||!name||!Number.isFinite(quantity)||quantity<=0||!Number.isFinite(purchase)||purchase<0||!Number.isFinite(current)||current<0||!valuationDate){
+    showMessage("adminMessage","Complete the asset name, account, quantity, unit values and valuation date.","error");return;
+  }
+  const payload={p_asset_id:assetId,p_account_id:accountId,p_asset_name:name,p_asset_type:document.getElementById("adminAssetType").value,p_ticker_symbol:document.getElementById("adminAssetTicker").value.trim()||null,p_quantity:quantity,p_purchase_price:purchase,p_current_unit_value:current,p_currency:document.getElementById("adminAssetCurrency").value,p_valuation_date:valuationDate,p_notes:document.getElementById("adminAssetNotes").value.trim()||null};
+  const {error}=await supabaseClient.rpc("admin_save_account_asset",payload);
+  if(error){showMessage("adminMessage",error.message||"Unable to save asset record.","error");return;}
+  adminClearAssetForm();showMessage("adminMessage","Asset record saved and audited. Its valuation remains an internal record.","success");await loadAdminAssets();
+}
+async function adminArchiveAsset(assetId){
+  const reason=window.prompt("Enter the reason for archiving this asset record:");
+  if(reason===null)return;
+  if(!reason.trim()){showMessage("adminMessage","A reason is required to archive an asset record.","error");return;}
+  if(!window.confirm("Archive this asset record? It will remain in the record history and cannot be edited."))return;
+  const {error}=await supabaseClient.rpc("admin_archive_account_asset",{p_asset_id:assetId,p_reason:reason.trim()});
+  if(error){showMessage("adminMessage",error.message||"Unable to archive asset record.","error");return;}
+  showMessage("adminMessage","Asset record archived and audited.","success");await loadAdminAssets();
 }
 
 
