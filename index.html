@@ -1114,6 +1114,7 @@ footer a{color:#d9c18f}
 .application-actions{display:flex;gap:7px;flex-wrap:wrap}
 .application-actions button{border:0;border-radius:4px;padding:8px 10px;font-size:11px;font-weight:800;cursor:pointer}
 .application-approve{background:#244b39;color:#fff}
+.application-approval-note{margin:8px 0 0;max-width:290px;color:#68766f;font-size:11px;line-height:1.5}
 .application-reject{background:#8d3e35;color:#fff}
 @media(max-width:760px){.application-form-grid{grid-template-columns:1fr}}
 
@@ -3697,6 +3698,7 @@ async function loadAdminApplications(){
       let controls="";
       if(app.status==="pending"){
         controls='<input class="application-review-note" id="applicationNote-'+escapeHtml(app.id)+'" maxlength="500" placeholder="Optional review note" aria-label="Optional review note">'+
+        '<p class="application-approval-note">You may approve this application before any funds are credited. Approval creates a zero-balance account record pending activation; crediting is a separate action.</p>'+
         '<div class="application-actions" style="margin-top:7px"><button class="application-approve" type="button" onclick="reviewAccountApplication(\''+escapeHtml(app.id)+'\',\'approved\')">Approve</button>'+
         '<button class="application-reject" type="button" onclick="reviewAccountApplication(\''+escapeHtml(app.id)+'\',\'rejected\')">Decline</button></div>';
       }else if(app.status==="approved"){

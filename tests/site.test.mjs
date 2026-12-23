@@ -358,3 +358,9 @@ test("administrator review queues report visible record counts and clear no-matc
   assert.match(html, /No applications match these filters/);
   assert.match(html, /No payment requests match these filters/);
 });
+
+test("administrator can approve applications independently of customer crediting", () => {
+  assert.match(html, /You may approve this application before any funds are credited/i);
+  assert.match(html, /zero-balance account record pending activation; crediting is a separate action/i);
+  assert.match(html, /reviewAccountApplication\(.*approved/);
+});
