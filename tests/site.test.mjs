@@ -125,6 +125,14 @@ test("customer-facing support, complaints, privacy and terms are available", () 
 });
 
 
+test("administrator account overview supports account search and status filtering", () => {
+  assert.match(html, /id="adminAccountSearch"/);
+  assert.match(html, /id="adminAccountStatusFilter"/);
+  assert.match(html, /function filterAdminAccounts\(\)/);
+  assert.match(html, /adminAccountRecords\.filter\(account/);
+  assert.match(html, /account\.status===status/);
+});
+
 test("administrator client search includes customer and linked account numbers", () => {
   assert.match(html, /profile\.customer_account_number,\.\.\.linkedAccountNumbers/);
   assert.match(html, /account\.account_number/);
