@@ -260,3 +260,37 @@ test("customer payment service pages are provider-ready but do not imply live pa
   assert.match(html, /not currently connected to a payment provider/i);
   assert.match(html, /provider's actual status/i);
 });
+
+
+test("customer payment requests are recorded separately from ledger transactions", () => {
+  assert.match(html, /submit_payment_request/);
+  assert.match(html, /payment_requests/);
+  assert.match(html, /loadCustomerPaymentRequests/);
+  assert.match(html, /no money has been moved/i);
+  assert.match(html, /account balance has not changed/i);
+  assert.match(html, /does not create a ledger entry/i);
+});
+
+test("administrator can approve, decline or keep customer payment requests pending", () => {
+  assert.match(html, /loadAdminPaymentRequests/);
+  assert.match(html, /reviewPaymentRequest/);
+  assert.match(html, /'approved'/);
+  assert.match(html, /'declined'/);
+  assert.match(html, /'pending'/);
+  assert.match(html, /admin_review_payment_request/);
+});
+
+test("payment request migration protects customer ownership and audits admin decisions without ledger posting", () => {
+  const migration = readFileSync(
+    new URL("../supabase/migrations/20261222220000_add_admin_managed_payment_requests.sql", import.meta.url),
+    "utf8"
+  );
+  assert.match(migration, /enable row level security/i);
+  assert.match(migration, /customer_id = \(select auth\.uid\(\)\) or \(select private\.is_admin\(\)\)/i);
+  assert.match(migration, /revoke all on public\.payment_requests from public, anon, authenticated/i);
+  assert.match(migration, /grant select on public\.payment_requests to authenticated/i);
+  assert.match(migration, /private\.admin_review_payment_request/i);
+  assert.match(migration, /payment_request_reviewed/i);
+  assert.match(migration, /no funds moved and no ledger balance changed/i);
+  assert.doesNotMatch(migration, /insert into public\.transactions|update public\.accounts/i);
+});
