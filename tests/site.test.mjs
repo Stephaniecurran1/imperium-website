@@ -346,3 +346,15 @@ test("administrator application and payment queues can be searched and filtered 
   assert.match(html, /data-review-search=/);
   assert.match(html, /matchesStatus&&matchesSearch/);
 });
+
+
+test("administrator review queues report visible record counts and clear no-match states", () => {
+  assert.match(html, /id="adminApplicationCount" aria-live="polite"/);
+  assert.match(html, /id="adminPaymentCount" aria-live="polite"/);
+  assert.match(html, /id="adminApplicationEmpty" hidden/);
+  assert.match(html, /id="adminPaymentEmpty" hidden/);
+  assert.match(html, /Showing "\+visible\+" of "\+rows\.length/);
+  assert.match(html, /empty\.hidden=visible!==0/);
+  assert.match(html, /No applications match these filters/);
+  assert.match(html, /No payment requests match these filters/);
+});
