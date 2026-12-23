@@ -1807,6 +1807,7 @@ id="investmentAccountNumber"
 
 </div>
 
+<p id="accountAccessNotice" class="portal-hint" role="status" aria-live="polite" hidden></p>
 
 <!-- ACTIVITY -->
 
@@ -3002,8 +3003,19 @@ DISPLAY ACCOUNTS
 
 function displayAccounts(accounts){
 
+const allAccounts = accounts || [];
+const availableAccounts = allAccounts.filter(account => account.status === "active");
+const pendingActivation = allAccounts.some(account => account.status === "pending_activation");
+const notice = document.getElementById("accountAccessNotice");
+if (notice) {
+  notice.hidden = !(pendingActivation || availableAccounts.length === 0);
+  notice.textContent = pendingActivation
+    ? "Your account application has been approved, but account setup is still pending. Account balances and payment access will appear here after activation."
+    : (availableAccounts.length === 0 ? "No active accounts are currently available. Please check your application status or contact support if you need assistance." : "");
+}
+
 const current =
-accounts.find(
+availableAccounts.find(
 a =>
 String(
 a.account_type || ""
@@ -3014,7 +3026,7 @@ a.account_type || ""
 
 
 const savings =
-accounts.find(
+availableAccounts.find(
 a =>
 String(
 a.account_type || ""
@@ -3025,7 +3037,7 @@ a.account_type || ""
 
 
 const investment =
-accounts.find(
+availableAccounts.find(
 a =>
 String(
 a.account_type || ""
