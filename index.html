@@ -3715,7 +3715,7 @@ let adminAccountRecords = [];
 async function loadAdminClients(accounts){
   const {data:profiles,error} = await supabaseClient
     .from("Profile")
-    .select("id,full_name,email,Created_at")
+    .select("id,full_name,email,Created_at,registration_date")
     .order("Created_at",{ascending:false});
   if(error) throw error;
   adminClientRecords = profiles || [];
@@ -3866,12 +3866,32 @@ function renderAdminClients(profiles){
         return `<tr>
           <td>${escapeHtml(profile.full_name || "Client")}</td>
           <td>${escapeHtml(profile.email || "—")}</td>
-          <td>${escapeHtml(formatDate(profile.Created_at) || "—")}</td>
+          <td>${escapeHtml(formatDate(profile.registration_date || profile.Created_at) || "—")}</td>
           <td>${accountCount}</td>
           <td><button class="admin-client-row-button" type="button" onclick="showAdminClientDetail('${escapeHtml(profile.id)}')">View details</button></td>
         </tr>`;
       }).join("")}</tbody>
     </table>`;
+}
+
+async function adminUpdateCustomerRegistrationDate(profileId){
+  const date=document.getElementById("adminCustomerRegistrationDate")?.value;
+  const reason=document.getElementById("adminCustomerRegistrationReason")?.value.trim();
+  if(!date||!reason){showMessage("adminMessage","Choose a registration date and enter a reason.","error");return;}
+  if(date>getLocalDateInputValue()){showMessage("adminMessage","Registration date cannot be in the future.","error");return;}
+  if(!window.confirm("Save this customer registration date? The actual system creation timestamp will remain unchanged and the correction will be audited."))return;
+  try{
+    const {error}=await supabaseClient.rpc("admin_update_customer_registration_date",{
+      p_profile_id:profileId,p_registration_date:date,p_reason:reason
+    });
+    if(error)throw error;
+    showMessage("adminMessage","Customer registration date updated. The original system creation timestamp was preserved and the change was audited.","success");
+    await loadAdminData();
+    showAdminClientDetail(profileId);
+  }catch(error){
+    console.error("Customer registration date update failed:",error);
+    showMessage("adminMessage",error.message||"Unable to update the customer registration date.","error");
+  }
 }
 
 function showAdminClientDetail(profileId){
@@ -3891,8 +3911,18 @@ function showAdminClientDetail(profileId){
     <p style="color:#68766f;font-size:13px">${escapeHtml(profile.email || "No email on profile")}</p>
     <div class="admin-client-detail-grid">
       <div><span>Client reference</span><strong>${escapeHtml(profile.id)}</strong></div>
-      <div><span>Member since</span><strong>${escapeHtml(formatDate(profile.Created_at) || "—")}</strong></div>
+      <div><span>Registration date</span><strong>${escapeHtml(formatDate(profile.registration_date || profile.Created_at) || "—")}</strong></div>
+      <div><span>System record created</span><strong>${escapeHtml(formatDate(profile.Created_at) || "—")}</strong></div>
       <div><span>Linked accounts</span><strong>${accounts.length}</strong></div>
+    </div>
+    <div class="admin-control-panel" style="margin-top:16px">
+      <h5>Update customer registration date</h5>
+      <p>Record the date the customer originally registered. The system creation timestamp remains unchanged.</p>
+      <label for="adminCustomerRegistrationDate">Registration date</label>
+      <input id="adminCustomerRegistrationDate" type="date" max="${escapeHtml(getLocalDateInputValue())}" value="${escapeHtml(String(profile.registration_date || profile.Created_at || "").slice(0,10))}">
+      <label for="adminCustomerRegistrationReason">Reason for date correction</label>
+      <textarea id="adminCustomerRegistrationReason" maxlength="500" placeholder="Explain why the registration date is being corrected"></textarea>
+      <div class="admin-control-actions"><button type="button" onclick="adminUpdateCustomerRegistrationDate('${escapeHtml(profile.id)}')">Save registration date</button></div>
     </div>
     <h4 style="margin:18px 0 10px">Linked account records</h4>
     <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Account</th><th>Type</th><th>Currency</th><th>Recorded balance</th><th>Status</th></tr></thead><tbody>${accountRows}</tbody></table></div>

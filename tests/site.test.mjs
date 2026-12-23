@@ -421,3 +421,23 @@ test("administrator account overview provides quick activate, deactivate and pen
   assert.match(html, /A reason is required for every account status change/);
   assert.match(html, /deactivated/);
 });
+
+
+test("administrator can backdate customer registration while preserving the real profile creation timestamp", () => {
+  assert.match(html, /registration_date/);
+  assert.match(html, /adminCustomerRegistrationDate/);
+  assert.match(html, /adminUpdateCustomerRegistrationDate/);
+  assert.match(html, /admin_update_customer_registration_date/);
+  assert.match(html, /System record created/);
+  const migration = readFileSync(
+    new URL("../supabase/migrations/20261223013332_admin_customer_registration_dates.sql", import.meta.url),
+    "utf8"
+  );
+  assert.match(migration, /add column if not exists registration_date date/i);
+  assert.match(migration, /set registration_date = "Created_at"::date/i);
+  assert.match(migration, /p_registration_date > current_date/i);
+  assert.match(migration, /admin_customer_registration_date_changed/i);
+  assert.match(migration, /actual_profile_created_at_preserved/i);
+  assert.match(migration, /security invoker/i);
+  assert.match(migration, /revoke all on function public\.admin_update_customer_registration_date/i);
+});
