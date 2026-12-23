@@ -219,3 +219,14 @@ test("account and transaction tables allow authenticated reads only and revoke b
   assert.match(migration, /revoke all on table public\.accounts, public\.transactions from public, anon, authenticated/i);
   assert.match(migration, /grant select on table public\.accounts, public\.transactions to authenticated/i);
 });
+
+
+test("profile table grants restrict access to authenticated reads and updates", () => {
+  const migration = readFileSync(
+    new URL("../supabase/migrations/20261222211000_harden_profile_table_grants.sql", import.meta.url),
+    "utf8"
+  );
+  assert.match(migration, /alter table public\."Profile" enable row level security/i);
+  assert.match(migration, /revoke all on table public\."Profile" from public, anon, authenticated/i);
+  assert.match(migration, /grant select, update on table public\."Profile" to authenticated/i);
+});
