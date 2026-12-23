@@ -1861,7 +1861,8 @@ Sign Out
     <h3 id="profile-heading">Your profile</h3>
     <div class="profile-detail"><span>Registered email</span><strong id="profileEmail">Loading…</strong></div>
     <div class="profile-detail"><span>Email verification</span><strong id="profileVerification">—</strong></div>
-    <div class="profile-detail"><span>Member since</span><strong id="profileCreated">—</strong></div>
+    <div class="profile-detail"><span>Customer account number</span><strong id="profileCustomerAccountNumber">Loading…</strong></div>
+    <div class="profile-detail"><span>Actual registration date</span><strong id="profileCreated">—</strong></div>
     <p class="portal-hint">For a change to your registered email or personal details, contact support so the request can be verified.</p>
   </section>
   <section class="portal-profile-card" aria-labelledby="password-heading">
@@ -3038,6 +3039,9 @@ user.email ||
 document.getElementById("profileEmail").textContent=user.email||"Not available";
 document.getElementById("profileVerification").textContent=user.email_confirmed_at?"Verified":"Not verified";
 document.getElementById("profileCreated").textContent=user.created_at?formatDate(user.created_at):"—";
+const {data:customerProfile}=await supabaseClient.from("Profile").select("customer_account_number,registration_date").eq("id",user.id).maybeSingle();
+document.getElementById("profileCustomerAccountNumber").textContent=customerProfile?.customer_account_number||"Not assigned";
+if(customerProfile?.registration_date)document.getElementById("profileCreated").textContent=formatDate(customerProfile.registration_date);
 
 await loadAccountApplicationState(user);
 await loadCustomerPaymentRequests(user);
