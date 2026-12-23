@@ -474,3 +474,12 @@ test("each customer receives a distinct Imperium customer account number and act
   assert.match(migration, /registration_date_updated_by/);
   assert.match(migration, /actual_profile_created_at_preserved/);
 });
+
+
+test("administrator can export the currently filtered account overview as CSV", () => {
+  assert.match(html, /onclick="exportAdminAccounts\(\)"/);
+  assert.match(html, /function exportAdminAccounts\(\)/);
+  assert.match(html, /adminAccountRecords\.filter\(account/);
+  assert.match(html, /imperium-account-records-/);
+  assert.match(html, /These are internal platform records/);
+});
