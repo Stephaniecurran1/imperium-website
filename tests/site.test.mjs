@@ -125,6 +125,12 @@ test("customer-facing support, complaints, privacy and terms are available", () 
 });
 
 
+test("administrator client search includes customer and linked account numbers", () => {
+  assert.match(html, /profile\.customer_account_number,\.\.\.linkedAccountNumbers/);
+  assert.match(html, /account\.account_number/);
+  assert.match(html, /profile\.customer_account_number\|\|"No customer number"/);
+});
+
 test("administrator client management is present and uses the protected Profile table", () => {
   assert.match(html, /id="adminClientManagement"/);
   assert.match(html, /id="adminClientSearch"/);
