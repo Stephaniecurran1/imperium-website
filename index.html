@@ -1925,22 +1925,22 @@ Loading account activity...
       <div class="payment-service-icon" aria-hidden="true">＋</div>
       <h4>Add money</h4>
       <p>Review the funding methods that will be supported, select an eligible account and follow the provider's secure payment instructions.</p>
-      <div class="service-state">Provider connection pending</div>
-      <button type="button" disabled aria-disabled="true">Funding not yet available</button>
+      <div class="service-state">Request review available</div>
+      <button type="button" onclick="openPaymentRequest('funding')">Request funding</button>
     </article>
     <article class="payment-service-card">
       <div class="payment-service-icon" aria-hidden="true">↗</div>
       <h4>Withdraw money</h4>
       <p>Choose an eligible destination, review the amount and any applicable fees, then confirm through the authorised provider.</p>
-      <div class="service-state">Provider connection pending</div>
-      <button type="button" disabled aria-disabled="true">Withdrawals not yet available</button>
+      <div class="service-state">Request review available</div>
+      <button type="button" onclick="openPaymentRequest('withdrawal')">Request withdrawal</button>
     </article>
     <article class="payment-service-card">
       <div class="payment-service-icon" aria-hidden="true">⇄</div>
       <h4>Make a transfer</h4>
       <p>Prepare a transfer to an eligible recipient, review the details and receive a provider-confirmed payment status and reference.</p>
-      <div class="service-state">Provider connection pending</div>
-      <button type="button" disabled aria-disabled="true">Transfers not yet available</button>
+      <div class="service-state">Request review available</div>
+      <button type="button" onclick="openPaymentRequest('transfer')">Request transfer</button>
     </article>
   </div>
 
@@ -1949,6 +1949,28 @@ Loading account activity...
     Your account portal and transaction records are available, but this website is not currently connected to a payment provider. No money can be deposited, withdrawn or transferred through these pages at this time. When provider onboarding is approved, the secure provider flow and live transaction confirmations will be enabled here.
   </div>
 
+  <section class="payment-flow-panel" id="paymentRequestPanel" aria-labelledby="paymentRequestHeading" hidden>
+    <h4 id="paymentRequestHeading">Submit a payment request</h4>
+    <p>Requests are reviewed by Imperium. Approval or decline is an internal decision only; no funds are moved and your account balance is not changed.</p>
+    <form id="paymentRequestForm" onsubmit="submitPaymentRequest(event)">
+      <div class="application-form-grid">
+        <div class="form-group"><label for="paymentRequestType">Service</label><select id="paymentRequestType" required><option value="funding">Add money</option><option value="withdrawal">Withdraw money</option><option value="transfer">Make a transfer</option></select></div>
+        <div class="form-group"><label for="paymentRequestAccount">Account</label><select id="paymentRequestAccount" required><option value="">Loading accounts…</option></select></div>
+        <div class="form-group"><label for="paymentRequestAmount">Amount</label><input id="paymentRequestAmount" type="number" min="0.01" max="100000000" step="0.01" required placeholder="0.00"></div>
+        <div class="form-group payment-recipient-field"><label for="paymentRequestRecipient">Recipient name</label><input id="paymentRequestRecipient" maxlength="120" autocomplete="off"></div>
+        <div class="form-group payment-recipient-field"><label for="paymentRequestDestination">Destination details / reference</label><input id="paymentRequestDestination" maxlength="160" autocomplete="off" placeholder="Do not enter card PINs or passwords"></div>
+        <div class="form-group"><label for="paymentRequestNote">Additional note (optional)</label><input id="paymentRequestNote" maxlength="500" placeholder="Any relevant details"></div>
+      </div>
+      <div id="paymentRequestMessage" class="message" role="status" aria-live="polite"></div>
+      <button class="button gold" id="paymentRequestSubmit" type="submit">Submit request for review</button>
+      <button class="button secondary" type="button" onclick="closePaymentRequest()">Cancel</button>
+    </form>
+  </section>
+  <section class="payment-flow-panel" aria-labelledby="customerPaymentRequestsHeading">
+    <h4 id="customerPaymentRequestsHeading">Your payment requests</h4>
+    <p>Track requests and administrator decisions. These records are not confirmations of money movement.</p>
+    <div id="customerPaymentRequests" class="admin-table-wrap"><p class="spinner-text">Loading requests…</p></div>
+  </section>
   <section class="payment-flow-panel" aria-labelledby="payment-process-heading">
     <h4 id="payment-process-heading">How payments will work</h4>
     <p>When the service is activated, payment instructions and confirmation will be handled through the selected provider's approved secure connection. The portal will display the provider's actual status rather than treating a submitted request as a completed payment.</p>
@@ -2060,6 +2082,12 @@ the protected audit system.
   <h4>Account applications</h4>
   <p>Review customer requests. Approval creates a zero-balance account record in pending activation; it does not create an external bank account or activate payment services.</p>
   <div id="adminApplicationsList" class="admin-table-wrap"><p class="spinner-text">Loading applications…</p></div>
+</div>
+
+<div class="admin-card" style="margin-top:20px" id="adminPaymentRequests">
+  <h4>Payment request management</h4>
+  <p>Review customer funding, withdrawal and transfer requests. Approvals are internal decisions only and do not move money or alter account balances.</p>
+  <div id="adminPaymentRequestsList" class="admin-table-wrap"><p class="spinner-text">Loading payment requests…</p></div>
 </div>
 
 <div class="admin-card" style="margin-top:20px" id="adminClientManagement">
@@ -2926,6 +2954,7 @@ document.getElementById("profileVerification").textContent=user.email_confirmed_
 document.getElementById("profileCreated").textContent=user.created_at?formatDate(user.created_at):"—";
 
 await loadAccountApplicationState(user);
+await loadCustomerPaymentRequests(user);
 
 
 const isAdmin =
@@ -2967,6 +2996,10 @@ throw accountError;
 displayAccounts(
 accounts || []
 );
+const paymentAccountSelect=document.getElementById("paymentRequestAccount");
+const activePaymentAccounts=(accounts||[]).filter(account=>account.status==="active");
+paymentAccountSelect.innerHTML='<option value="">Choose an active account</option>'+activePaymentAccounts.map(account=>'<option value="'+escapeHtml(account.id)+'">'+escapeHtml(account.account_type)+' · '+escapeHtml(account.currency)+'</option>').join("");
+
 
 
 if(
@@ -3326,6 +3359,107 @@ message.textContent="We could not update your password. Please sign in again and
 }
 
 /* =========================================================
+PAYMENT REQUESTS — INTERNAL REVIEW, NO LEDGER POSTING
+========================================================= */
+function openPaymentRequest(type){
+  const panel=document.getElementById("paymentRequestPanel");
+  document.getElementById("paymentRequestType").value=type;
+  updatePaymentRecipientFields();
+  panel.hidden=false;
+  panel.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function closePaymentRequest(){
+  document.getElementById("paymentRequestPanel").hidden=true;
+}
+function updatePaymentRecipientFields(){
+  const type=document.getElementById("paymentRequestType").value;
+  document.querySelectorAll(".payment-recipient-field").forEach(field=>{
+    field.hidden=type==="funding";
+    field.querySelector("input").required=type!=="funding";
+  });
+}
+document.getElementById("paymentRequestType").addEventListener("change",updatePaymentRecipientFields);
+
+async function loadCustomerPaymentRequests(user){
+  const container=document.getElementById("customerPaymentRequests");
+  const {data,error}=await supabaseClient.from("payment_requests")
+    .select("id,request_reference,account_id,service_type,amount,currency,recipient_name,recipient_reference,customer_note,status,admin_note,created_at,reviewed_at")
+    .eq("customer_id",user.id).order("created_at",{ascending:false}).limit(50);
+  if(error){container.innerHTML='<p class="negative">Unable to load payment requests.</p>';console.error(error);return;}
+  const accountsResult=await supabaseClient.from("accounts").select("id,account_type").eq("profile_id",user.id);
+  const accountNames=new Map((accountsResult.data||[]).map(a=>[a.id,a.account_type]));
+  if(!data?.length){container.innerHTML='<p>No payment requests have been submitted.</p>';return;}
+  container.innerHTML='<table class="admin-table"><thead><tr><th>Date</th><th>Reference</th><th>Service</th><th>Amount</th><th>Status</th><th>Administrator note</th></tr></thead><tbody>'+
+    data.map(r=>'<tr><td>'+formatDate(r.created_at)+'</td><td>'+escapeHtml(r.request_reference)+'</td><td>'+escapeHtml(r.service_type)+' · '+escapeHtml(accountNames.get(r.account_id)||"Account")+'</td><td>'+formatMoney(r.amount,r.currency)+'</td><td><span class="status-pill">'+escapeHtml(r.status)+'</span></td><td>'+escapeHtml(r.admin_note||"—")+'</td></tr>').join("")+
+    '</tbody></table><p class="admin-date-note">An approved request records Imperium’s review decision only. It is not a provider confirmation or evidence that money has moved.</p>';
+}
+
+async function submitPaymentRequest(event){
+  event.preventDefault();
+  const button=document.getElementById("paymentRequestSubmit");
+  const message=document.getElementById("paymentRequestMessage");
+  const type=document.getElementById("paymentRequestType").value;
+  const accountId=document.getElementById("paymentRequestAccount").value;
+  const amount=Number(document.getElementById("paymentRequestAmount").value);
+  const recipient=document.getElementById("paymentRequestRecipient").value.trim();
+  const destination=document.getElementById("paymentRequestDestination").value.trim();
+  const note=document.getElementById("paymentRequestNote").value.trim();
+  if(!accountId||!Number.isFinite(amount)||amount<=0){showMessage("paymentRequestMessage","Choose an account and enter a valid amount.","error");return;}
+  if(type!=="funding"&&(!recipient||!destination)){showMessage("paymentRequestMessage","Enter the recipient name and destination details.","error");return;}
+  button.disabled=true;button.textContent="Submitting…";
+  try{
+    const {data,error}=await supabaseClient.rpc("submit_payment_request",{
+      p_account_id:accountId,p_service_type:type,p_amount:amount,
+      p_recipient_name:recipient||null,p_recipient_reference:destination||null,p_customer_note:note||null
+    });
+    if(error) throw error;
+    document.getElementById("paymentRequestForm").reset();
+    showMessage("paymentRequestMessage","Your request was recorded for administrator review. No money has been moved and your account balance has not changed. Reference: "+data.request_reference,"success");
+    await supabaseClient.auth.getUser().then(({data:{user}})=>loadCustomerPaymentRequests(user));
+  }catch(error){console.error("Payment request submission failed:",error);showMessage("paymentRequestMessage",error.message||"We could not submit your request. Please try again.","error");}
+  finally{button.disabled=false;button.textContent="Submit request for review";}
+}
+
+async function loadAdminPaymentRequests(){
+  const container=document.getElementById("adminPaymentRequestsList");
+  const {data,error}=await supabaseClient.from("payment_requests")
+    .select("id,request_reference,customer_id,account_id,service_type,amount,currency,recipient_name,recipient_reference,customer_note,status,admin_note,created_at,reviewed_at")
+    .order("created_at",{ascending:false}).limit(100);
+  if(error){container.innerHTML='<p class="negative">Unable to load payment requests.</p>';console.error(error);return;}
+  if(!data?.length){container.innerHTML='<p>No customer payment requests are waiting for review.</p>';return;}
+  const accountIds=[...new Set(data.map(r=>r.account_id))];
+  const customerIds=[...new Set(data.map(r=>r.customer_id))];
+  const [accountsResult,profilesResult]=await Promise.all([
+    supabaseClient.from("accounts").select("id,account_type").in("id",accountIds),
+    supabaseClient.from("Profile").select("id,full_name,email").in("id",customerIds)
+  ]);
+  if(accountsResult.error) throw accountsResult.error;
+  if(profilesResult.error) throw profilesResult.error;
+  const accounts=new Map((accountsResult.data||[]).map(a=>[a.id,a.account_type]));
+  const profiles=new Map((profilesResult.data||[]).map(p=>[p.id,p]));
+  container.innerHTML='<table class="admin-table"><thead><tr><th>Submitted</th><th>Customer</th><th>Request</th><th>Amount</th><th>Recipient / details</th><th>Status & decision</th></tr></thead><tbody>'+
+    data.map(r=>{
+      const customer=profiles.get(r.customer_id)||{};
+      return '<tr><td>'+formatDate(r.created_at)+'<br><small>'+escapeHtml(r.request_reference)+'</small></td><td>'+escapeHtml(customer.full_name||customer.email||"Client")+'<br><small>'+escapeHtml(customer.email||"")+'</small></td><td>'+escapeHtml(r.service_type)+' · '+escapeHtml(accounts.get(r.account_id)||"Account")+'<br><small>'+escapeHtml(r.customer_note||"")+'</small></td><td>'+formatMoney(r.amount,r.currency)+'</td><td>'+escapeHtml(r.recipient_name||"—")+'<br><small>'+escapeHtml(r.recipient_reference||"")+'</small></td><td><span class="status-pill">'+escapeHtml(r.status)+'</span><br><input id="paymentAdminNote-'+r.id+'" maxlength="500" placeholder="Decision note" value="'+escapeHtml(r.admin_note||"")+'" aria-label="Decision note"><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><button class="small-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'approved\')">Approve</button><button class="small-button danger-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'declined\')">Decline</button><button class="small-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'pending\')">Keep pending</button></div></td></tr>';
+    }).join("")+
+    '</tbody></table><p class="admin-date-note">Approval or decline is an internal review decision only. No funds are moved, no ledger transaction is created and no account balance changes.</p>';
+}
+
+async function reviewPaymentRequest(requestId,status){
+  const note=document.getElementById("paymentAdminNote-"+requestId)?.value.trim()||null;
+  const label=status==="approved"?"approve":status==="declined"?"decline":"keep pending";
+  if(!window.confirm("Are you sure you want to "+label+" this request? This records an internal decision only.")) return;
+  try{
+    const {error}=await supabaseClient.rpc("admin_review_payment_request",{p_request_id:requestId,p_status:status,p_admin_note:note});
+    if(error) throw error;
+    showMessage("adminMessage","Payment request updated: "+status+". No account balance or ledger transaction was changed.","success");
+    await loadAdminPaymentRequests();
+  }catch(error){console.error("Payment request review failed:",error);showMessage("adminMessage",error.message||"Unable to update this request.","error");}
+}
+
+/* Populate customer account selector after the authenticated account list is loaded. */
+
+/* =========================================================
 ADMIN DATA
 ========================================================= */
 
@@ -3398,6 +3532,7 @@ accounts || []
 await loadAdminClients(accounts || []);
 
 await loadAdminApplications();
+await loadAdminPaymentRequests();
 
 
 const accountIds =
