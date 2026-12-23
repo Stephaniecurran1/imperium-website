@@ -2290,6 +2290,18 @@ Account Overview
 Accounts currently available to authorized administration.
 </p>
 
+<div class="admin-review-toolbar">
+  <input type="search" id="adminAccountSearch" placeholder="Search account number or type" aria-label="Search account records" oninput="filterAdminAccounts()">
+  <select id="adminAccountStatusFilter" aria-label="Filter accounts by status" onchange="filterAdminAccounts()">
+    <option value="all">All account statuses</option>
+    <option value="active">Active</option>
+    <option value="pending_activation">Pending activation</option>
+    <option value="deactivated">Deactivated</option>
+    <option value="on_hold">On hold</option>
+    <option value="closed">Closed</option>
+  </select>
+  <span id="adminAccountFilterCount" class="admin-review-count" aria-live="polite"></span>
+</div>
 <div
 id="adminAccountsList"
 class="admin-table-wrap"
@@ -4136,6 +4148,19 @@ account.currency
 /* =========================================================
 ADMIN ACCOUNT TABLE
 ========================================================= */
+
+function filterAdminAccounts(){
+  const query=(document.getElementById("adminAccountSearch")?.value||"").trim().toLowerCase();
+  const status=document.getElementById("adminAccountStatusFilter")?.value||"all";
+  const filtered=adminAccountRecords.filter(account=>{
+    const matchesQuery=[account.account_number,account.account_type,account.currency]
+      .some(value=>String(value||"").toLowerCase().includes(query));
+    return matchesQuery&&(status==="all"||account.status===status);
+  });
+  displayAdminAccounts(filtered);
+  const count=document.getElementById("adminAccountFilterCount");
+  if(count)count.textContent="Showing "+filtered.length+" of "+adminAccountRecords.length+" accounts";
+}
 
 function displayAdminAccounts(
 accounts
