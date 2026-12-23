@@ -4158,6 +4158,8 @@ function filterAdminAccounts(){
     return matchesQuery&&(status==="all"||account.status===status);
   });
   displayAdminAccounts(filtered);
+  const count=document.getElementById("adminAccountFilterCount");
+  if(count)count.textContent="Showing "+filtered.length+" of "+adminAccountRecords.length+" accounts";
 }
 
 function displayAdminAccounts(
