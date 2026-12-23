@@ -3729,7 +3729,7 @@ async function loadAdminClients(accounts){
   document.getElementById("adminClientCount").textContent =
     adminClientRecords.length + (adminClientRecords.length === 1 ? " client record" : " client records");
   const customerSelect=document.getElementById("adminNewAccountCustomer");
-  customerSelect.innerHTML='<option value="">Select customer…</option>'+adminClientRecords.map(profile=>'<option value="'+escapeHtml(profile.id)+'">'+escapeHtml(profile.full_name||profile.email||"Client")+' · '+escapeHtml(profile.email||profile.id)+'</option>').join("");
+  customerSelect.innerHTML='<option value="">Select customer…</option>'+adminClientRecords.map(profile=>'<option value="'+escapeHtml(profile.id)+'">'+escapeHtml(profile.full_name||profile.email||"Client")+' · '+escapeHtml(profile.customer_account_number||"No customer number")+' · '+escapeHtml(profile.email||profile.id)+'</option>').join("");
 }
 
 async function loadAdminApplications(){
@@ -3850,9 +3850,13 @@ async function saveAccountVerification(applicationId){
 
 function filterAdminClients(){
   const query = document.getElementById("adminClientSearch").value.trim().toLowerCase();
-  const filtered = adminClientRecords.filter(profile =>
-    [profile.full_name,profile.email].some(value => String(value || "").toLowerCase().includes(query))
-  );
+  const filtered = adminClientRecords.filter(profile => {
+    const linkedAccountNumbers = adminAccountRecords
+      .filter(account => account.profile_id === profile.id)
+      .map(account => account.account_number);
+    return [profile.full_name,profile.email,profile.customer_account_number,...linkedAccountNumbers]
+      .some(value => String(value || "").toLowerCase().includes(query));
+  });
   renderAdminClients(filtered);
 }
 
