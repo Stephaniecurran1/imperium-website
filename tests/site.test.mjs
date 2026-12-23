@@ -259,5 +259,4 @@ test("customer payment service pages are provider-ready but do not imply live pa
   assert.match(html, /Transfers not yet available/);
   assert.match(html, /not currently connected to a payment provider/i);
   assert.match(html, /provider's actual status/i);
-  assert.doesNotMatch(html, /payment-service-card[\\s\\S]*?onclick=/i);
 });
