@@ -394,3 +394,30 @@ test("administrator investment asset records are audited, customer-scoped and ar
   assert.match(migration, /admin_account_status_changed/i);
   assert.doesNotMatch(migration, /delete from public\.account_assets/i);
 });
+
+
+test("approved applications receive unique Imperium references automatically", () => {
+  assert.match(html, /Application approved\. Imperium reference/);
+  assert.match(html, /createdAccount\?\.account_number/);
+  assert.match(html, /Imperium reference/);
+  const migration = readFileSync(
+    new URL("../supabase/migrations/20261223013500_automatic_account_references_and_quick_status.sql", import.meta.url),
+    "utf8"
+  );
+  assert.match(migration, /create sequence if not exists private\.imperium_account_reference_seq/i);
+  assert.match(migration, /create unique index if not exists accounts_account_number_unique_idx/i);
+  assert.match(migration, /v_reference:=lpad\(nextval\('private\.imperium_account_reference_seq'\)::text,10,'0'\)/i);
+  assert.match(migration, /account_application_approved[\s\S]*?imperium_reference/i);
+  assert.match(migration, /where account_number is null/i);
+  assert.match(migration, /Internal Imperium reference; not an externally issued bank account number/i);
+});
+
+test("administrator account overview provides quick activate, deactivate and pending actions", () => {
+  for (const status of ["active", "deactivated", "pending_activation"]) {
+    assert.match(html, new RegExp("adminQuickAccountStatus\\('\\$\\{escapeHtml\\(account\\.id\\)\\}','" + status + "'\\)"));
+  }
+  assert.match(html, /function adminQuickAccountStatus\(/);
+  assert.match(html, /admin_update_account_status/);
+  assert.match(html, /A reason is required for every account status change/);
+  assert.match(html, /deactivated/);
+});
