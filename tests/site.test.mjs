@@ -238,3 +238,13 @@ test("customer balances exclude accounts pending activation", () => {
   assert.match(html, /Your account application has been approved, but account setup is still pending/);
   assert.match(html, /id="accountAccessNotice"/);
 });
+
+test("public information pages explain fees, eligibility, current availability and accessibility", () => {
+  for (const id of ["fees-and-charges", "eligibility", "service-availability", "accessibility"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+    assert.match(html, new RegExp('href="#' + id + '"'));
+  }
+  assert.match(html, /does not currently execute live deposits, withdrawals or transfers/i);
+  assert.match(html, /does not open a bank account, create a deposit relationship or guarantee acceptance/i);
+  assert.match(html, /appropriately authorised provider/i);
+});
