@@ -364,3 +364,33 @@ test("administrator can approve applications independently of customer crediting
   assert.match(html, /zero-balance account record pending activation; crediting is a separate action/i);
   assert.match(html, /reviewAccountApplication\(.*approved/);
 });
+
+
+test("administrator account controls use protected RPCs and preserve zero-balance pending activation", () => {
+  assert.match(html, /id="adminAccountAssetControls"/);
+  assert.match(html, /admin_create_account/);
+  assert.match(html, /admin_update_account_status/);
+  assert.match(html, /pending_activation/);
+  assert.match(html, /No external bank account will be opened/i);
+  assert.match(html, /Account status updated and audited/i);
+});
+
+test("administrator investment asset records are audited, customer-scoped and archived rather than deleted", () => {
+  assert.match(html, /id="adminAssetsList"/);
+  assert.match(html, /admin_save_account_asset/);
+  assert.match(html, /admin_archive_account_asset/);
+  assert.match(html, /not live market quotes/i);
+  assert.match(html, /not prove ownership, custody or execution/i);
+  const migration = readFileSync(
+    new URL("../supabase/migrations/20261223010852_admin_account_and_asset_management.sql", import.meta.url),
+    "utf8"
+  );
+  assert.match(migration, /alter table public\.account_assets enable row level security/i);
+  assert.match(migration, /a\.profile_id=\(select auth\.uid\(\)\) or \(select private\.is_admin\(\)\)/i);
+  assert.match(migration, /revoke all on public\.account_assets from public,anon,authenticated/i);
+  assert.match(migration, /private\.admin_save_account_asset[\s\S]*?security definer/i);
+  assert.match(migration, /private\.admin_archive_account_asset[\s\S]*?security definer/i);
+  assert.match(migration, /admin_asset_archived/i);
+  assert.match(migration, /admin_account_status_changed/i);
+  assert.doesNotMatch(migration, /delete from public\.account_assets/i);
+});
