@@ -3954,7 +3954,7 @@ function showAdminClientDetail(profileId){
     </div>
     <h4 style="margin:18px 0 10px">Linked account records</h4>
     <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Account</th><th>Type</th><th>Currency</th><th>Recorded balance</th><th>Status</th><th>Account actions</th></tr></thead><tbody>${accountRows}</tbody></table></div>
-    <p style="font-size:12px;color:#68766f;margin-top:12px">Read-only view. Account balances shown are database records, not confirmation of accessible or safeguarded customer funds.</p>
+    <p style="font-size:12px;color:#68766f;margin-top:12px">Account actions above change internal account status only. Balances are read-only database records, not confirmation of accessible or safeguarded customer funds.</p>
   `;
   detail.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
