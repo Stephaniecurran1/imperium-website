@@ -3926,7 +3926,12 @@ function showAdminClientDetail(profileId){
     <td>${escapeHtml(account.account_type || "—")}</td>
     <td>${escapeHtml(account.currency || "GBP")}</td>
     <td>${formatMoney(account.balance,account.currency)}</td>
-    <td>${escapeHtml(account.status==="active"?"Internal record · provider not connected":account.status || "—")}</td></tr>`).join("") : '<tr><td colspan="5">No account records are linked to this client.</td></tr>';
+    <td>${escapeHtml(account.status==="active"?"Internal record · provider not connected":account.status || "—")}</td>
+    <td><div class="admin-control-actions">
+      <button class="admin-mini-button" type="button" onclick="adminQuickAccountStatus('${escapeHtml(account.id)}','active','${escapeHtml(profileId)}')">Activate</button>
+      <button class="admin-mini-button secondary" type="button" onclick="adminQuickAccountStatus('${escapeHtml(account.id)}','deactivated','${escapeHtml(profileId)}')">Deactivate</button>
+      <button class="admin-mini-button secondary" type="button" onclick="adminQuickAccountStatus('${escapeHtml(account.id)}','pending_activation','${escapeHtml(profileId)}')">Set pending</button>
+    </div><small>Each change requires a reason and is audited.</small></td></tr>`).join("") : '<tr><td colspan="6">No account records are linked to this client.</td></tr>';
   detail.hidden = false;
   detail.innerHTML = `
     <h5>${escapeHtml(profile.full_name || "Client details")}</h5>
@@ -3948,7 +3953,7 @@ function showAdminClientDetail(profileId){
       <div class="admin-control-actions"><button type="button" onclick="adminUpdateCustomerRegistrationDate('${escapeHtml(profile.id)}')">Save registration date</button></div>
     </div>
     <h4 style="margin:18px 0 10px">Linked account records</h4>
-    <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Account</th><th>Type</th><th>Currency</th><th>Recorded balance</th><th>Status</th></tr></thead><tbody>${accountRows}</tbody></table></div>
+    <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Account</th><th>Type</th><th>Currency</th><th>Recorded balance</th><th>Status</th><th>Account actions</th></tr></thead><tbody>${accountRows}</tbody></table></div>
     <p style="font-size:12px;color:#68766f;margin-top:12px">Read-only view. Account balances shown are database records, not confirmation of accessible or safeguarded customer funds.</p>
   `;
   detail.scrollIntoView({behavior:"smooth",block:"nearest"});
@@ -3986,13 +3991,14 @@ async function adminCreateAccount(){
   const reason=document.getElementById("adminNewAccountReason").value.trim();
   if(!profileId||!reason){showMessage("adminMessage","Choose a customer and enter a reason.","error");return;}
   if(!window.confirm("Create a zero-balance internal account record pending activation? No external bank account will be opened."))return;
-  const {error}=await supabaseClient.rpc("admin_create_account",{p_profile_id:profileId,p_account_type:type,p_currency:currency,p_reason:reason});
+  const {data,error}=await supabaseClient.rpc("admin_create_account",{p_profile_id:profileId,p_account_type:type,p_currency:currency,p_reason:reason});
   if(error){showMessage("adminMessage",error.message||"Unable to create account record.","error");return;}
   document.getElementById("adminNewAccountReason").value="";
-  showMessage("adminMessage","Internal account record created. Imperium reference: "+(data?.account_number||"assigned")+". Status: pending activation.","success");
+  const createdAccount=Array.isArray(data)?data[0]:data;
+  showMessage("adminMessage","Internal account record created. Imperium reference: "+(createdAccount?.account_number||"assigned")+". Status: pending activation.","success");
   await loadAdminData();
 }
-async function adminQuickAccountStatus(accountId,status){
+async function adminQuickAccountStatus(accountId,status,returnToProfileId=null){
   const labels={active:"activate",deactivated:"deactivate",pending_activation:"set to pending activation"};
   const label=labels[status];
   if(!label)return;
@@ -4004,6 +4010,7 @@ async function adminQuickAccountStatus(accountId,status){
   if(error){showMessage("adminMessage",error.message||"Unable to update account status.","error");return;}
   showMessage("adminMessage","Account "+label+" successfully. Change recorded in the audit trail.","success");
   await loadAdminData();
+  if(returnToProfileId) showAdminClientDetail(returnToProfileId);
 }
 
 async function adminUpdateAccountStatus(){
