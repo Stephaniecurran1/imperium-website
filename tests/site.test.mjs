@@ -380,6 +380,23 @@ test("administrator can approve applications independently of customer crediting
 });
 
 
+
+test("administrator client details provide audited account status actions for each linked account", () => {
+  assert.match(html, /<th>Account actions<\/th>/);
+  assert.match(html, /adminQuickAccountStatus\('\$\{escapeHtml\(account\.id\)\}','active','\$\{escapeHtml\(profileId\)\}'\)/);
+  assert.match(html, /adminQuickAccountStatus\('\$\{escapeHtml\(account\.id\)\}','deactivated','\$\{escapeHtml\(profileId\)\}'\)/);
+  assert.match(html, /adminQuickAccountStatus\('\$\{escapeHtml\(account\.id\)\}','pending_activation','\$\{escapeHtml\(profileId\)\}'\)/);
+  assert.match(html, /async function adminQuickAccountStatus\(accountId,status,returnToProfileId=null\)/);
+  assert.match(html, /if\(returnToProfileId\) showAdminClientDetail\(returnToProfileId\)/);
+});
+
+test("administrator account creation reads the RPC result before displaying the assigned account number", () => {
+  assert.match(html, /const \{data,error\}=await supabaseClient\.rpc\("admin_create_account"/);
+  assert.match(html, /const createdAccount=Array\.isArray\(data\)\?data\[0\]:data/);
+  assert.match(html, /createdAccount\?\.account_number/);
+  assert.doesNotMatch(html, /Imperium reference: "\+\(data\?\.account_number/);
+});
+
 test("administrator account controls use protected RPCs and preserve zero-balance pending activation", () => {
   assert.match(html, /id="adminAccountAssetControls"/);
   assert.match(html, /admin_create_account/);
