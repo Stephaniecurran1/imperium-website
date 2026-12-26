@@ -2829,7 +2829,7 @@ button.textContent=
 
 
 const captchaToken=getImperiumCaptchaToken("registerTurnstile","registerMessage");
-if(!captchaToken)return;
+if(!captchaToken){button.disabled=false;button.textContent="Create Account";return;}
 try{
 const {
 data,
@@ -2915,8 +2915,8 @@ button.textContent=
 
 
 const captchaToken=getImperiumCaptchaToken("loginTurnstile","loginMessage");
-if(!captchaToken)return;
-try{
+if(!captchaToken){button.disabled=false;button.textContent="Sign In";return;}
+try{}
 const {
 data,
 error
