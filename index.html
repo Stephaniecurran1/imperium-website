@@ -3940,12 +3940,11 @@ function showAdminClientDetail(profileId){
       <div><span>Client reference</span><strong>${escapeHtml(profile.id)}</strong></div>
       <div><span>Customer account number</span><strong>${escapeHtml(profile.customer_account_number || "Not assigned")}</strong></div>
       <div><span>Actual registration date</span><strong>${escapeHtml(formatDate(profile.registration_date || profile.Created_at) || "—")}${profile.registration_date_updated_at ? " · Administrator-corrected" : ""}</strong></div>
-      <div><span>System record created</span><strong>${escapeHtml(formatDate(profile.Created_at) || "—")}</strong></div>
       <div><span>Linked accounts</span><strong>${accounts.length}</strong></div>
     </div>
     <div class="admin-control-panel" style="margin-top:16px">
       <h5>Update actual customer registration date</h5>
-      <p>This is the customer’s recorded original registration date. If corrected by an administrator, the corrected date is displayed here while the original system creation timestamp remains unchanged.</p>
+      <p>This is the registration date displayed for the customer. If corrected by an administrator, the corrected date replaces the previously displayed date.</p>
       <label for="adminCustomerRegistrationDate">Registration date</label>
       <input id="adminCustomerRegistrationDate" type="date" max="${escapeHtml(getLocalDateInputValue())}" value="${escapeHtml(String(profile.registration_date || profile.Created_at || "").slice(0,10))}">
       <label for="adminCustomerRegistrationReason">Reason for date correction</label>
