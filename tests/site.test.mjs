@@ -459,7 +459,8 @@ test("administrator can backdate customer registration while preserving the real
   assert.match(html, /adminCustomerRegistrationDate/);
   assert.match(html, /adminUpdateCustomerRegistrationDate/);
   assert.match(html, /admin_update_customer_registration_date/);
-  assert.match(html, /System record created/);
+  assert.doesNotMatch(html, /<span>System record created<\/span>/);
+  assert.match(html, /corrected date replaces the previously displayed date/i);
   const migration = readFileSync(
     new URL("../supabase/migrations/20261223013332_admin_customer_registration_dates.sql", import.meta.url),
     "utf8"
