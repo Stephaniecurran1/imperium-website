@@ -2129,14 +2129,33 @@ class="message"
 </div>
 
 <nav class="admin-workspace-nav" aria-label="Administration sections">
-  <a href="#adminClientManagement" onclick="document.getElementById('adminClientManagement').open=true">Customers</a>
-  <a href="#adminAccountApplications" onclick="document.getElementById('adminAccountApplications').open=true">Applications</a>
-  <a href="#adminPaymentRequests" onclick="document.getElementById('adminPaymentRequests').open=true">Payment requests</a>
-  <a href="#adminAccountAssetControls" onclick="document.getElementById('adminAccountAssetControls').open=true">Accounts &amp; assets</a>
-  <a href="#adminTransactionForm" onclick="openAdminWorkspaceSection(event,'adminTransactionForm')">Add money / transactions</a>
-  <a href="#adminAccountOverview" onclick="openAdminWorkspaceSection(event,'adminAccountOverview')">Account overview</a>
-  <a href="#adminRecentActivity" onclick="openAdminWorkspaceSection(event,'adminRecentActivity')">Recent activity</a>
+  <a href="#adminClientManagement" data-admin-section="adminClientManagement" onclick="return window.openAdminWorkspaceSection(event,'adminClientManagement')">Customers</a>
+  <a href="#adminAccountApplications" data-admin-section="adminAccountApplications" onclick="return window.openAdminWorkspaceSection(event,'adminAccountApplications')">Applications</a>
+  <a href="#adminPaymentRequests" data-admin-section="adminPaymentRequests" onclick="return window.openAdminWorkspaceSection(event,'adminPaymentRequests')">Payment requests</a>
+  <a href="#adminAccountAssetControls" data-admin-section="adminAccountAssetControls" onclick="return window.openAdminWorkspaceSection(event,'adminAccountAssetControls')">Accounts &amp; assets</a>
+  <a href="#adminTransactionForm" data-admin-section="adminTransactionForm" onclick="return window.openAdminWorkspaceSection(event,'adminTransactionForm')">Add money / transactions</a>
+  <a href="#adminAccountOverview" data-admin-section="adminAccountOverview" onclick="return window.openAdminWorkspaceSection(event,'adminAccountOverview')">Account overview</a>
+  <a href="#adminRecentActivity" data-admin-section="adminRecentActivity" onclick="return window.openAdminWorkspaceSection(event,'adminRecentActivity')">Recent activity</a>
 </nav>
+<script>
+/* Keep admin section navigation independent from the main application script. */
+window.openAdminWorkspaceSection = function(event, sectionId) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  const section = document.getElementById(sectionId);
+  if (!section || section.tagName !== "DETAILS") return false;
+  section.open = true;
+  const summary = section.querySelector("summary");
+  if (summary) summary.setAttribute("aria-expanded", "true");
+  window.setTimeout(function() {
+    section.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (summary) summary.focus({ preventScroll: true });
+  }, 50);
+  return false;
+};
+</script>
 <div class="admin-workspace-guide"><strong>Start with Customers</strong><span>Review applications first. Once you approve an application, its account number is assigned automatically and the new account stays pending until you activate it. Use the main sections below to manage accounts and assets.</span></div>
 
 <div class="admin-card-grid admin-metrics" aria-label="Administration overview">
@@ -4333,17 +4352,7 @@ account.status==="active"?"Internal record · provider not connected":account.st
 }
 
 
-function openAdminWorkspaceSection(event,sectionId){
-  if(event){event.preventDefault();}
-  const section=document.getElementById(sectionId);
-  if(!section)return;
-  section.open=true;
-  window.requestAnimationFrame(()=>{
-    section.scrollIntoView({behavior:"smooth",block:"start"});
-    const summary=section.querySelector(":scope > summary");
-    if(summary)summary.setAttribute("aria-expanded","true");
-  });
-}
+/* Admin workspace navigation is defined independently above the main application script. */
 
 /* =========================================================
 ADMIN TRANSACTIONS
