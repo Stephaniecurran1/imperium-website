@@ -1184,6 +1184,15 @@ footer a{color:#d9c18f}
 .portal-overview-disclosure{font-size:10px;color:rgba(255,255,255,.57);margin-top:15px;line-height:1.6}
 @media(max-width:600px){.portal-overview{padding:21px 18px}.portal-overview-grid{grid-template-columns:1fr}.portal-overview-heading h3{font-size:25px}}
 
+/* Clear administration workspace navigation */
+.admin-workspace-nav{position:sticky;top:0;z-index:30;display:flex;gap:8px;flex-wrap:wrap;padding:12px;margin:16px 0;background:rgba(250,250,247,.96);border:1px solid #e2e6df;border-radius:9px;box-shadow:0 5px 18px rgba(16,37,31,.06);backdrop-filter:blur(10px)}
+.admin-workspace-nav a{display:inline-flex;align-items:center;padding:9px 12px;border:1px solid #dce2da;border-radius:6px;background:#fff;color:#254438;font-size:12px;font-weight:800}
+.admin-workspace-nav a:hover,.admin-workspace-nav a:focus{background:#173f32;color:#fff;outline:none}
+.admin-workspace-guide{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:0 0 18px;padding:14px 16px;border-left:3px solid #b99a5d;background:#f7f5ee;color:#5f685f;font-size:12px}
+.admin-workspace-guide strong{color:#173f32;font-size:13px}
+#adminTransactionForm,#adminAccountOverview,#adminRecentActivity,#adminClientManagement,#adminAccountApplications,#adminPaymentRequests,#adminAccountAssetControls{scroll-margin-top:88px}
+@media(max-width:600px){.admin-workspace-nav{position:static}.admin-workspace-nav a{flex:1;justify-content:center}.admin-workspace-guide{display:block}.admin-workspace-guide span{display:block;margin-top:4px}}
+
 /* Administrator account and asset controls */
 .admin-control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}.admin-control-panel{border:1px solid #e4e8ef;border-radius:12px;padding:18px;background:#fbfcfd}.admin-control-panel h5{font:600 18px Georgia,serif;color:#102747;margin-bottom:8px}.admin-control-panel p,.admin-control-note{font-size:12px;color:#667085;margin:6px 0 14px}.admin-control-panel label{display:block;font-size:12px;font-weight:700;color:#344054;margin:10px 0 5px}.admin-control-panel input,.admin-control-panel select,.admin-control-panel textarea{width:100%;padding:10px 11px;border:1px solid #d0d5dd;border-radius:7px;background:#fff;color:#172033}.admin-control-panel textarea{min-height:68px;resize:vertical}.admin-control-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.admin-control-actions button,.admin-mini-button{border:0;border-radius:7px;padding:9px 12px;background:#123b30;color:#fff;font-weight:700;font-size:12px}.admin-mini-button.secondary{background:#e9eef0;color:#123b30}.admin-mini-button.danger{background:#8c3b35}.admin-assets-wrap{margin-top:18px}.admin-assets-wrap .admin-table{min-width:760px}@media(max-width:760px){.admin-control-grid{grid-template-columns:1fr}}
 
@@ -2092,6 +2101,16 @@ class="message"
 >
 </div>
 
+<nav class="admin-workspace-nav" aria-label="Administration sections">
+  <a href="#adminClientManagement">Customers</a>
+  <a href="#adminAccountApplications">Applications</a>
+  <a href="#adminPaymentRequests">Payment requests</a>
+  <a href="#adminAccountAssetControls">Accounts &amp; assets</a>
+  <a href="#adminTransactionForm">Create transaction</a>
+  <a href="#adminAccountOverview">Account overview</a>
+  <a href="#adminRecentActivity">Recent activity</a>
+</nav>
+<div class="admin-workspace-guide"><strong>Start with Customers</strong><span>Find a customer, open their profile and manage their linked accounts. All other administration tools are available from this navigation.</span></div>
 
 <div class="admin-card-grid admin-metrics" aria-label="Administration overview">
   <div class="admin-card"><span class="admin-metric-label">Account records</span><strong class="admin-metric-value" id="adminMetricAccounts">—</strong><p>Customer account records currently loaded.</p></div>
@@ -2179,7 +2198,7 @@ class="message"
 
 <!-- CREATE TRANSACTION -->
 
-<div class="admin-card">
+<div class="admin-card" id="adminTransactionForm">
 
 <h4>
 Create Account Transaction
@@ -2296,7 +2315,7 @@ Create Transaction
 
 <!-- ACCOUNT INFORMATION -->
 
-<div class="admin-card">
+<div class="admin-card" id="adminAccountOverview">
 
 <h4>
 Account Overview
@@ -2339,6 +2358,7 @@ Loading accounts...
 
 <div
 class="admin-card"
+id="adminRecentActivity"
 style="margin-top:20px"
 >
 
