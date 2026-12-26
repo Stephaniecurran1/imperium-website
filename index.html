@@ -3537,11 +3537,21 @@ async function loadAdminPaymentRequests(){
     data.map(r=>{
       const customer=profiles.get(r.customer_id)||{};
       const searchText=[customer.full_name,customer.email,r.request_reference,r.service_type,r.customer_note,r.recipient_name].filter(Boolean).join(" ");
-      return '<tr data-review-status="'+escapeHtml(r.status)+'" data-review-search="'+escapeHtml(searchText)+'"><td>'+formatDate(r.created_at)+'<br><small>'+escapeHtml(r.request_reference)+'</small></td><td>'+escapeHtml(customer.full_name||customer.email||"Client")+'<br><small>'+escapeHtml(customer.email||"")+'</small></td><td>'+escapeHtml(r.service_type)+' · '+escapeHtml(accounts.get(r.account_id)?.type||"Account")+' · '+escapeHtml(accounts.get(r.account_id)?.number||"")+'<br><small>'+escapeHtml(r.customer_note||"")+'</small></td><td>'+formatMoney(r.amount,r.currency)+'</td><td>'+escapeHtml(r.recipient_name||"—")+'<br><small>'+escapeHtml(r.recipient_reference||"")+'</small></td><td><span class="status-pill">'+escapeHtml(r.status)+'</span><br><input id="paymentAdminNote-'+r.id+'" maxlength="500" placeholder="Decision note" value="'+escapeHtml(r.admin_note||"")+'" aria-label="Decision note"><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><button class="small-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'approved\')">Approve</button><button class="small-button danger-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'declined\')">Decline</button><button class="small-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'pending\')">Keep pending</button></div></td></tr>';
+      const credited=r.service_type==="funding"&&Boolean(r.ledger_transaction_id);
+      const statusLabel=credited?"Approved · credited":r.status;
+      const decisionControls=r.status==="pending"
+        ? '<input id="paymentAdminNote-'+r.id+'" maxlength="500" placeholder="Optional decision note" aria-label="Decision note"><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><button class="small-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'approved\')">Approve</button><button class="small-button danger-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'declined\')">Decline</button></div>'
+        : '<button class="small-button secondary" type="button" onclick="togglePaymentDecisionControls(\''+r.id+'\')">Change decision</button><div id="paymentDecisionControls-'+r.id+'" hidden style="margin-top:8px"><input id="paymentAdminNote-'+r.id+'" maxlength="500" placeholder="Reason required to change this decision" aria-label="Reason for changing decision"><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><button class="small-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'approved\')">Set approved</button><button class="small-button danger-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'declined\')">Set declined</button><button class="small-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'pending\')">Return to pending</button></div></div>';
+      return '<tr data-review-status="'+escapeHtml(r.status)+'" data-review-search="'+escapeHtml(searchText)+'"><td>'+formatDate(r.created_at)+'<br><small>'+escapeHtml(r.request_reference)+'</small></td><td>'+escapeHtml(customer.full_name||customer.email||"Client")+'<br><small>'+escapeHtml(customer.email||"")+'</small></td><td>'+escapeHtml(r.service_type)+' · '+escapeHtml(accounts.get(r.account_id)?.type||"Account")+' · '+escapeHtml(accounts.get(r.account_id)?.number||"")+'<br><small>'+escapeHtml(r.customer_note||"")+'</small></td><td>'+formatMoney(r.amount,r.currency)+'</td><td>'+escapeHtml(r.recipient_name||"—")+'<br><small>'+escapeHtml(r.recipient_reference||"")+'</small></td><td><span class="status-pill">'+escapeHtml(statusLabel)+'</span><br>'+decisionControls+'</td></tr>';
     }).join("")+
     '</tbody></table><p class="admin-review-empty" id="adminPaymentEmpty" hidden>No payment requests match these filters.</p><p class="admin-date-note">Eligible Add money approvals create one credit for the exact requested amount. Repeated approvals do not duplicate it. Withdrawal and transfer approvals do not create credits. Correct a posted credit with a separate audited debit.</p>';
 }
 
+
+function togglePaymentDecisionControls(requestId){
+  const controls=document.getElementById("paymentDecisionControls-"+requestId);
+  if(controls) controls.hidden=!controls.hidden;
+}
 
 function filterAdminReviewRows(kind){
   const isPayment=kind==="payment";
@@ -3565,7 +3575,14 @@ function filterAdminReviewRows(kind){
 
 async function reviewPaymentRequest(requestId,status){
   const note=document.getElementById("paymentAdminNote-"+requestId)?.value.trim()||null;
-  const label=status==="approved"?"approve":status==="declined"?"decline":"keep pending";
+  const row=document.querySelector('#adminPaymentRequestsList tr[data-review-status] button[onclick*="'+requestId+'"]')?.closest("tr");
+  const isOverride=row?.dataset.reviewStatus!=="pending";
+  if(isOverride&&!note){
+    showMessage("adminMessage","Enter a reason before changing an already-decided payment request.","error");
+    document.getElementById("paymentAdminNote-"+requestId)?.focus();
+    return;
+  }
+  const label=status==="approved"?"approve":status==="declined"?"decline":"return to pending";
   const explanation=status==="approved"
     ?"Approving an Add money request credits its exact amount to the selected account once. Withdrawal and transfer requests do not create credits."
     :status==="declined"
