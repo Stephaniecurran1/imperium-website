@@ -2262,18 +2262,25 @@ placeholder="0.00"
 </div>
 
 <div class="form-group">
-
-<label for="adminDescription">
-Description
-</label>
-
+<label for="adminDescription">Description</label>
 <input
 id="adminDescription"
 type="text"
-maxlength="200"
-placeholder="Transaction description"
+maxlength="160"
+placeholder="e.g. Salary payment"
 >
+<p class="admin-date-note">This description is shown in the customer's account activity.</p>
+</div>
 
+<div class="form-group">
+<label for="adminTransactionSource">From / Source (optional)</label>
+<input
+id="adminTransactionSource"
+type="text"
+maxlength="80"
+placeholder="e.g. John Smith or ABC Company"
+>
+<p class="admin-date-note">If entered, the customer will see this sender alongside your description. Your administrator identity is kept only in the private audit record.</p>
 </div>
 
 
@@ -4599,6 +4606,11 @@ document
 .value
 .trim();
 
+const source = document.getElementById("adminTransactionSource").value.trim();
+const displayDescription = source
+? (description ? description + " — From " + source : "From " + source)
+: description;
+
 const effectiveDate = document.getElementById("adminEffectiveDate").value;
 const outcome = document.getElementById("adminTransactionOutcome").value;
 
@@ -4632,11 +4644,11 @@ return;
 }
 
 
-if(!description){
+if(!description && !source){
 
 showMessage(
 "adminMessage",
-"Enter a transaction description.",
+"Enter a description or a sender/source.",
 "error"
 );
 
@@ -4676,7 +4688,7 @@ const requestDetails = JSON.stringify([
 accountId,
 type,
 amount,
-description,
+displayDescription,
 effectiveDate,
 outcome
 ]);
@@ -4685,7 +4697,8 @@ if(pendingAdminTransaction && pendingAdminTransaction.details !== requestDetails
 document.getElementById("adminAccount").value = pendingAdminTransaction.accountId;
 document.getElementById("adminTransactionType").value = pendingAdminTransaction.type;
 document.getElementById("adminAmount").value = pendingAdminTransaction.amount;
-document.getElementById("adminDescription").value = pendingAdminTransaction.description;
+document.getElementById("adminDescription").value = pendingAdminTransaction.description || "";
+document.getElementById("adminTransactionSource").value = pendingAdminTransaction.source || "";
 document.getElementById("adminEffectiveDate").value = pendingAdminTransaction.effectiveDate || getLocalDateInputValue();
 document.getElementById("adminTransactionOutcome").value = pendingAdminTransaction.outcome || "completed";
 showMessage(
@@ -4704,6 +4717,8 @@ accountId,
 type,
 amount,
 description,
+displayDescription,
+source,
 effectiveDate,
 outcome,
 key:window.crypto.randomUUID()
@@ -4735,7 +4750,7 @@ await supabaseClient.rpc(
 p_account_id:accountId,
 p_amount:Math.abs(amount),
 p_transaction_type:type,
-p_description:description,
+p_description:displayDescription,
 p_status:outcome,
 p_idempotency_key:pendingAdminTransaction.key,
 p_effective_date:effectiveDate
@@ -4776,6 +4791,8 @@ document.getElementById(
 document.getElementById(
 "adminDescription"
 ).value="";
+
+document.getElementById("adminTransactionSource").value="";
 
 document.getElementById("adminEffectiveDate").value = getLocalDateInputValue();
 
