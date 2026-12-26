@@ -2133,7 +2133,7 @@ class="message"
   <a href="#adminAccountApplications" onclick="document.getElementById('adminAccountApplications').open=true">Applications</a>
   <a href="#adminPaymentRequests" onclick="document.getElementById('adminPaymentRequests').open=true">Payment requests</a>
   <a href="#adminAccountAssetControls" onclick="document.getElementById('adminAccountAssetControls').open=true">Accounts &amp; assets</a>
-  <a href="#adminTransactionForm" onclick="document.getElementById('adminTransactionForm').open=true">Create transaction</a>
+  <a href="#adminTransactionForm" onclick="document.getElementById('adminTransactionForm').open=true">Add money / transactions</a>
   <a href="#adminAccountOverview" onclick="document.getElementById('adminAccountOverview').open=true">Account overview</a>
   <a href="#adminRecentActivity" onclick="document.getElementById('adminRecentActivity').open=true">Recent activity</a>
 </nav>
@@ -2209,11 +2209,10 @@ class="message"
 
 <!-- CREATE TRANSACTION -->
 
-<details class="admin-section-box" id="adminTransactionForm"><summary><span>Create account transaction</span><small>Enter a credit or debit with its effective date and outcome</small></summary><div class="admin-section-content">
+<details class="admin-section-box" id="adminTransactionForm"><summary><span>Add money to an account / create transaction</span><small>Credit an account or record a debit</small></summary><div class="admin-section-content">
 
 <p style="margin-bottom:20px">
-Create an authorized account transaction through the
-protected server-side operation.
+To add money to a customer's internal account balance, select the customer account, choose “Add money (credit)”, enter the amount, set the outcome to “Successful”, and submit. This records an internal ledger credit; it does not deposit external funds or send money through a bank.
 </p>
 
 
@@ -2243,11 +2242,11 @@ Transaction Type
 <select id="adminTransactionType">
 
 <option value="credit">
-Credit
+Add money (credit)
 </option>
 
 <option value="debit">
-Debit
+Deduct money (debit)
 </option>
 
 </select>
