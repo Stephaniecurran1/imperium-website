@@ -1184,6 +1184,19 @@ footer a{color:#d9c18f}
 .portal-overview-disclosure{font-size:10px;color:rgba(255,255,255,.57);margin-top:15px;line-height:1.6}
 @media(max-width:600px){.portal-overview{padding:21px 18px}.portal-overview-grid{grid-template-columns:1fr}.portal-overview-heading h3{font-size:25px}}
 
+/* Customer profile control centre */
+.admin-customer-hub-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:4px 0 14px;border-bottom:1px solid #e6e9e3}
+.admin-customer-kicker{display:block;color:#9a7a3d;font-size:10px;font-weight:800;letter-spacing:1.5px;margin-bottom:4px}
+.admin-customer-hub-heading h5{font-size:20px;color:#183d32;margin:0}
+.admin-customer-hub-heading p{font-size:13px;color:#68766f;margin:2px 0 0}
+.admin-customer-hub-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.admin-customer-hub-shortcuts button{border:1px solid #d7dfd6;background:#f7f8f5;color:#254438;border-radius:6px;padding:8px 11px;font-size:12px;font-weight:700}
+.admin-customer-hub-shortcuts button:hover{background:#eaf0e9}
+.admin-customer-account-actions{min-width:210px;max-width:310px}
+.admin-customer-account-actions .admin-mini-button{margin:2px}
+.admin-customer-hub-note{margin-top:12px;color:#68766f;font-size:12px}
+@media(max-width:700px){.admin-customer-hub-heading{align-items:flex-start}.admin-customer-account-actions{min-width:0;max-width:none}}
+
 /* Clear administration workspace navigation */
 .admin-workspace-nav{position:sticky;top:0;z-index:30;display:flex;gap:8px;flex-wrap:wrap;padding:12px;margin:16px 0;background:rgba(250,250,247,.96);border:1px solid #e2e6df;border-radius:9px;box-shadow:0 5px 18px rgba(16,37,31,.06);backdrop-filter:blur(10px)}
 .admin-workspace-nav a{display:inline-flex;align-items:center;padding:9px 12px;border:1px solid #dce2da;border-radius:6px;background:#fff;color:#254438;font-size:12px;font-weight:800}
@@ -2326,7 +2339,7 @@ Accounts currently available to authorized administration.
 </p>
 
 <div class="admin-review-toolbar">
-  <input type="search" id="adminAccountSearch" placeholder="Search account number or type" aria-label="Search account records" oninput="filterAdminAccounts()">
+  <input type="search" id="adminAccountSearch" placeholder="Search customer, email or account number" aria-label="Search customers and account records" oninput="filterAdminAccounts()">
   <select id="adminAccountStatusFilter" aria-label="Filter accounts by status" onchange="filterAdminAccounts()">
     <option value="all">All account statuses</option>
     <option value="active">Active</option>
@@ -3952,44 +3965,84 @@ async function adminUpdateCustomerRegistrationDate(profileId){
   }
 }
 
+function adminCustomerSection(section,profileId,accountId=""){
+  const account=adminAccountRecords.find(item=>item.id===accountId);
+  if(section==="create"){
+    const customer=document.getElementById("adminNewAccountCustomer");
+    if(customer)customer.value=profileId;
+    document.getElementById("adminAccountAssetControls")?.scrollIntoView({behavior:"smooth",block:"start"});
+    document.getElementById("adminNewAccountType")?.focus({preventScroll:true});
+    return;
+  }
+  if(!account){showMessage("adminMessage","This customer does not have a linked account for that action yet.","error");return;}
+  if(section==="transaction"){
+    const select=document.getElementById("adminAccount");if(select)select.value=accountId;
+    document.getElementById("adminTransactionForm")?.scrollIntoView({behavior:"smooth",block:"start"});
+    document.getElementById("adminAmount")?.focus({preventScroll:true});
+    showMessage("adminMessage","Selected "+(account.account_number||"account")+" for transaction entry. Review all details before creating anything.","success");
+  }else if(section==="asset"){
+    const select=document.getElementById("adminAssetAccount");if(select){select.value=accountId;accountControlChanged();}
+    document.getElementById("adminAccountAssetControls")?.scrollIntoView({behavior:"smooth",block:"start"});
+    document.getElementById("adminAssetName")?.focus({preventScroll:true});
+  }else if(section==="overview"){
+    const search=document.getElementById("adminAccountSearch");if(search){search.value=account.account_number||"";filterAdminAccounts();}
+    document.getElementById("adminAccountOverview")?.scrollIntoView({behavior:"smooth",block:"start"});
+  }else if(section==="status"){
+    const select=document.getElementById("adminStatusAccount");if(select)select.value=accountId;
+    document.getElementById("adminAccountAssetControls")?.scrollIntoView({behavior:"smooth",block:"start"});
+    document.getElementById("adminNewAccountStatus")?.focus({preventScroll:true});
+  }
+}
 function showAdminClientDetail(profileId){
-  const profile = adminClientRecords.find(item => item.id === profileId);
-  if(!profile) return;
-  const accounts = adminAccountRecords.filter(account => account.profile_id === profileId);
-  const detail = document.getElementById("adminClientDetail");
-  const accountRows = accounts.length ? accounts.map(account => `
-    <tr><td>${escapeHtml(account.account_number || "Not assigned")}</td>
-    <td>${escapeHtml(account.account_type || "—")}</td>
-    <td>${escapeHtml(account.currency || "GBP")}</td>
-    <td>${formatMoney(account.balance,account.currency)}</td>
-    <td>${escapeHtml(account.status==="active"?"Internal record · provider not connected":account.status || "—")}</td>
-    <td><div class="admin-control-actions">
-      <button class="admin-mini-button" type="button" onclick="adminQuickAccountStatus('${escapeHtml(account.id)}','active','${escapeHtml(profileId)}')">Activate</button>
-      <button class="admin-mini-button secondary" type="button" onclick="adminQuickAccountStatus('${escapeHtml(account.id)}','deactivated','${escapeHtml(profileId)}')">Deactivate</button>
-      <button class="admin-mini-button secondary" type="button" onclick="adminQuickAccountStatus('${escapeHtml(account.id)}','pending_activation','${escapeHtml(profileId)}')">Set pending</button>
-    </div><small>Each change requires a reason and is audited.</small></td></tr>`).join("") : '<tr><td colspan="6">No account records are linked to this client.</td></tr>';
-  detail.hidden = false;
-  detail.innerHTML = `
-    <h5>${escapeHtml(profile.full_name || "Client details")}</h5>
-    <p style="color:#68766f;font-size:13px">${escapeHtml(profile.email || "No email on profile")}</p>
+  const profile=adminClientRecords.find(item=>item.id===profileId);
+  if(!profile)return;
+  const accounts=adminAccountRecords.filter(account=>account.profile_id===profileId);
+  const detail=document.getElementById("adminClientDetail");
+  const accountRows=accounts.length?accounts.map(account=>`
+    <tr>
+      <td><strong>${escapeHtml(account.account_number||"Not assigned")}</strong></td>
+      <td>${escapeHtml(account.account_type||"—")}</td>
+      <td>${escapeHtml(account.currency||"GBP")}</td>
+      <td>${formatMoney(account.balance,account.currency)}</td>
+      <td>${escapeHtml(account.status==="active"?"Internal record · provider not connected":account.status||"—")}</td>
+      <td><div class="admin-control-actions admin-customer-account-actions">
+        <button class="admin-mini-button" type="button" onclick="adminCustomerSection('transaction','${escapeHtml(profileId)}','${escapeHtml(account.id)}')">Transaction</button>
+        <button class="admin-mini-button secondary" type="button" onclick="adminCustomerSection('asset','${escapeHtml(profileId)}','${escapeHtml(account.id)}')">Assets</button>
+        <button class="admin-mini-button secondary" type="button" onclick="adminCustomerSection('overview','${escapeHtml(profileId)}','${escapeHtml(account.id)}')">Account overview</button>
+        <button class="admin-mini-button secondary" type="button" onclick="adminCustomerSection('status','${escapeHtml(profileId)}','${escapeHtml(account.id)}')">Status controls</button>
+        <button class="admin-mini-button" type="button" onclick="adminQuickAccountStatus('${escapeHtml(account.id)}','active','${escapeHtml(profileId)}')">Activate</button>
+        <button class="admin-mini-button secondary" type="button" onclick="adminQuickAccountStatus('${escapeHtml(account.id)}','deactivated','${escapeHtml(profileId)}')">Deactivate</button>
+        <button class="admin-mini-button secondary" type="button" onclick="adminQuickAccountStatus('${escapeHtml(account.id)}','pending_activation','${escapeHtml(profileId)}')">Set pending</button>
+      </div><small>Every status change requires a reason and is audited.</small></td>
+    </tr>`).join(""):'<tr><td colspan="6">No account records are linked to this customer yet. Use “Create account for customer” to add an internal zero-balance record.</td></tr>';
+  detail.hidden=false;
+  detail.innerHTML=`
+    <div class="admin-customer-hub-heading">
+      <div><span class="admin-customer-kicker">CUSTOMER CONTROL CENTRE</span><h5>${escapeHtml(profile.full_name||"Client details")}</h5><p>${escapeHtml(profile.email||"No email on profile")}</p></div>
+      <button type="button" class="admin-mini-button" onclick="adminCustomerSection('create','${escapeHtml(profile.id)}')">Create account for customer</button>
+    </div>
     <div class="admin-client-detail-grid">
       <div><span>Client reference</span><strong>${escapeHtml(profile.id)}</strong></div>
-      <div><span>Customer account number</span><strong>${escapeHtml(profile.customer_account_number || "Not assigned")}</strong></div>
-      <div><span>Actual registration date</span><strong>${escapeHtml(formatDate(profile.registration_date || profile.Created_at) || "—")}${profile.registration_date_updated_at ? " · Administrator-corrected" : ""}</strong></div>
+      <div><span>Customer account number</span><strong>${escapeHtml(profile.customer_account_number||"Not assigned")}</strong></div>
+      <div><span>Actual registration date</span><strong>${escapeHtml(formatDate(profile.registration_date||profile.Created_at)||"—")}${profile.registration_date_updated_at?" · Administrator-corrected":""}</strong></div>
       <div><span>Linked accounts</span><strong>${accounts.length}</strong></div>
+    </div>
+    <div class="admin-customer-hub-shortcuts">
+      <button type="button" onclick="document.getElementById('adminAccountAssetControls').scrollIntoView({behavior:'smooth',block:'start'})">Manage customer assets</button>
+      <button type="button" onclick="document.getElementById('adminRecentActivity').scrollIntoView({behavior:'smooth',block:'start'})">Review recent activity</button>
     </div>
     <div class="admin-control-panel" style="margin-top:16px">
       <h5>Update actual customer registration date</h5>
-      <p>This is the registration date displayed for the customer. If corrected by an administrator, the corrected date replaces the previously displayed date.</p>
+      <p>This is the registration date displayed for the customer. If corrected by an administrator, the corrected date replaces the previously displayed date. The correction reason is kept for administrator audit purposes.</p>
       <label for="adminCustomerRegistrationDate">Registration date</label>
-      <input id="adminCustomerRegistrationDate" type="date" max="${escapeHtml(getLocalDateInputValue())}" value="${escapeHtml(String(profile.registration_date || profile.Created_at || "").slice(0,10))}">
+      <input id="adminCustomerRegistrationDate" type="date" max="${escapeHtml(getLocalDateInputValue())}" value="${escapeHtml(String(profile.registration_date||profile.Created_at||"").slice(0,10))}">
       <label for="adminCustomerRegistrationReason">Reason for date correction</label>
       <textarea id="adminCustomerRegistrationReason" maxlength="500" placeholder="Explain why the registration date is being corrected"></textarea>
       <div class="admin-control-actions"><button type="button" onclick="adminUpdateCustomerRegistrationDate('${escapeHtml(profile.id)}')">Save registration date</button></div>
     </div>
     <h4 style="margin:18px 0 10px">Linked account records</h4>
-    <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Account</th><th>Type</th><th>Currency</th><th>Recorded balance</th><th>Status</th><th>Account actions</th></tr></thead><tbody>${accountRows}</tbody></table></div>
-    <p style="font-size:12px;color:#68766f;margin-top:12px">Account actions above change internal account status only. Balances are read-only database records, not confirmation of accessible or safeguarded customer funds.</p>
+    <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Account</th><th>Type</th><th>Currency</th><th>Recorded balance</th><th>Status</th><th>Customer account controls</th></tr></thead><tbody>${accountRows}</tbody></table></div>
+    <p class="admin-customer-hub-note">Balances shown are internal platform records. Account status controls do not activate an external bank account, and transaction entries do not move money through a bank or payment provider.</p>
   `;
   detail.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
@@ -4196,7 +4249,8 @@ function filterAdminAccounts(){
   const query=(document.getElementById("adminAccountSearch")?.value||"").trim().toLowerCase();
   const status=document.getElementById("adminAccountStatusFilter")?.value||"all";
   const filtered=adminAccountRecords.filter(account=>{
-    const matchesQuery=[account.account_number,account.account_type,account.currency]
+    const profile=adminClientRecords.find(item=>item.id===account.profile_id);
+    const matchesQuery=[account.account_number,account.account_type,account.currency,profile?.full_name,profile?.email,profile?.customer_account_number]
       .some(value=>String(value||"").toLowerCase().includes(query));
     return matchesQuery&&(status==="all"||account.status===status);
   });
