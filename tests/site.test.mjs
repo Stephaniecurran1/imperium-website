@@ -163,7 +163,7 @@ test("administrator can record successful or unsuccessful transaction outcomes",
 
 test("administrator can show a chosen sender and description in customer transaction history", () => {
   assert.match(html, /id="adminTransactionSource"/);
-  assert.match(html, /From \\" \+ source/);
+  assert.ok(html.includes('description + " — From " + source'));
   assert.match(html, /p_description:displayDescription/);
   assert.match(html, /transaction\.description\|\|\"Account transaction\"/);
   assert.match(html, /administrator identity is kept only in the private audit record/i);
