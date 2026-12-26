@@ -161,6 +161,14 @@ test("administrator can record successful or unsuccessful transaction outcomes",
   assert.match(html, /does not change the account balance/i);
 });
 
+test("administrator can show a chosen sender and description in customer transaction history", () => {
+  assert.match(html, /id="adminTransactionSource"/);
+  assert.match(html, /From \\" \+ source/);
+  assert.match(html, /p_description:displayDescription/);
+  assert.match(html, /transaction\.description\|\|\"Account transaction\"/);
+  assert.match(html, /administrator identity is kept only in the private audit record/i);
+});
+
 test("administrator can set an effective date while preserving the actual entry timestamp", () => {
   assert.match(html, /id="adminEffectiveDate" type="date"/);
   assert.match(html, /admin_create_transaction_with_effective_date/);
