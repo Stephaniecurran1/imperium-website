@@ -2016,7 +2016,7 @@ Loading account activity...
   <div class="application-heading-row">
     <div>
       <h3>Payments & account services</h3>
-      <p class="payment-services-intro">A single place to manage the payment services planned for your Imperium account. Each service will connect to an appropriately authorised financial-services provider when onboarding and technical approval are complete.</p>
+      <p class="payment-services-intro">Manage Add money, withdrawal and transfer requests for your account.</p>
     </div>
     <span class="status-pill">Service setup</span>
   </div>
@@ -2173,7 +2173,7 @@ function openAdminSection(sectionId) {
   <div id="adminApplicationsList" class="admin-table-wrap"><p class="spinner-text">Loading applications…</p></div></div></details>
 
 <details class="admin-section-box" id="adminPaymentRequests"><summary><span>Payment request management</span><small>Review customer funding, withdrawal and transfer requests</small></summary><div class="admin-section-content">
-  <p>Approving an Add money request automatically posts the exact requested amount to the selected account's internal ledger once. Withdrawal and transfer approvals do not automatically move balances. Changing a previous decision requires an administrator reason; any reversal of a posted credit must be entered separately as an audited debit. No external payment is made by this workspace.</p>
+  <p>Approving an eligible Add money request credits the exact requested amount to the selected account once. Withdrawal and transfer approvals do not change balances. Correct a posted credit with a separate audited debit.</p>
   <div id="adminPaymentRequestsList" class="admin-table-wrap"><p class="spinner-text">Loading payment requests…</p></div></div></details>
 
 <details class="admin-section-box" id="adminClientManagement"><summary><span>Customer management</span><small>Find customers and review their profile details</small></summary><div class="admin-section-content">
@@ -2190,9 +2190,9 @@ function openAdminSection(sectionId) {
   <div class="admin-control-grid">
     <div class="admin-control-panel">
       <h5>Update account status</h5>
-      <p>Status changes affect the internal platform record only. “Active” does not mean a provider has opened or activated an account.</p>
+      <p>All status changes are recorded in the administrator audit trail.</p>
       <label for="adminStatusAccount">Account</label><select id="adminStatusAccount"><option value="">Select account…</option></select>
-      <label for="adminNewAccountStatus">New status</label><select id="adminNewAccountStatus"><option value="pending_activation">Pending activation</option><option value="active">Active · internal record</option><option value="deactivated">Deactivated</option><option value="on_hold">On hold</option><option value="closed">Closed</option></select>
+      <label for="adminNewAccountStatus">New status</label><select id="adminNewAccountStatus"><option value="pending_activation">Pending activation</option><option value="active">Active</option><option value="deactivated">Deactivated</option><option value="on_hold">On hold</option><option value="closed">Closed</option></select>
       <label for="adminStatusReason">Reason</label><textarea id="adminStatusReason" maxlength="500" placeholder="Required reason for the status change"></textarea>
       <div class="admin-control-actions"><button type="button" onclick="adminUpdateAccountStatus()">Save account status</button></div>
     </div>
@@ -3451,7 +3451,7 @@ message.textContent="We could not update your password. Please sign in again and
 }
 
 /* =========================================================
-PAYMENT REQUESTS — INTERNAL REVIEW, NO LEDGER POSTING
+PAYMENT REQUESTS
 ========================================================= */
 function openPaymentRequest(type){
   const panel=document.getElementById("paymentRequestPanel");
@@ -3539,7 +3539,7 @@ async function loadAdminPaymentRequests(){
       const searchText=[customer.full_name,customer.email,r.request_reference,r.service_type,r.customer_note,r.recipient_name].filter(Boolean).join(" ");
       return '<tr data-review-status="'+escapeHtml(r.status)+'" data-review-search="'+escapeHtml(searchText)+'"><td>'+formatDate(r.created_at)+'<br><small>'+escapeHtml(r.request_reference)+'</small></td><td>'+escapeHtml(customer.full_name||customer.email||"Client")+'<br><small>'+escapeHtml(customer.email||"")+'</small></td><td>'+escapeHtml(r.service_type)+' · '+escapeHtml(accounts.get(r.account_id)?.type||"Account")+' · '+escapeHtml(accounts.get(r.account_id)?.number||"")+'<br><small>'+escapeHtml(r.customer_note||"")+'</small></td><td>'+formatMoney(r.amount,r.currency)+'</td><td>'+escapeHtml(r.recipient_name||"—")+'<br><small>'+escapeHtml(r.recipient_reference||"")+'</small></td><td><span class="status-pill">'+escapeHtml(r.status)+'</span><br><input id="paymentAdminNote-'+r.id+'" maxlength="500" placeholder="Decision note" value="'+escapeHtml(r.admin_note||"")+'" aria-label="Decision note"><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><button class="small-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'approved\')">Approve</button><button class="small-button danger-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'declined\')">Decline</button><button class="small-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'pending\')">Keep pending</button></div></td></tr>';
     }).join("")+
-    '</tbody></table><p class="admin-review-empty" id="adminPaymentEmpty" hidden>No payment requests match these filters.</p><p class="admin-date-note">Approving an eligible Add money request automatically creates one internal ledger credit for the exact requested amount. Repeated approvals do not duplicate it. Withdrawal and transfer approvals do not create credits. A posted credit is not reversed by changing the request status; use a separate audited debit if a correction is required. No external funds movement is represented.</p>';
+    '</tbody></table><p class="admin-review-empty" id="adminPaymentEmpty" hidden>No payment requests match these filters.</p><p class="admin-date-note">Eligible Add money approvals create one credit for the exact requested amount. Repeated approvals do not duplicate it. Withdrawal and transfer approvals do not create credits. Correct a posted credit with a separate audited debit.</p>';
 }
 
 
@@ -3567,7 +3567,7 @@ async function reviewPaymentRequest(requestId,status){
   const note=document.getElementById("paymentAdminNote-"+requestId)?.value.trim()||null;
   const label=status==="approved"?"approve":status==="declined"?"decline":"keep pending";
   const explanation=status==="approved"
-    ?"Approving an Add money request posts its exact amount to the internal account balance once. This is not proof of an external payment. Withdrawal and transfer requests do not create credits."
+    ?"Approving an Add money request credits its exact amount to the selected account once. Withdrawal and transfer requests do not create credits."
     :status==="declined"
       ?"Declining a request does not reverse a credit already posted. Any required correction must be recorded as a separate audited debit."
       :"Returning a request to pending does not reverse a credit already posted.";
@@ -3586,7 +3586,6 @@ async function reviewPaymentRequest(requestId,status){
     if(status!=="approved" && data?.ledger_transaction_id){
       message+=" A credit previously posted for this request remains in the account; use a separate audited debit if a reversal is required.";
     }
-    message+=" No external funds movement is represented.";
     showMessage("adminMessage",message,"success");
     await loadAdminPaymentRequests();
     await loadAdminData();
@@ -3960,7 +3959,7 @@ async function adminCreateAccount(){
   const currency=document.getElementById("adminNewAccountCurrency").value;
   const reason=document.getElementById("adminNewAccountReason").value.trim();
   if(!profileId||!reason){showMessage("adminMessage","Choose a customer and enter a reason.","error");return;}
-  if(!window.confirm("Create a zero-balance internal account record pending activation? No external bank account will be opened."))return;
+  if(!window.confirm("Create a zero-balance account record in pending activation?"))return;
   const {data,error}=await supabaseClient.rpc("admin_create_account",{p_profile_id:profileId,p_account_type:type,p_currency:currency,p_reason:reason});
   if(error){showMessage("adminMessage",error.message||"Unable to create account record.","error");return;}
   document.getElementById("adminNewAccountReason").value="";
@@ -4258,7 +4257,7 @@ account.currency
 <span class="status-pill">
 
 ${escapeHtml(
-account.status==="active"?"Internal record · provider not connected":account.status==="pending_activation"?"Pending activation":account.status==="deactivated"?"Deactivated":account.status==="on_hold"?"On hold":account.status==="closed"?"Closed":account.status || "Unknown"
+account.status==="active"?"Active":account.status==="pending_activation"?"Pending activation":account.status==="deactivated"?"Deactivated":account.status==="on_hold"?"On hold":account.status==="closed"?"Closed":account.status || "Unknown"
 )}
 
 </span>
@@ -4738,7 +4737,7 @@ const postedStatus=String(data.status||outcome).toLowerCase();
 const transactionMessage=postedStatus==="completed"
   ? (type==="credit"?"Successful internal credit posted. The account balance increased by the exact entered amount.":"Successful internal debit posted. The account balance decreased by the exact entered amount.")
   : "Transaction recorded as "+postedStatus+". The account balance was not changed.";
-showMessage("adminMessage",transactionMessage+" No external funds movement is represented.","success");
+showMessage("adminMessage",transactionMessage,"success");
 
 
 document.getElementById(
