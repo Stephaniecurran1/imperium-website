@@ -3105,16 +3105,36 @@ return;
 
 
 mainWebsite.style.display="none";
-
 dashboard.classList.add("show");
 
+// Resolve administrator access before loading any customer-only panels.
+// An administrator may also have a customer profile/account, but those
+// customer requests must never block or replace the Administration workspace.
+const isAdmin = await checkAdminAccess(user);
+if (isAdmin) {
+  adminSection.classList.add("show");
+  dashboard.classList.add("admin-mode");
+  document.getElementById("dashboardTitle").textContent = "Imperium Administration";
+  document.getElementById("clientWelcome").textContent = "Secure administration workspace";
+  adminButton.style.display = "none";
+  document.getElementById("clientPortalButton").style.display = "inline-block";
+  await loadAdminData();
+  adminSection.scrollIntoView({behavior:"smooth",block:"start"});
+  dashboardAuthRetryCount = 0;
+  if (dashboardMessage) {
+    dashboardMessage.textContent = "";
+    dashboardMessage.className = "message";
+  }
+  return;
+}
 
-document.getElementById(
-"clientWelcome"
-).textContent =
-user.user_metadata?.full_name ||
-user.email ||
-"Authenticated client";
+// Only non-administrator sessions continue into customer account loading.
+dashboard.classList.remove("admin-mode");
+adminSection.classList.remove("show");
+document.getElementById("dashboardTitle").textContent = "Imperium Client Portal";
+document.getElementById("clientPortalButton").style.display = "none";
+document.getElementById("clientWelcome").textContent =
+  user.user_metadata?.full_name || user.email || "Authenticated client";
 
 document.getElementById("profileEmail").textContent=user.email||"Not available";
 document.getElementById("profileVerification").textContent=user.email_confirmed_at?"Verified":"Not verified";
@@ -3125,10 +3145,6 @@ if(customerProfile?.registration_date)document.getElementById("profileCreated").
 
 await loadAccountApplicationState(user);
 await loadCustomerPaymentRequests(user);
-
-
-const isAdmin =
-await checkAdminAccess(user);
 
 
 const {
@@ -3196,21 +3212,8 @@ document.getElementById(
 }
 
 
-if(isAdmin){
-  // Administrators land in a dedicated view; customer content is hidden until they switch back.
-  adminSection.classList.add("show");
-  dashboard.classList.add("admin-mode");
-  document.getElementById("dashboardTitle").textContent="Imperium Administration";
-  document.getElementById("clientWelcome").textContent="Secure administration workspace";
-  adminButton.style.display="none";
-  document.getElementById("clientPortalButton").style.display="inline-block";
-  await loadAdminData();
-  adminSection.scrollIntoView({behavior:"smooth",block:"start"});
-}else{
-  dashboard.classList.remove("admin-mode");
-  document.getElementById("dashboardTitle").textContent="Imperium Client Portal";
-  document.getElementById("clientPortalButton").style.display="none";
-}
+// Administrator sessions have already returned through the dedicated
+// Administration path above; only customer sessions reach this point.
 
 dashboardAuthRetryCount = 0;
 if (dashboardMessage) {
