@@ -147,11 +147,20 @@ test("administrator client management is present and uses the protected Profile 
   assert.match(html, /function filterAdminClients\s*\(/);
   assert.match(html, /function showAdminClientDetail\s*\(/);
   assert.match(html, /adminAccountRecords\.filter\(account => account\.profile_id === profileId\)/);
-  assert.match(html, /Read-only view/);
+  assert.doesNotMatch(html, /Read-only view/);
+  assert.match(html, /Account actions/);
   assert.doesNotMatch(html, /\.from\("admin_users"\)|\.from\("audit_logs"\)/);
 });
 
  
+test("administrator can record successful or unsuccessful transaction outcomes", () => {
+  assert.match(html, /id="adminTransactionOutcome"/);
+  assert.match(html, /option value="completed">Successful/);
+  assert.match(html, /option value="failed">Not successful/);
+  assert.match(html, /p_status:outcome/);
+  assert.match(html, /does not change the account balance/i);
+});
+
 test("administrator can set an effective date while preserving the actual entry timestamp", () => {
   assert.match(html, /id="adminEffectiveDate" type="date"/);
   assert.match(html, /admin_create_transaction_with_effective_date/);
