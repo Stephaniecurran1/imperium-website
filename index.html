@@ -2253,6 +2253,15 @@ placeholder="0.00"
 </div>
 
 <div class="form-group">
+<label for="adminTransactionOutcome">Transaction outcome</label>
+<select id="adminTransactionOutcome" aria-describedby="adminTransactionOutcomeHelp">
+<option value="completed">Successful</option>
+<option value="failed">Not successful</option>
+</select>
+<p id="adminTransactionOutcomeHelp" class="admin-date-note">A successful entry updates the internal ledger. An unsuccessful entry is recorded for history but does not change the account balance. Neither outcome sends money through a bank or payment provider.</p>
+</div>
+
+<div class="form-group">
 
 <label for="adminDescription">
 Description
@@ -4591,6 +4600,7 @@ document
 .trim();
 
 const effectiveDate = document.getElementById("adminEffectiveDate").value;
+const outcome = document.getElementById("adminTransactionOutcome").value;
 
 
 if(!accountId){
@@ -4667,7 +4677,8 @@ accountId,
 type,
 amount,
 description,
-effectiveDate
+effectiveDate,
+outcome
 ]);
 
 if(pendingAdminTransaction && pendingAdminTransaction.details !== requestDetails){
@@ -4676,6 +4687,7 @@ document.getElementById("adminTransactionType").value = pendingAdminTransaction.
 document.getElementById("adminAmount").value = pendingAdminTransaction.amount;
 document.getElementById("adminDescription").value = pendingAdminTransaction.description;
 document.getElementById("adminEffectiveDate").value = pendingAdminTransaction.effectiveDate || getLocalDateInputValue();
+document.getElementById("adminTransactionOutcome").value = pendingAdminTransaction.outcome || "completed";
 showMessage(
 "adminMessage",
 "A previous transaction request is awaiting confirmation. Its original details have been restored; submit again to safely retry it.",
@@ -4693,6 +4705,7 @@ type,
 amount,
 description,
 effectiveDate,
+outcome,
 key:window.crypto.randomUUID()
 };
 window.sessionStorage.setItem(
@@ -4723,7 +4736,7 @@ p_account_id:accountId,
 p_amount:Math.abs(amount),
 p_transaction_type:type,
 p_description:description,
-p_status:"completed",
+p_status:outcome,
 p_idempotency_key:pendingAdminTransaction.key,
 p_effective_date:effectiveDate
 }
