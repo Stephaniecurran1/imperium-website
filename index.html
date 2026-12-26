@@ -2123,7 +2123,7 @@ class="message"
   <a href="#adminAccountOverview">Account overview</a>
   <a href="#adminRecentActivity">Recent activity</a>
 </nav>
-<div class="admin-workspace-guide"><strong>Start with Customers</strong><span>Find a customer, open their profile and manage their linked accounts. All other administration tools are available from this navigation.</span></div>
+<div class="admin-workspace-guide"><strong>Start with Customers</strong><span>Review applications first. Once you approve an application, its account number is assigned automatically and the new account stays pending until you activate it. Use the main sections below to manage accounts and assets.</span></div>
 
 <div class="admin-card-grid admin-metrics" aria-label="Administration overview">
   <div class="admin-card"><span class="admin-metric-label">Account records</span><strong class="admin-metric-value" id="adminMetricAccounts">—</strong><p>Customer account records currently loaded.</p></div>
@@ -2147,7 +2147,7 @@ class="message"
 
 <div class="admin-card" style="margin-top:20px" id="adminClientManagement">
   <h4>Client management</h4>
-  <p>Search customer profiles, inspect linked account records and use the protected administrator controls below. Profile details remain read-only.</p>
+  <p>Search customer profiles and review their registration details. Approve new account applications in the Applications section; account numbers are assigned only after approval.</p>
   <div class="admin-client-toolbar">
     <input id="adminClientSearch" type="search" placeholder="Search client name or email" aria-label="Search clients" oninput="filterAdminClients()">
     <span id="adminClientCount" class="admin-client-count">Loading client records…</span>
@@ -2159,15 +2159,6 @@ class="message"
   <h4>Account &amp; asset administration</h4>
   <p>Manage internal account records and recorded investment holdings. Every change requires a reason and is recorded in the administrator audit trail.</p>
   <div class="admin-control-grid">
-    <div class="admin-control-panel">
-      <h5>Create a customer account record</h5>
-      <p>Creates a zero-balance internal record pending activation. It does not open an external bank account.</p>
-      <label for="adminNewAccountCustomer">Customer</label><select id="adminNewAccountCustomer"><option value="">Load customers…</option></select>
-      <label for="adminNewAccountType">Account type</label><select id="adminNewAccountType"><option value="current">Current</option><option value="savings">Savings</option><option value="investment">Investment</option></select>
-      <label for="adminNewAccountCurrency">Currency</label><select id="adminNewAccountCurrency"><option>GBP</option><option>EUR</option><option>USD</option></select>
-      <label for="adminNewAccountReason">Reason</label><textarea id="adminNewAccountReason" maxlength="500" placeholder="Reason for creating this internal account record"></textarea>
-      <div class="admin-control-actions"><button type="button" onclick="adminCreateAccount()">Create account record</button></div>
-    </div>
     <div class="admin-control-panel">
       <h5>Update account status</h5>
       <p>Status changes affect the internal platform record only. “Active” does not mean a provider has opened or activated an account.</p>
@@ -3965,71 +3956,21 @@ async function adminUpdateCustomerRegistrationDate(profileId){
   }
 }
 
-function adminCustomerSection(section,profileId,accountId=""){
-  const account=adminAccountRecords.find(item=>item.id===accountId);
-  if(section==="create"){
-    const customer=document.getElementById("adminNewAccountCustomer");
-    if(customer)customer.value=profileId;
-    document.getElementById("adminAccountAssetControls")?.scrollIntoView({behavior:"smooth",block:"start"});
-    document.getElementById("adminNewAccountType")?.focus({preventScroll:true});
-    return;
-  }
-  if(!account){showMessage("adminMessage","This customer does not have a linked account for that action yet.","error");return;}
-  if(section==="transaction"){
-    const select=document.getElementById("adminAccount");if(select)select.value=accountId;
-    document.getElementById("adminTransactionForm")?.scrollIntoView({behavior:"smooth",block:"start"});
-    document.getElementById("adminAmount")?.focus({preventScroll:true});
-    showMessage("adminMessage","Selected "+(account.account_number||"account")+" for transaction entry. Review all details before creating anything.","success");
-  }else if(section==="asset"){
-    const select=document.getElementById("adminAssetAccount");if(select){select.value=accountId;accountControlChanged();}
-    document.getElementById("adminAccountAssetControls")?.scrollIntoView({behavior:"smooth",block:"start"});
-    document.getElementById("adminAssetName")?.focus({preventScroll:true});
-  }else if(section==="overview"){
-    const search=document.getElementById("adminAccountSearch");if(search){search.value=account.account_number||"";filterAdminAccounts();}
-    document.getElementById("adminAccountOverview")?.scrollIntoView({behavior:"smooth",block:"start"});
-  }else if(section==="status"){
-    const select=document.getElementById("adminStatusAccount");if(select)select.value=accountId;
-    document.getElementById("adminAccountAssetControls")?.scrollIntoView({behavior:"smooth",block:"start"});
-    document.getElementById("adminNewAccountStatus")?.focus({preventScroll:true});
-  }
-}
 function showAdminClientDetail(profileId){
   const profile=adminClientRecords.find(item=>item.id===profileId);
   if(!profile)return;
   const accounts=adminAccountRecords.filter(account=>account.profile_id===profileId);
   const detail=document.getElementById("adminClientDetail");
-  const accountRows=accounts.length?accounts.map(account=>`
-    <tr>
-      <td><strong>${escapeHtml(account.account_number||"Not assigned")}</strong></td>
-      <td>${escapeHtml(account.account_type||"—")}</td>
-      <td>${escapeHtml(account.currency||"GBP")}</td>
-      <td>${formatMoney(account.balance,account.currency)}</td>
-      <td>${escapeHtml(account.status==="active"?"Internal record · provider not connected":account.status||"—")}</td>
-      <td><div class="admin-control-actions admin-customer-account-actions">
-        <button class="admin-mini-button" type="button" onclick="adminCustomerSection('transaction','${escapeHtml(profileId)}','${escapeHtml(account.id)}')">Transaction</button>
-        <button class="admin-mini-button secondary" type="button" onclick="adminCustomerSection('asset','${escapeHtml(profileId)}','${escapeHtml(account.id)}')">Assets</button>
-        <button class="admin-mini-button secondary" type="button" onclick="adminCustomerSection('overview','${escapeHtml(profileId)}','${escapeHtml(account.id)}')">Account overview</button>
-        <button class="admin-mini-button secondary" type="button" onclick="adminCustomerSection('status','${escapeHtml(profileId)}','${escapeHtml(account.id)}')">Status controls</button>
-        <button class="admin-mini-button" type="button" onclick="adminQuickAccountStatus('${escapeHtml(account.id)}','active','${escapeHtml(profileId)}')">Activate</button>
-        <button class="admin-mini-button secondary" type="button" onclick="adminQuickAccountStatus('${escapeHtml(account.id)}','deactivated','${escapeHtml(profileId)}')">Deactivate</button>
-        <button class="admin-mini-button secondary" type="button" onclick="adminQuickAccountStatus('${escapeHtml(account.id)}','pending_activation','${escapeHtml(profileId)}')">Set pending</button>
-      </div><small>Every status change requires a reason and is audited.</small></td>
-    </tr>`).join(""):'<tr><td colspan="6">No account records are linked to this customer yet. Use “Create account for customer” to add an internal zero-balance record.</td></tr>';
   detail.hidden=false;
   detail.innerHTML=`
     <div class="admin-customer-hub-heading">
-      <div><span class="admin-customer-kicker">CUSTOMER CONTROL CENTRE</span><h5>${escapeHtml(profile.full_name||"Client details")}</h5><p>${escapeHtml(profile.email||"No email on profile")}</p></div>
-      <button type="button" class="admin-mini-button" onclick="adminCustomerSection('create','${escapeHtml(profile.id)}')">Create account for customer</button>
+      <div><span class="admin-customer-kicker">CUSTOMER PROFILE</span><h5>${escapeHtml(profile.full_name||"Client details")}</h5><p>${escapeHtml(profile.email||"No email on profile")}</p></div>
     </div>
     <div class="admin-client-detail-grid">
       <div><span>Client reference</span><strong>${escapeHtml(profile.id)}</strong></div>
       <div><span>Customer account number</span><strong>${escapeHtml(profile.customer_account_number||"Not assigned")}</strong></div>
       <div><span>Actual registration date</span><strong>${escapeHtml(formatDate(profile.registration_date||profile.Created_at)||"—")}${profile.registration_date_updated_at?" · Administrator-corrected":""}</strong></div>
       <div><span>Linked accounts</span><strong>${accounts.length}</strong></div>
-    </div>
-    <div class="admin-customer-hub-shortcuts">
-      <button type="button" onclick="document.getElementById('adminAccountAssetControls').scrollIntoView({behavior:'smooth',block:'start'})">Manage customer assets</button>
-      <button type="button" onclick="document.getElementById('adminRecentActivity').scrollIntoView({behavior:'smooth',block:'start'})">Review recent activity</button>
     </div>
     <div class="admin-control-panel" style="margin-top:16px">
       <h5>Update actual customer registration date</h5>
@@ -4040,13 +3981,10 @@ function showAdminClientDetail(profileId){
       <textarea id="adminCustomerRegistrationReason" maxlength="500" placeholder="Explain why the registration date is being corrected"></textarea>
       <div class="admin-control-actions"><button type="button" onclick="adminUpdateCustomerRegistrationDate('${escapeHtml(profile.id)}')">Save registration date</button></div>
     </div>
-    <h4 style="margin:18px 0 10px">Linked account records</h4>
-    <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Account</th><th>Type</th><th>Currency</th><th>Recorded balance</th><th>Status</th><th>Customer account controls</th></tr></thead><tbody>${accountRows}</tbody></table></div>
-    <p class="admin-customer-hub-note">Balances shown are internal platform records. Account status controls do not activate an external bank account, and transaction entries do not move money through a bank or payment provider.</p>
+    <p class="admin-customer-hub-note">Account applications and account status are managed in their dedicated administration sections. Approval assigns the account number; activation remains a separate administrator decision.</p>
   `;
   detail.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-
 
 
 /* =========================================================
