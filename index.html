@@ -1223,6 +1223,12 @@ footer a{color:#d9c18f}
 .admin-section-content h4{margin-bottom:8px}
 .admin-section-box:focus-within{outline:2px solid rgba(195,154,74,.35);outline-offset:2px}
 @media(max-width:650px){.admin-section-box>summary{padding:16px;align-items:flex-start;flex-wrap:wrap}.admin-section-box>summary small{order:3;width:100%;margin:0;text-align:left}.admin-section-content{padding:15px}}
+/* Keep Add money as a dedicated, full-width workspace outside the two-column tools grid. */
+#adminTransactionForm { display:block; width:100%; grid-column:1/-1; margin:20px 0; scroll-margin-top:100px; }
+#adminTransactionForm .admin-section-content { display:block; }
+#adminTransactionForm .form-group { max-width:720px; }
+#adminTransactionForm>summary { background:#f8f7f1; }
+#adminTransactionForm[open]>summary { border-bottom:1px solid #e5e1d5; }
 </style>
 </head>
 
@@ -2133,12 +2139,21 @@ class="message"
   <button type="button" data-admin-section="adminAccountApplications">Applications</button>
   <button type="button" data-admin-section="adminPaymentRequests">Payment requests</button>
   <button type="button" data-admin-section="adminAccountAssetControls">Accounts &amp; assets</button>
-  <button type="button" data-admin-section="adminTransactionForm">Add money / transactions</button>
+  <button type="button" data-admin-section="adminTransactionForm" onclick="openAdminSection('adminTransactionForm')">Add money / transactions</button>
   <button type="button" data-admin-section="adminAccountOverview">Account overview</button>
   <button type="button" data-admin-section="adminRecentActivity">Recent activity</button>
 </nav>
 <script>
-/* Use a real delegated click listener instead of inline navigation handlers. */
+/* Reliable administration section navigation. */
+function openAdminSection(sectionId) {
+  const section = document.getElementById(sectionId);
+  if (!section || !section.classList.contains("admin-section-box")) return;
+  section.open = true;
+  const summary = section.querySelector(":scope > summary");
+  if (summary) summary.setAttribute("aria-expanded", "true");
+  section.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (summary) summary.focus({ preventScroll: true });
+}
 (function () {
   const nav = document.querySelector(".admin-workspace-nav");
   if (!nav) return;
@@ -2146,15 +2161,7 @@ class="message"
     const control = event.target.closest("button[data-admin-section]");
     if (!control || !nav.contains(control)) return;
     event.preventDefault();
-    const section = document.getElementById(control.dataset.adminSection);
-    if (!section || !section.matches("details.admin-section-box")) return;
-    section.open = true;
-    const summary = section.querySelector(":scope > summary");
-    if (summary) summary.setAttribute("aria-expanded", "true");
-    window.requestAnimationFrame(function () {
-      section.scrollIntoView({ behavior: "smooth", block: "start" });
-      if (summary) summary.focus({ preventScroll: true });
-    });
+    openAdminSection(control.dataset.adminSection);
   });
   document.querySelectorAll("details.admin-section-box").forEach(function (section) {
     const summary = section.querySelector(":scope > summary");
@@ -2164,8 +2171,7 @@ class="message"
       summary.setAttribute("aria-expanded", String(section.open));
     });
   });
-})();
-</script>
+})();</script>
 <div class="admin-workspace-guide"><strong>Start with Customers</strong><span>Review applications first. Once you approve an application, its account number is assigned automatically and the new account stays pending until you activate it. Use the main sections below to manage accounts and assets.</span></div>
 
 <div class="admin-card-grid admin-metrics" aria-label="Administration overview">
@@ -2232,12 +2238,7 @@ class="message"
 
 </div>
 
-<!-- ADMIN TOOLS -->
-
-<div class="admin-tools">
-
-<!-- CREATE TRANSACTION -->
-
+<!-- Dedicated full-width administrator add-money workspace -->
 <details class="admin-section-box" id="adminTransactionForm"><summary><span>Add money to an account / create transaction</span><small>Credit an account or record a debit</small></summary><div class="admin-section-content">
 
 <p style="margin-bottom:20px">
@@ -2346,6 +2347,14 @@ Create Transaction
 </button>
 
 </div></details>
+
+<!-- ADMIN TOOLS -->
+
+<div class="admin-tools">
+
+<!-- CREATE TRANSACTION -->
+
+
 
 
 <!-- ACCOUNT INFORMATION -->
@@ -3655,7 +3664,7 @@ async function loadAdminPaymentRequests(){
       const searchText=[customer.full_name,customer.email,r.request_reference,r.service_type,r.customer_note,r.recipient_name].filter(Boolean).join(" ");
       return '<tr data-review-status="'+escapeHtml(r.status)+'" data-review-search="'+escapeHtml(searchText)+'"><td>'+formatDate(r.created_at)+'<br><small>'+escapeHtml(r.request_reference)+'</small></td><td>'+escapeHtml(customer.full_name||customer.email||"Client")+'<br><small>'+escapeHtml(customer.email||"")+'</small></td><td>'+escapeHtml(r.service_type)+' · '+escapeHtml(accounts.get(r.account_id)||"Account")+'<br><small>'+escapeHtml(r.customer_note||"")+'</small></td><td>'+formatMoney(r.amount,r.currency)+'</td><td>'+escapeHtml(r.recipient_name||"—")+'<br><small>'+escapeHtml(r.recipient_reference||"")+'</small></td><td><span class="status-pill">'+escapeHtml(r.status)+'</span><br><input id="paymentAdminNote-'+r.id+'" maxlength="500" placeholder="Decision note" value="'+escapeHtml(r.admin_note||"")+'" aria-label="Decision note"><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><button class="small-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'approved\')">Approve</button><button class="small-button danger-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'declined\')">Decline</button><button class="small-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'pending\')">Keep pending</button></div></td></tr>';
     }).join("")+
-    '</tbody></table><p class="admin-review-empty" id="adminPaymentEmpty" hidden>No payment requests match these filters.</p><p class="admin-date-note">Approval or decline is an internal review decision only. No funds are moved, no ledger transaction is created and no account balance changes.</p>';
+    '</tbody></table><p class="admin-review-empty" id="adminPaymentEmpty" hidden>No payment requests match these filters.</p><p class="admin-date-note">Approving an eligible Add money request automatically creates one internal ledger credit for the exact requested amount. Repeated approvals do not duplicate it. Withdrawal and transfer approvals do not create credits. A posted credit is not reversed by changing the request status; use a separate audited debit if a correction is required. No external funds movement is represented.</p>';
 }
 
 
