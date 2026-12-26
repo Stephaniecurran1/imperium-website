@@ -2167,6 +2167,119 @@ function openAdminSection(sectionId) {
 </div>
 
 
+<!-- Dedicated full-width administrator add-money workspace -->
+<details class="admin-section-box" id="adminTransactionForm"><summary><span>Add money to an account / create transaction</span><small>Credit an account or record a debit</small></summary><div class="admin-section-content">
+
+<p style="margin-bottom:20px">
+Select the customer's account, choose “Add money (credit)”, enter the amount and set the outcome to “Successful”. The exact amount will be added to the selected account balance.
+</p>
+
+
+<div class="form-group">
+
+<label for="adminAccount">
+Account
+</label>
+
+<select id="adminAccount" required>
+
+<option value="">
+Loading accounts...
+</option>
+
+</select>
+
+</div>
+
+
+<div class="form-group">
+
+<label for="adminTransactionType">
+Transaction Type
+</label>
+
+<select id="adminTransactionType">
+
+<option value="credit">
+Add money (credit)
+</option>
+
+<option value="debit">
+Deduct money (debit)
+</option>
+
+</select>
+
+</div>
+
+
+<div class="form-group">
+
+<label for="adminAmount">
+Amount
+</label>
+
+<input
+id="adminAmount"
+type="number"
+min="0.01"
+required
+step="0.01"
+placeholder="0.00"
+>
+
+</div>
+
+
+<div class="form-group">
+<label for="adminEffectiveDate">Effective date</label>
+<input id="adminEffectiveDate" type="date" required aria-describedby="adminEffectiveDateHelp">
+<p id="adminEffectiveDateHelp" class="admin-date-note">Choose the date this transaction should appear against. The system separately records when it is entered.</p>
+</div>
+
+<div class="form-group">
+<label for="adminTransactionOutcome">Transaction outcome</label>
+<select id="adminTransactionOutcome" aria-describedby="adminTransactionOutcomeHelp">
+<option value="completed">Successful</option>
+<option value="failed">Not successful</option>
+</select>
+<p id="adminTransactionOutcomeHelp" class="admin-date-note">Successful entries update the selected account balance. Unsuccessful entries are recorded without changing the balance.</p>
+</div>
+
+<div class="form-group">
+<label for="adminDescription">Description</label>
+<input
+id="adminDescription"
+type="text"
+maxlength="160"
+required
+placeholder="e.g. Salary payment"
+>
+<p class="admin-date-note">This description is shown in the customer's account activity.</p>
+</div>
+
+<div class="form-group">
+<label for="adminTransactionSource">From / Source (optional)</label>
+<input
+id="adminTransactionSource"
+type="text"
+maxlength="80"
+placeholder="e.g. John Smith or ABC Company"
+>
+<p class="admin-date-note">If entered, the customer will see this sender alongside your description. Your administrator identity is kept only in the private audit record.</p>
+</div>
+
+
+<button
+class="button full"
+type="button"
+onclick="adminCreateTransaction()"
+>
+Create Transaction
+</button>
+
+</div></details>
+
 <!-- ADMIN CLIENT MANAGEMENT -->
 <details class="admin-section-box" id="adminAccountApplications"><summary><span>Account applications</span><small>Review and decide customer applications</small></summary><div class="admin-section-content">
   <p>Review customer requests. Approval creates a zero-balance account record in pending activation; it does not create an external bank account or activate payment services.</p>
@@ -2224,115 +2337,7 @@ function openAdminSection(sectionId) {
 
 </div>
 
-<!-- Dedicated full-width administrator add-money workspace -->
-<details class="admin-section-box" id="adminTransactionForm"><summary><span>Add money to an account / create transaction</span><small>Credit an account or record a debit</small></summary><div class="admin-section-content">
 
-<p style="margin-bottom:20px">
-Select the customer's account, choose “Add money (credit)”, enter the amount and set the outcome to “Successful”. The exact amount will be added to the selected account balance.
-</p>
-
-
-<div class="form-group">
-
-<label for="adminAccount">
-Account
-</label>
-
-<select id="adminAccount">
-
-<option value="">
-Loading accounts...
-</option>
-
-</select>
-
-</div>
-
-
-<div class="form-group">
-
-<label for="adminTransactionType">
-Transaction Type
-</label>
-
-<select id="adminTransactionType">
-
-<option value="credit">
-Add money (credit)
-</option>
-
-<option value="debit">
-Deduct money (debit)
-</option>
-
-</select>
-
-</div>
-
-
-<div class="form-group">
-
-<label for="adminAmount">
-Amount
-</label>
-
-<input
-id="adminAmount"
-type="number"
-min="0.01"
-step="0.01"
-placeholder="0.00"
->
-
-</div>
-
-
-<div class="form-group">
-<label for="adminEffectiveDate">Effective date</label>
-<input id="adminEffectiveDate" type="date" aria-describedby="adminEffectiveDateHelp">
-<p id="adminEffectiveDateHelp" class="admin-date-note">Choose the date this transaction should appear against. The system separately records when it is entered.</p>
-</div>
-
-<div class="form-group">
-<label for="adminTransactionOutcome">Transaction outcome</label>
-<select id="adminTransactionOutcome" aria-describedby="adminTransactionOutcomeHelp">
-<option value="completed">Successful</option>
-<option value="failed">Not successful</option>
-</select>
-<p id="adminTransactionOutcomeHelp" class="admin-date-note">Successful entries update the selected account balance. Unsuccessful entries are recorded without changing the balance.</p>
-</div>
-
-<div class="form-group">
-<label for="adminDescription">Description</label>
-<input
-id="adminDescription"
-type="text"
-maxlength="160"
-placeholder="e.g. Salary payment"
->
-<p class="admin-date-note">This description is shown in the customer's account activity.</p>
-</div>
-
-<div class="form-group">
-<label for="adminTransactionSource">From / Source (optional)</label>
-<input
-id="adminTransactionSource"
-type="text"
-maxlength="80"
-placeholder="e.g. John Smith or ABC Company"
->
-<p class="admin-date-note">If entered, the customer will see this sender alongside your description. Your administrator identity is kept only in the private audit record.</p>
-</div>
-
-
-<button
-class="button full"
-onclick="adminCreateTransaction()"
->
-Create Transaction
-</button>
-
-</div></details>
 
 <!-- ADMIN TOOLS -->
 
