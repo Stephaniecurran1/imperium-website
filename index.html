@@ -1880,7 +1880,6 @@ Sign Out
     <article class="portal-overview-card"><span>Transaction records</span><strong id="portalTransactionCount">—</strong><small>Entries currently available</small></article>
     <article class="portal-overview-card"><span>Payment requests</span><strong id="portalPaymentRequestCount">—</strong><small>Requests submitted for review</small></article>
   </div>
-  <p class="portal-overview-disclosure">These figures count internal platform records only. They do not indicate externally held funds or completed payments.</p>
 </section>
 <section class="portal-profile-card account-application-card" aria-labelledby="application-heading" id="account-application">
   <div class="application-heading-row"><div><h3 id="application-heading">Open an account</h3><p class="portal-hint">Submit an application for review. Any account created after approval remains pending activation until the required checks and service arrangements are complete.</p></div><span class="status-pill">Application centre</span></div>
@@ -2017,7 +2016,7 @@ Loading account activity...
   <div class="application-heading-row">
     <div>
       <h3>Payments & account services</h3>
-      <p class="payment-services-intro">A single place to manage the payment services planned for your Imperium account. Each service will connect to an appropriately authorised financial-services provider when onboarding and technical approval are complete.</p>
+      <p class="payment-services-intro">Manage Add money, withdrawal and transfer requests for your account.</p>
     </div>
     <span class="status-pill">Service setup</span>
   </div>
@@ -2026,34 +2025,30 @@ Loading account activity...
     <article class="payment-service-card">
       <div class="payment-service-icon" aria-hidden="true">＋</div>
       <h4>Add money</h4>
-      <p>Review the funding methods that will be supported, select an eligible account and follow the provider's secure payment instructions.</p>
+      <p>Submit a request to add funds to a selected account. Once approved, the amount will be reflected in that account's balance.</p>
       <div class="service-state">Request review available</div>
       <button type="button" onclick="openPaymentRequest('funding')">Request funding</button>
     </article>
     <article class="payment-service-card">
       <div class="payment-service-icon" aria-hidden="true">↗</div>
       <h4>Withdraw money</h4>
-      <p>Choose an eligible destination, review the amount and any applicable fees, then confirm through the authorised provider.</p>
+      <p>Submit a withdrawal request for review. You can follow its status in your account activity.</p>
       <div class="service-state">Request review available</div>
       <button type="button" onclick="openPaymentRequest('withdrawal')">Request withdrawal</button>
     </article>
     <article class="payment-service-card">
       <div class="payment-service-icon" aria-hidden="true">⇄</div>
       <h4>Make a transfer</h4>
-      <p>Prepare a transfer to an eligible recipient, review the details and receive a provider-confirmed payment status and reference.</p>
+      <p>Submit a transfer request for review and follow its status in your account activity.</p>
       <div class="service-state">Request review available</div>
       <button type="button" onclick="openPaymentRequest('transfer')">Request transfer</button>
     </article>
   </div>
 
-  <div class="payment-provider-notice" role="status">
-    <strong>Payment services are being prepared</strong>
-    Your account portal and transaction records are available, but this website is not currently connected to a payment provider. No money can be deposited, withdrawn or transferred through these pages at this time. When provider onboarding is approved, the secure provider flow and live transaction confirmations will be enabled here.
-  </div>
 
   <section class="payment-flow-panel" id="paymentRequestPanel" aria-labelledby="paymentRequestHeading" hidden>
     <h4 id="paymentRequestHeading">Submit a payment request</h4>
-    <p>Requests are reviewed by Imperium. Approval or decline is an internal decision only; it does not create a ledger entry, move funds or change your account balance.</p>
+    <p>Add money requests are reviewed before the selected account is credited. Withdrawal and transfer requests are reviewed separately.</p>
     <form id="paymentRequestForm" onsubmit="submitPaymentRequest(event)">
       <div class="application-form-grid">
         <div class="form-group"><label for="paymentRequestType">Service</label><select id="paymentRequestType" required><option value="funding">Add money</option><option value="withdrawal">Withdraw money</option><option value="transfer">Make a transfer</option></select></div>
@@ -2070,17 +2065,8 @@ Loading account activity...
   </section>
   <section class="payment-flow-panel" aria-labelledby="customerPaymentRequestsHeading">
     <h4 id="customerPaymentRequestsHeading">Your payment requests</h4>
-    <p>Track requests and administrator decisions. These records are not confirmations of money movement.</p>
+    <p>Track your requests and their latest status. Approved Add money requests show when the account credit has been posted.</p>
     <div id="customerPaymentRequests" class="admin-table-wrap"><p class="spinner-text">Loading requests…</p></div>
-  </section>
-  <section class="payment-flow-panel" aria-labelledby="payment-process-heading">
-    <h4 id="payment-process-heading">How payments will work</h4>
-    <p>When the service is activated, payment instructions and confirmation will be handled through the selected provider's approved secure connection. The portal will display the provider's actual status rather than treating a submitted request as a completed payment.</p>
-    <div class="payment-flow-steps">
-      <div class="payment-flow-step"><span>01 · SELECT</span><strong>Choose a service</strong><p>Select funding, withdrawal or transfer for an eligible activated account.</p></div>
-      <div class="payment-flow-step"><span>02 · AUTHORISE</span><strong>Provider security</strong><p>Complete the provider's required checks and authorisation in its secure flow.</p></div>
-      <div class="payment-flow-step"><span>03 · CONFIRM</span><strong>Verified status</strong><p>See the confirmed outcome and reference in your account activity.</p></div>
-    </div>
   </section>
 </div>
 
@@ -2187,7 +2173,7 @@ function openAdminSection(sectionId) {
   <div id="adminApplicationsList" class="admin-table-wrap"><p class="spinner-text">Loading applications…</p></div></div></details>
 
 <details class="admin-section-box" id="adminPaymentRequests"><summary><span>Payment request management</span><small>Review customer funding, withdrawal and transfer requests</small></summary><div class="admin-section-content">
-  <p>Approving an Add money request automatically posts the exact requested amount to the selected account's internal ledger once. Withdrawal and transfer approvals do not automatically move balances. Changing a previous decision requires an administrator reason; any reversal of a posted credit must be entered separately as an audited debit. No external payment is made by this workspace.</p>
+  <p>Approving an eligible Add money request credits the exact requested amount to the selected account once. Withdrawal and transfer approvals do not change balances. Correct a posted credit with a separate audited debit.</p>
   <div id="adminPaymentRequestsList" class="admin-table-wrap"><p class="spinner-text">Loading payment requests…</p></div></div></details>
 
 <details class="admin-section-box" id="adminClientManagement"><summary><span>Customer management</span><small>Find customers and review their profile details</small></summary><div class="admin-section-content">
@@ -2204,9 +2190,9 @@ function openAdminSection(sectionId) {
   <div class="admin-control-grid">
     <div class="admin-control-panel">
       <h5>Update account status</h5>
-      <p>Status changes affect the internal platform record only. “Active” does not mean a provider has opened or activated an account.</p>
+      <p>All status changes are recorded in the administrator audit trail.</p>
       <label for="adminStatusAccount">Account</label><select id="adminStatusAccount"><option value="">Select account…</option></select>
-      <label for="adminNewAccountStatus">New status</label><select id="adminNewAccountStatus"><option value="pending_activation">Pending activation</option><option value="active">Active · internal record</option><option value="deactivated">Deactivated</option><option value="on_hold">On hold</option><option value="closed">Closed</option></select>
+      <label for="adminNewAccountStatus">New status</label><select id="adminNewAccountStatus"><option value="pending_activation">Pending activation</option><option value="active">Active</option><option value="deactivated">Deactivated</option><option value="on_hold">On hold</option><option value="closed">Closed</option></select>
       <label for="adminStatusReason">Reason</label><textarea id="adminStatusReason" maxlength="500" placeholder="Required reason for the status change"></textarea>
       <div class="admin-control-actions"><button type="button" onclick="adminUpdateAccountStatus()">Save account status</button></div>
     </div>
@@ -2242,7 +2228,7 @@ function openAdminSection(sectionId) {
 <details class="admin-section-box" id="adminTransactionForm"><summary><span>Add money to an account / create transaction</span><small>Credit an account or record a debit</small></summary><div class="admin-section-content">
 
 <p style="margin-bottom:20px">
-To add money to a customer's internal account balance, select the customer account, choose “Add money (credit)”, enter the amount, set the outcome to “Successful”, and submit. This records an internal ledger credit; it does not deposit external funds or send money through a bank.
+Select the customer's account, choose “Add money (credit)”, enter the amount and set the outcome to “Successful”. The exact amount will be added to the selected account balance.
 </p>
 
 
@@ -2313,7 +2299,7 @@ placeholder="0.00"
 <option value="completed">Successful</option>
 <option value="failed">Not successful</option>
 </select>
-<p id="adminTransactionOutcomeHelp" class="admin-date-note">A successful entry updates the internal ledger. An unsuccessful entry is recorded for history but does not change the account balance. Neither outcome sends money through a bank or payment provider.</p>
+<p id="adminTransactionOutcomeHelp" class="admin-date-note">Successful entries update the selected account balance. Unsuccessful entries are recorded without changing the balance.</p>
 </div>
 
 <div class="form-group">
@@ -2411,15 +2397,6 @@ Loading transactions...
 
 </div></details>
 
-
-<div class="admin-notice">
-
-<strong>Administrative security:</strong>
-Privileged database changes must be performed through
-protected server-side authorization. This page does not
-contain a Supabase service-role key or other elevated secret.
-
-</div>
 
 </div>
 
@@ -3193,7 +3170,7 @@ accounts || []
 );
 const paymentAccountSelect=document.getElementById("paymentRequestAccount");
 const activePaymentAccounts=(accounts||[]).filter(account=>account.status==="active");
-paymentAccountSelect.innerHTML='<option value="">Choose an active account</option>'+activePaymentAccounts.map(account=>'<option value="'+escapeHtml(account.id)+'">'+escapeHtml(account.account_type)+' · '+escapeHtml(account.currency)+'</option>').join("");
+paymentAccountSelect.innerHTML='<option value="">Choose an active account</option>'+activePaymentAccounts.map(account=>'<option value="'+escapeHtml(account.id)+'">'+escapeHtml(account.account_number||"Account")+' · '+escapeHtml(account.account_type)+' · '+formatMoney(account.balance,account.currency)+'</option>').join("");
 
 
 
@@ -3355,124 +3332,22 @@ DISPLAY ACCOUNTS
 ========================================================= */
 
 function displayAccounts(accounts){
-
-const allAccounts = accounts || [];
-const accountCount=document.getElementById("portalAccountCount");
-if(accountCount) accountCount.textContent=String(allAccounts.length);
-const availableAccounts = allAccounts.filter(account => account.status === "active");
-const pendingActivation = allAccounts.some(account => account.status === "pending_activation");
-const notice = document.getElementById("accountAccessNotice");
-if (notice) {
-  notice.hidden = false;
-  notice.textContent = pendingActivation
-    ? "Your account application has been approved, but account setup is still pending. Account balances and payment access will appear here after activation."
-    : (availableAccounts.length === 0 ? "No active accounts are currently available. Please check your application status or contact support if you need assistance." : "These are Imperium account records. No connected financial-services provider currently holds or moves funds through this portal. Balances shown are internal records, not confirmation of externally held or safeguarded funds.");
-}
-
-const current =
-availableAccounts.find(
-a =>
-String(
-a.account_type || ""
-).toLowerCase()
-===
-"current"
-);
-
-
-const savings =
-availableAccounts.find(
-a =>
-String(
-a.account_type || ""
-).toLowerCase()
-===
-"savings"
-);
-
-
-const investment =
-availableAccounts.find(
-a =>
-String(
-a.account_type || ""
-).toLowerCase()
-===
-"investment"
-);
-
-
-document.getElementById(
-"currentBalance"
-).textContent =
-current
-?
-formatMoney(
-current.balance,
-current.currency
-)
-:
-"—";
-
-
-document.getElementById(
-"currentAccountNumber"
-).textContent =
-current?.account_number
-?
-"Imperium reference: "+
-current.account_number
-:
-"";
-
-
-document.getElementById(
-"savingsBalance"
-).textContent =
-savings
-?
-formatMoney(
-savings.balance,
-savings.currency
-)
-:
-"—";
-
-
-document.getElementById(
-"savingsAccountNumber"
-).textContent =
-savings?.account_number
-?
-"Imperium reference: "+
-savings.account_number
-:
-"";
-
-
-document.getElementById(
-"investmentBalance"
-).textContent =
-investment
-?
-formatMoney(
-investment.balance,
-investment.currency
-)
-:
-"—";
-
-
-document.getElementById(
-"investmentAccountNumber"
-).textContent =
-investment?.account_number
-?
-"Imperium reference: "+
-investment.account_number
-:
-"";
-
+  const allAccounts = accounts || [];
+  const accountCount = document.getElementById("portalAccountCount");
+  if(accountCount) accountCount.textContent = String(allAccounts.length);
+  const grid = document.querySelector(".balance-grid");
+  if(!grid) return;
+  if(!allAccounts.length){
+    grid.innerHTML = '<div class="balance-card"><span>Accounts</span><h3>—</h3><div class="account-number">No account number assigned yet</div></div>';
+    return;
+  }
+  const statusLabels = {active:"Active",pending_activation:"Pending activation",deactivated:"Deactivated",on_hold:"On hold",closed:"Closed"};
+  grid.innerHTML = allAccounts.map(account => {
+    const type = String(account.account_type || "Account");
+    const number = String(account.account_number || "Not assigned");
+    const status = statusLabels[account.status] || String(account.status || "Pending");
+    return '<div class="balance-card"><span>'+escapeHtml(type.charAt(0).toUpperCase()+type.slice(1))+'</span><h3>'+formatMoney(account.balance,account.currency)+'</h3><div class="account-number">Account number: <strong>'+escapeHtml(number)+'</strong></div><small class="status-pill">'+escapeHtml(status)+'</small></div>';
+  }).join("");
 }
 
 
@@ -3576,7 +3451,7 @@ message.textContent="We could not update your password. Please sign in again and
 }
 
 /* =========================================================
-PAYMENT REQUESTS — INTERNAL REVIEW, NO LEDGER POSTING
+PAYMENT REQUESTS
 ========================================================= */
 function openPaymentRequest(type){
   const panel=document.getElementById("paymentRequestPanel");
@@ -3600,17 +3475,17 @@ document.getElementById("paymentRequestType").addEventListener("change",updatePa
 async function loadCustomerPaymentRequests(user){
   const container=document.getElementById("customerPaymentRequests");
   const {data,error}=await supabaseClient.from("payment_requests")
-    .select("id,request_reference,account_id,service_type,amount,currency,recipient_name,recipient_reference,customer_note,status,admin_note,created_at,reviewed_at")
+    .select("id,request_reference,account_id,service_type,amount,currency,recipient_name,recipient_reference,customer_note,status,admin_note,ledger_transaction_id,auto_credit_eligible,created_at,reviewed_at")
     .eq("customer_id",user.id).order("created_at",{ascending:false}).limit(50);
   if(error){container.innerHTML='<p class="negative">Unable to load payment requests.</p>';console.error(error);return;}
   const requestCount=document.getElementById("portalPaymentRequestCount");
   if(requestCount) requestCount.textContent=String((data||[]).length);
-  const accountsResult=await supabaseClient.from("accounts").select("id,account_type").eq("profile_id",user.id);
-  const accountNames=new Map((accountsResult.data||[]).map(a=>[a.id,a.account_type]));
+  const accountsResult=await supabaseClient.from("accounts").select("id,account_type,account_number").eq("profile_id",user.id);
+  const accountNames=new Map((accountsResult.data||[]).map(a=>[a.id,{type:a.account_type,number:a.account_number}]));
   if(!data?.length){container.innerHTML='<p>No payment requests have been submitted.</p>';return;}
   container.innerHTML='<table class="admin-table"><thead><tr><th>Date</th><th>Reference</th><th>Service</th><th>Amount</th><th>Status</th><th>Administrator note</th></tr></thead><tbody>'+
-    data.map(r=>'<tr><td>'+formatDate(r.created_at)+'</td><td>'+escapeHtml(r.request_reference)+'</td><td>'+escapeHtml(r.service_type)+' · '+escapeHtml(accountNames.get(r.account_id)||"Account")+'</td><td>'+formatMoney(r.amount,r.currency)+'</td><td><span class="status-pill">'+escapeHtml(r.status)+'</span></td><td>'+escapeHtml(r.admin_note||"—")+'</td></tr>').join("")+
-    '</tbody></table><p class="admin-date-note">An approved request records Imperium’s review decision only. It is not a provider confirmation or evidence that money has moved.</p>';
+    data.map(r=>{const account=accountNames.get(r.account_id)||{};const credited=r.service_type==="funding"&&r.status==="approved"&&Boolean(r.ledger_transaction_id);const statusLabel=credited?"Approved · credited":r.status;return '<tr><td>'+formatDate(r.created_at)+'</td><td>'+escapeHtml(r.request_reference)+'</td><td>'+escapeHtml(r.service_type)+' · '+escapeHtml(account.type||"Account")+'<br><small>'+escapeHtml(account.number||"")+'</small></td><td>'+formatMoney(r.amount,r.currency)+'</td><td><span class="status-pill">'+escapeHtml(statusLabel)+'</span></td><td>'+escapeHtml(r.admin_note||"—")+'</td></tr>';}).join("")+
+    '</tbody></table>';
 }
 
 async function submitPaymentRequest(event){
@@ -3633,7 +3508,7 @@ async function submitPaymentRequest(event){
     });
     if(error) throw error;
     document.getElementById("paymentRequestForm").reset();
-    showMessage("paymentRequestMessage","Your request was recorded for administrator review. No money has been moved and your account balance has not changed. Reference: "+data.request_reference,"success");
+    showMessage("paymentRequestMessage",type==="funding"?"Your Add money request has been submitted for review. If approved, the requested amount will be credited to the selected account. Reference: "+data.request_reference:"Your request has been submitted for review. Reference: "+data.request_reference,"success");
     await supabaseClient.auth.getUser().then(({data:{user}})=>loadCustomerPaymentRequests(user));
   }catch(error){console.error("Payment request submission failed:",error);showMessage("paymentRequestMessage",error.message||"We could not submit your request. Please try again.","error");}
   finally{button.disabled=false;button.textContent="Submit request for review";}
@@ -3642,7 +3517,7 @@ async function submitPaymentRequest(event){
 async function loadAdminPaymentRequests(){
   const container=document.getElementById("adminPaymentRequestsList");
   const {data,error}=await supabaseClient.from("payment_requests")
-    .select("id,request_reference,customer_id,account_id,service_type,amount,currency,recipient_name,recipient_reference,customer_note,status,admin_note,created_at,reviewed_at")
+    .select("id,request_reference,customer_id,account_id,service_type,amount,currency,recipient_name,recipient_reference,customer_note,status,admin_note,ledger_transaction_id,auto_credit_eligible,created_at,reviewed_at")
     .order("created_at",{ascending:false}).limit(100);
   if(error){container.innerHTML='<p class="negative">Unable to load payment requests.</p>';console.error(error);return;}
   const pendingCount=(data||[]).filter(request=>request.status==="pending").length;
@@ -3651,20 +3526,20 @@ async function loadAdminPaymentRequests(){
   const accountIds=[...new Set(data.map(r=>r.account_id))];
   const customerIds=[...new Set(data.map(r=>r.customer_id))];
   const [accountsResult,profilesResult]=await Promise.all([
-    supabaseClient.from("accounts").select("id,account_type").in("id",accountIds),
+    supabaseClient.from("accounts").select("id,account_type,account_number").in("id",accountIds),
     supabaseClient.from("Profile").select("id,full_name,email").in("id",customerIds)
   ]);
   if(accountsResult.error) throw accountsResult.error;
   if(profilesResult.error) throw profilesResult.error;
-  const accounts=new Map((accountsResult.data||[]).map(a=>[a.id,a.account_type]));
+  const accounts=new Map((accountsResult.data||[]).map(a=>[a.id,{type:a.account_type,number:a.account_number}]));
   const profiles=new Map((profilesResult.data||[]).map(p=>[p.id,p]));
   container.innerHTML='<div class="admin-review-toolbar"><input type="search" id="adminPaymentSearch" placeholder="Search customer, reference or request" aria-label="Search payment requests" data-queue="payment" oninput="filterAdminReviewRows(this.dataset.queue)"><select id="adminPaymentStatus" aria-label="Filter payment requests by status" data-queue="payment" onchange="filterAdminReviewRows(this.dataset.queue)"><option value="all">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="declined">Declined</option></select><span class="admin-review-count" id="adminPaymentCount" aria-live="polite"></span></div><table class="admin-table"><thead><tr><th>Submitted</th><th>Customer</th><th>Request</th><th>Amount</th><th>Recipient / details</th><th>Status & decision</th></tr></thead><tbody>'+
     data.map(r=>{
       const customer=profiles.get(r.customer_id)||{};
       const searchText=[customer.full_name,customer.email,r.request_reference,r.service_type,r.customer_note,r.recipient_name].filter(Boolean).join(" ");
-      return '<tr data-review-status="'+escapeHtml(r.status)+'" data-review-search="'+escapeHtml(searchText)+'"><td>'+formatDate(r.created_at)+'<br><small>'+escapeHtml(r.request_reference)+'</small></td><td>'+escapeHtml(customer.full_name||customer.email||"Client")+'<br><small>'+escapeHtml(customer.email||"")+'</small></td><td>'+escapeHtml(r.service_type)+' · '+escapeHtml(accounts.get(r.account_id)||"Account")+'<br><small>'+escapeHtml(r.customer_note||"")+'</small></td><td>'+formatMoney(r.amount,r.currency)+'</td><td>'+escapeHtml(r.recipient_name||"—")+'<br><small>'+escapeHtml(r.recipient_reference||"")+'</small></td><td><span class="status-pill">'+escapeHtml(r.status)+'</span><br><input id="paymentAdminNote-'+r.id+'" maxlength="500" placeholder="Decision note" value="'+escapeHtml(r.admin_note||"")+'" aria-label="Decision note"><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><button class="small-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'approved\')">Approve</button><button class="small-button danger-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'declined\')">Decline</button><button class="small-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'pending\')">Keep pending</button></div></td></tr>';
+      return '<tr data-review-status="'+escapeHtml(r.status)+'" data-review-search="'+escapeHtml(searchText)+'"><td>'+formatDate(r.created_at)+'<br><small>'+escapeHtml(r.request_reference)+'</small></td><td>'+escapeHtml(customer.full_name||customer.email||"Client")+'<br><small>'+escapeHtml(customer.email||"")+'</small></td><td>'+escapeHtml(r.service_type)+' · '+escapeHtml(accounts.get(r.account_id)?.type||"Account")+' · '+escapeHtml(accounts.get(r.account_id)?.number||"")+'<br><small>'+escapeHtml(r.customer_note||"")+'</small></td><td>'+formatMoney(r.amount,r.currency)+'</td><td>'+escapeHtml(r.recipient_name||"—")+'<br><small>'+escapeHtml(r.recipient_reference||"")+'</small></td><td><span class="status-pill">'+escapeHtml(r.status)+'</span><br><input id="paymentAdminNote-'+r.id+'" maxlength="500" placeholder="Decision note" value="'+escapeHtml(r.admin_note||"")+'" aria-label="Decision note"><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><button class="small-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'approved\')">Approve</button><button class="small-button danger-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'declined\')">Decline</button><button class="small-button" type="button" onclick="reviewPaymentRequest(\''+r.id+'\',\'pending\')">Keep pending</button></div></td></tr>';
     }).join("")+
-    '</tbody></table><p class="admin-review-empty" id="adminPaymentEmpty" hidden>No payment requests match these filters.</p><p class="admin-date-note">Approving an eligible Add money request automatically creates one internal ledger credit for the exact requested amount. Repeated approvals do not duplicate it. Withdrawal and transfer approvals do not create credits. A posted credit is not reversed by changing the request status; use a separate audited debit if a correction is required. No external funds movement is represented.</p>';
+    '</tbody></table><p class="admin-review-empty" id="adminPaymentEmpty" hidden>No payment requests match these filters.</p><p class="admin-date-note">Eligible Add money approvals create one credit for the exact requested amount. Repeated approvals do not duplicate it. Withdrawal and transfer approvals do not create credits. Correct a posted credit with a separate audited debit.</p>';
 }
 
 
@@ -3692,7 +3567,7 @@ async function reviewPaymentRequest(requestId,status){
   const note=document.getElementById("paymentAdminNote-"+requestId)?.value.trim()||null;
   const label=status==="approved"?"approve":status==="declined"?"decline":"keep pending";
   const explanation=status==="approved"
-    ?"Approving an Add money request posts its exact amount to the internal account balance once. This is not proof of an external payment. Withdrawal and transfer requests do not create credits."
+    ?"Approving an Add money request credits its exact amount to the selected account once. Withdrawal and transfer requests do not create credits."
     :status==="declined"
       ?"Declining a request does not reverse a credit already posted. Any required correction must be recorded as a separate audited debit."
       :"Returning a request to pending does not reverse a credit already posted.";
@@ -3711,7 +3586,6 @@ async function reviewPaymentRequest(requestId,status){
     if(status!=="approved" && data?.ledger_transaction_id){
       message+=" A credit previously posted for this request remains in the account; use a separate audited debit if a reversal is required.";
     }
-    message+=" No external funds movement is represented.";
     showMessage("adminMessage",message,"success");
     await loadAdminPaymentRequests();
     await loadAdminData();
@@ -3793,33 +3667,25 @@ displayAdminAccounts(
 accounts || []
 );
 
-await loadAdminClients(accounts || []);
-await loadAdminAssets();
-
-await loadAdminApplications();
-await loadAdminPaymentRequests();
-
-
-const accountIds =
-(accounts || [])
-.map(
-account => account.id
-);
-
-
+const panelTasks = [
+  {label:"Customer profiles",run:()=>loadAdminClients(accounts||[]),target:"adminClientsList"},
+  {label:"Account assets",run:()=>loadAdminAssets(),target:"adminAssetsList"},
+  {label:"Applications",run:()=>loadAdminApplications(),target:"adminApplicationsList"},
+  {label:"Payment requests",run:()=>loadAdminPaymentRequests(),target:"adminPaymentRequestsList"}
+];
+for(const task of panelTasks){
+  try{await task.run();}
+  catch(panelError){
+    console.error(task.label+" failed to load:",panelError);
+    const panel=document.getElementById(task.target);
+    if(panel) panel.innerHTML='<p class="negative">Unable to load '+escapeHtml(task.label.toLowerCase())+'. Please refresh and try again.</p>';
+  }
+}
+const accountIds=(accounts||[]).map(account=>account.id);
 if(accountIds.length){
-
-await loadAdminTransactions(
-accounts || []
-);
-
+  await loadAdminTransactions(accounts||[]);
 }else{
-
-document.getElementById(
-"adminTransactionsList"
-).innerHTML =
-'<p style="color:#667085">No account transactions found.</p>';
-
+  document.getElementById("adminTransactionsList").innerHTML='<p style="color:#667085">No account transactions found.</p>';
 }
 
 }
@@ -4093,7 +3959,7 @@ async function adminCreateAccount(){
   const currency=document.getElementById("adminNewAccountCurrency").value;
   const reason=document.getElementById("adminNewAccountReason").value.trim();
   if(!profileId||!reason){showMessage("adminMessage","Choose a customer and enter a reason.","error");return;}
-  if(!window.confirm("Create a zero-balance internal account record pending activation? No external bank account will be opened."))return;
+  if(!window.confirm("Create a zero-balance account record in pending activation?"))return;
   const {data,error}=await supabaseClient.rpc("admin_create_account",{p_profile_id:profileId,p_account_type:type,p_currency:currency,p_reason:reason});
   if(error){showMessage("adminMessage",error.message||"Unable to create account record.","error");return;}
   document.getElementById("adminNewAccountReason").value="";
@@ -4391,7 +4257,7 @@ account.currency
 <span class="status-pill">
 
 ${escapeHtml(
-account.status==="active"?"Internal record · provider not connected":account.status==="pending_activation"?"Pending activation":account.status==="deactivated"?"Deactivated":account.status==="on_hold"?"On hold":account.status==="closed"?"Closed":account.status || "Unknown"
+account.status==="active"?"Active":account.status==="pending_activation"?"Pending activation":account.status==="deactivated"?"Deactivated":account.status==="on_hold"?"On hold":account.status==="closed"?"Closed":account.status || "Unknown"
 )}
 
 </span>
@@ -4871,7 +4737,7 @@ const postedStatus=String(data.status||outcome).toLowerCase();
 const transactionMessage=postedStatus==="completed"
   ? (type==="credit"?"Successful internal credit posted. The account balance increased by the exact entered amount.":"Successful internal debit posted. The account balance decreased by the exact entered amount.")
   : "Transaction recorded as "+postedStatus+". The account balance was not changed.";
-showMessage("adminMessage",transactionMessage+" No external funds movement is represented.","success");
+showMessage("adminMessage",transactionMessage,"success");
 
 
 document.getElementById(
