@@ -1199,12 +1199,12 @@ footer a{color:#d9c18f}
 
 /* Clear administration workspace navigation */
 .admin-workspace-nav{position:sticky;top:0;z-index:30;display:flex;gap:8px;flex-wrap:wrap;padding:12px;margin:16px 0;background:rgba(250,250,247,.96);border:1px solid #e2e6df;border-radius:9px;box-shadow:0 5px 18px rgba(16,37,31,.06);backdrop-filter:blur(10px)}
-.admin-workspace-nav a{display:inline-flex;align-items:center;padding:9px 12px;border:1px solid #dce2da;border-radius:6px;background:#fff;color:#254438;font-size:12px;font-weight:800}
-.admin-workspace-nav a:hover,.admin-workspace-nav a:focus{background:#173f32;color:#fff;outline:none}
+.admin-workspace-nav a,.admin-workspace-nav button{display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;border:1px solid #dce2da;border-radius:6px;background:#fff;color:#254438;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.admin-workspace-nav a:hover,.admin-workspace-nav a:focus,.admin-workspace-nav button:hover,.admin-workspace-nav button:focus{background:#173f32;color:#fff;outline:none}
 .admin-workspace-guide{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:0 0 18px;padding:14px 16px;border-left:3px solid #b99a5d;background:#f7f5ee;color:#5f685f;font-size:12px}
 .admin-workspace-guide strong{color:#173f32;font-size:13px}
 #adminTransactionForm,#adminAccountOverview,#adminRecentActivity,#adminClientManagement,#adminAccountApplications,#adminPaymentRequests,#adminAccountAssetControls{scroll-margin-top:88px}
-@media(max-width:600px){.admin-workspace-nav{position:static}.admin-workspace-nav a{flex:1;justify-content:center}.admin-workspace-guide{display:block}.admin-workspace-guide span{display:block;margin-top:4px}}
+@media(max-width:600px){.admin-workspace-nav{position:static}.admin-workspace-nav a,.admin-workspace-nav button{flex:1;justify-content:center}.admin-workspace-guide{display:block}.admin-workspace-guide span{display:block;margin-top:4px}}
 
 /* Administrator account and asset controls */
 .admin-control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}.admin-control-panel{border:1px solid #e4e8ef;border-radius:12px;padding:18px;background:#fbfcfd}.admin-control-panel h5{font:600 18px Georgia,serif;color:#102747;margin-bottom:8px}.admin-control-panel p,.admin-control-note{font-size:12px;color:#667085;margin:6px 0 14px}.admin-control-panel label{display:block;font-size:12px;font-weight:700;color:#344054;margin:10px 0 5px}.admin-control-panel input,.admin-control-panel select,.admin-control-panel textarea{width:100%;padding:10px 11px;border:1px solid #d0d5dd;border-radius:7px;background:#fff;color:#172033}.admin-control-panel textarea{min-height:68px;resize:vertical}.admin-control-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.admin-control-actions button,.admin-mini-button{border:0;border-radius:7px;padding:9px 12px;background:#123b30;color:#fff;font-weight:700;font-size:12px}.admin-mini-button.secondary{background:#e9eef0;color:#123b30}.admin-mini-button.danger{background:#8c3b35}.admin-assets-wrap{margin-top:18px}.admin-assets-wrap .admin-table{min-width:760px}@media(max-width:760px){.admin-control-grid{grid-template-columns:1fr}}
@@ -2129,32 +2129,42 @@ class="message"
 </div>
 
 <nav class="admin-workspace-nav" aria-label="Administration sections">
-  <a href="#adminClientManagement" data-admin-section="adminClientManagement" onclick="return window.openAdminWorkspaceSection(event,'adminClientManagement')">Customers</a>
-  <a href="#adminAccountApplications" data-admin-section="adminAccountApplications" onclick="return window.openAdminWorkspaceSection(event,'adminAccountApplications')">Applications</a>
-  <a href="#adminPaymentRequests" data-admin-section="adminPaymentRequests" onclick="return window.openAdminWorkspaceSection(event,'adminPaymentRequests')">Payment requests</a>
-  <a href="#adminAccountAssetControls" data-admin-section="adminAccountAssetControls" onclick="return window.openAdminWorkspaceSection(event,'adminAccountAssetControls')">Accounts &amp; assets</a>
-  <a href="#adminTransactionForm" data-admin-section="adminTransactionForm" onclick="return window.openAdminWorkspaceSection(event,'adminTransactionForm')">Add money / transactions</a>
-  <a href="#adminAccountOverview" data-admin-section="adminAccountOverview" onclick="return window.openAdminWorkspaceSection(event,'adminAccountOverview')">Account overview</a>
-  <a href="#adminRecentActivity" data-admin-section="adminRecentActivity" onclick="return window.openAdminWorkspaceSection(event,'adminRecentActivity')">Recent activity</a>
+  <button type="button" data-admin-section="adminClientManagement">Customers</button>
+  <button type="button" data-admin-section="adminAccountApplications">Applications</button>
+  <button type="button" data-admin-section="adminPaymentRequests">Payment requests</button>
+  <button type="button" data-admin-section="adminAccountAssetControls">Accounts &amp; assets</button>
+  <button type="button" data-admin-section="adminTransactionForm">Add money / transactions</button>
+  <button type="button" data-admin-section="adminAccountOverview">Account overview</button>
+  <button type="button" data-admin-section="adminRecentActivity">Recent activity</button>
 </nav>
 <script>
-/* Keep admin section navigation independent from the main application script. */
-window.openAdminWorkspaceSection = function(event, sectionId) {
-  if (event) {
+/* Use a real delegated click listener instead of inline navigation handlers. */
+(function () {
+  const nav = document.querySelector(".admin-workspace-nav");
+  if (!nav) return;
+  nav.addEventListener("click", function (event) {
+    const control = event.target.closest("button[data-admin-section]");
+    if (!control || !nav.contains(control)) return;
     event.preventDefault();
-    event.stopPropagation();
-  }
-  const section = document.getElementById(sectionId);
-  if (!section || section.tagName !== "DETAILS") return false;
-  section.open = true;
-  const summary = section.querySelector("summary");
-  if (summary) summary.setAttribute("aria-expanded", "true");
-  window.setTimeout(function() {
-    section.scrollIntoView({ behavior: "smooth", block: "start" });
-    if (summary) summary.focus({ preventScroll: true });
-  }, 50);
-  return false;
-};
+    const section = document.getElementById(control.dataset.adminSection);
+    if (!section || !section.matches("details.admin-section-box")) return;
+    section.open = true;
+    const summary = section.querySelector(":scope > summary");
+    if (summary) summary.setAttribute("aria-expanded", "true");
+    window.requestAnimationFrame(function () {
+      section.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (summary) summary.focus({ preventScroll: true });
+    });
+  });
+  document.querySelectorAll("details.admin-section-box").forEach(function (section) {
+    const summary = section.querySelector(":scope > summary");
+    if (!summary) return;
+    summary.setAttribute("aria-expanded", String(section.open));
+    section.addEventListener("toggle", function () {
+      summary.setAttribute("aria-expanded", String(section.open));
+    });
+  });
+})();
 </script>
 <div class="admin-workspace-guide"><strong>Start with Customers</strong><span>Review applications first. Once you approve an application, its account number is assigned automatically and the new account stays pending until you activate it. Use the main sections below to manage accounts and assets.</span></div>
 
@@ -3059,7 +3069,15 @@ async function showCustomerPortal(){
 LOAD DASHBOARD
 ========================================================= */
 
+let dashboardAuthRetryCount = 0;
+
 async function loadDashboard(){
+
+const dashboardMessage = document.getElementById("dashboardMessage");
+if (dashboardMessage) {
+  dashboardMessage.textContent = "";
+  dashboardMessage.className = "message";
+}
 
 try{
 
@@ -3194,21 +3212,42 @@ if(isAdmin){
   document.getElementById("clientPortalButton").style.display="none";
 }
 
+dashboardAuthRetryCount = 0;
+if (dashboardMessage) {
+  dashboardMessage.textContent = "";
+  dashboardMessage.className = "message";
+}
+
 }
 catch(error){
 
-console.error(error);
+console.error("Client dashboard load failed:", error);
 
-const message =
-document.getElementById(
-"dashboardMessage"
-);
+const authFailure =
+  Number(error?.status) === 401 ||
+  error?.code === "PGRST301" ||
+  /jwt|invalid token|expired token|refresh token/i.test(String(error?.message || ""));
 
-message.textContent =
-"Unable to load the client account information.";
+if (authFailure && dashboardAuthRetryCount < 1) {
+  dashboardAuthRetryCount += 1;
+  try {
+    const { data: refreshed, error: refreshError } = await supabaseClient.auth.refreshSession();
+    if (!refreshError && refreshed?.session) {
+      await loadDashboard();
+      return;
+    }
+    console.error("Dashboard session refresh failed:", refreshError);
+  } catch (refreshError) {
+    console.error("Dashboard session refresh failed:", refreshError);
+  }
+}
 
-message.className =
-"message error";
+dashboardAuthRetryCount = 0;
+const message = document.getElementById("dashboardMessage");
+message.textContent = authFailure
+  ? "Your session could not be refreshed. Please sign in again to load your account information."
+  : "We couldn't load your account information just now. Please refresh the page and try again.";
+message.className = "message error";
 
 }
 
