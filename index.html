@@ -1209,6 +1209,20 @@ footer a{color:#d9c18f}
 /* Administrator account and asset controls */
 .admin-control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}.admin-control-panel{border:1px solid #e4e8ef;border-radius:12px;padding:18px;background:#fbfcfd}.admin-control-panel h5{font:600 18px Georgia,serif;color:#102747;margin-bottom:8px}.admin-control-panel p,.admin-control-note{font-size:12px;color:#667085;margin:6px 0 14px}.admin-control-panel label{display:block;font-size:12px;font-weight:700;color:#344054;margin:10px 0 5px}.admin-control-panel input,.admin-control-panel select,.admin-control-panel textarea{width:100%;padding:10px 11px;border:1px solid #d0d5dd;border-radius:7px;background:#fff;color:#172033}.admin-control-panel textarea{min-height:68px;resize:vertical}.admin-control-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.admin-control-actions button,.admin-mini-button{border:0;border-radius:7px;padding:9px 12px;background:#123b30;color:#fff;font-weight:700;font-size:12px}.admin-mini-button.secondary{background:#e9eef0;color:#123b30}.admin-mini-button.danger{background:#8c3b35}.admin-assets-wrap{margin-top:18px}.admin-assets-wrap .admin-table{min-width:760px}@media(max-width:760px){.admin-control-grid{grid-template-columns:1fr}}
 
+
+/* Collapsible administration workspace */
+.admin-section-box{margin-top:18px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;box-shadow:0 5px 18px rgba(16,39,71,.045)}
+.admin-section-box>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px 22px;cursor:pointer;list-style:none;color:#102747;font-weight:800;font-size:16px}
+.admin-section-box>summary::-webkit-details-marker{display:none}
+.admin-section-box>summary::after{content:"+";display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#f3f5f8;color:#9a7737;font-size:22px;line-height:1}
+.admin-section-box[open]>summary{border-bottom:1px solid #edf0f4;background:#fbfcfe}
+.admin-section-box[open]>summary::after{content:"−"}
+.admin-section-box>summary small{margin-left:auto;color:#778196;font-size:12px;font-weight:500;text-align:right}
+.admin-section-content{padding:22px}
+.admin-section-content>.admin-card{border:0;box-shadow:none;padding:0;margin:0!important}
+.admin-section-content h4{margin-bottom:8px}
+.admin-section-box:focus-within{outline:2px solid rgba(195,154,74,.35);outline-offset:2px}
+@media(max-width:650px){.admin-section-box>summary{padding:16px;align-items:flex-start;flex-wrap:wrap}.admin-section-box>summary small{order:3;width:100%;margin:0;text-align:left}.admin-section-content{padding:15px}}
 </style>
 </head>
 
@@ -2115,13 +2129,13 @@ class="message"
 </div>
 
 <nav class="admin-workspace-nav" aria-label="Administration sections">
-  <a href="#adminClientManagement">Customers</a>
-  <a href="#adminAccountApplications">Applications</a>
-  <a href="#adminPaymentRequests">Payment requests</a>
-  <a href="#adminAccountAssetControls">Accounts &amp; assets</a>
-  <a href="#adminTransactionForm">Create transaction</a>
-  <a href="#adminAccountOverview">Account overview</a>
-  <a href="#adminRecentActivity">Recent activity</a>
+  <a href="#adminClientManagement" onclick="document.getElementById('adminClientManagement').open=true">Customers</a>
+  <a href="#adminAccountApplications" onclick="document.getElementById('adminAccountApplications').open=true">Applications</a>
+  <a href="#adminPaymentRequests" onclick="document.getElementById('adminPaymentRequests').open=true">Payment requests</a>
+  <a href="#adminAccountAssetControls" onclick="document.getElementById('adminAccountAssetControls').open=true">Accounts &amp; assets</a>
+  <a href="#adminTransactionForm" onclick="document.getElementById('adminTransactionForm').open=true">Create transaction</a>
+  <a href="#adminAccountOverview" onclick="document.getElementById('adminAccountOverview').open=true">Account overview</a>
+  <a href="#adminRecentActivity" onclick="document.getElementById('adminRecentActivity').open=true">Recent activity</a>
 </nav>
 <div class="admin-workspace-guide"><strong>Start with Customers</strong><span>Review applications first. Once you approve an application, its account number is assigned automatically and the new account stays pending until you activate it. Use the main sections below to manage accounts and assets.</span></div>
 
@@ -2133,30 +2147,24 @@ class="message"
 
 
 <!-- ADMIN CLIENT MANAGEMENT -->
-<div class="admin-card" style="margin-top:20px" id="adminAccountApplications">
-  <h4>Account applications</h4>
+<details class="admin-section-box" id="adminAccountApplications"><summary><span>Account applications</span><small>Review and decide customer applications</small></summary><div class="admin-section-content">
   <p>Review customer requests. Approval creates a zero-balance account record in pending activation; it does not create an external bank account or activate payment services.</p>
-  <div id="adminApplicationsList" class="admin-table-wrap"><p class="spinner-text">Loading applications…</p></div>
-</div>
+  <div id="adminApplicationsList" class="admin-table-wrap"><p class="spinner-text">Loading applications…</p></div></div></details>
 
-<div class="admin-card" style="margin-top:20px" id="adminPaymentRequests">
-  <h4>Payment request management</h4>
+<details class="admin-section-box" id="adminPaymentRequests"><summary><span>Payment request management</span><small>Review customer funding, withdrawal and transfer requests</small></summary><div class="admin-section-content">
   <p>Review customer funding, withdrawal and transfer requests. Approvals are internal decisions only and do not move money or alter account balances.</p>
-  <div id="adminPaymentRequestsList" class="admin-table-wrap"><p class="spinner-text">Loading payment requests…</p></div>
-</div>
+  <div id="adminPaymentRequestsList" class="admin-table-wrap"><p class="spinner-text">Loading payment requests…</p></div></div></details>
 
-<div class="admin-card" style="margin-top:20px" id="adminClientManagement">
-  <h4>Client management</h4>
+<details class="admin-section-box" id="adminClientManagement"><summary><span>Customer management</span><small>Find customers and review their profile details</small></summary><div class="admin-section-content">
   <p>Search customer profiles and review their registration details. Approve new account applications in the Applications section; account numbers are assigned only after approval.</p>
   <div class="admin-client-toolbar">
     <input id="adminClientSearch" type="search" placeholder="Search client name or email" aria-label="Search clients" oninput="filterAdminClients()">
     <span id="adminClientCount" class="admin-client-count">Loading client records…</span>
   </div>
   <div id="adminClientsList" class="admin-table-wrap"><p class="spinner-text">Loading client profiles…</p></div>
-  <div id="adminClientDetail" class="admin-client-detail" hidden aria-live="polite"><p>Select a client to inspect their linked accounts.</p></div>
+  <div id="adminClientDetail" class="admin-client-detail" hidden aria-live="polite"><p>Select a client to inspect their linked accounts.</p></div></div></details>
 
-<div class="admin-card" style="margin-top:20px" id="adminAccountAssetControls">
-  <h4>Account &amp; asset administration</h4>
+<details class="admin-section-box" id="adminAccountAssetControls"><summary><span>Account &amp; asset administration</span><small>Manage account status and recorded investment assets</small></summary><div class="admin-section-content">
   <p>Manage internal account records and recorded investment holdings. Every change requires a reason and is recorded in the administrator audit trail.</p>
   <div class="admin-control-grid">
     <div class="admin-control-panel">
@@ -2191,8 +2199,7 @@ class="message"
     <div class="admin-control-actions"><button type="button" onclick="adminSaveAsset()">Save asset record</button><button class="admin-mini-button secondary" type="button" onclick="adminClearAssetForm()">Clear form</button></div>
     <p class="admin-control-note">Asset total is calculated from the recorded quantity and unit value. Archived records remain visible in the audit history and cannot be edited.</p>
   </div>
-  <div id="adminAssetsList" class="admin-assets-wrap admin-table-wrap"><p class="spinner-text">Loading asset records…</p></div>
-</div>
+  <div id="adminAssetsList" class="admin-assets-wrap admin-table-wrap"><p class="spinner-text">Loading asset records…</p></div></div></details>
 
 </div>
 
@@ -2202,11 +2209,7 @@ class="message"
 
 <!-- CREATE TRANSACTION -->
 
-<div class="admin-card" id="adminTransactionForm">
-
-<h4>
-Create Account Transaction
-</h4>
+<details class="admin-section-box" id="adminTransactionForm"><summary><span>Create account transaction</span><small>Enter a credit or debit with its effective date and outcome</small></summary><div class="admin-section-content">
 
 <p style="margin-bottom:20px">
 Create an authorized account transaction through the
@@ -2314,16 +2317,12 @@ onclick="adminCreateTransaction()"
 Create Transaction
 </button>
 
-</div>
+</div></details>
 
 
 <!-- ACCOUNT INFORMATION -->
 
-<div class="admin-card" id="adminAccountOverview">
-
-<h4>
-Account Overview
-</h4>
+<details class="admin-section-box" id="adminAccountOverview"><summary><span>Account overview</span><small>Search, filter and export account records</small></summary><div class="admin-section-content">
 
 <p style="margin-bottom:15px">
 Accounts currently available to authorized administration.
@@ -2353,22 +2352,14 @@ Loading accounts...
 
 </div>
 
-</div>
+</div></details>
 
 </div>
 
 
 <!-- ADMIN TRANSACTIONS -->
 
-<div
-class="admin-card"
-id="adminRecentActivity"
-style="margin-top:20px"
->
-
-<h4>
-Recent Account Activity
-</h4>
+<details class="admin-section-box" id="adminRecentActivity"><summary><span>Recent account activity</span><small>View the latest account transaction records</small></summary><div class="admin-section-content">
 
 <div
 id="adminTransactionsList"
@@ -2381,7 +2372,7 @@ Loading transactions...
 
 </div>
 
-</div>
+</div></details>
 
 
 <div class="admin-notice">
