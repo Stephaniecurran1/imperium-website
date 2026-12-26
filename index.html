@@ -2181,7 +2181,7 @@ class="message"
   <div id="adminApplicationsList" class="admin-table-wrap"><p class="spinner-text">Loading applications…</p></div></div></details>
 
 <details class="admin-section-box" id="adminPaymentRequests"><summary><span>Payment request management</span><small>Review customer funding, withdrawal and transfer requests</small></summary><div class="admin-section-content">
-  <p>Review customer funding, withdrawal and transfer requests. Approvals are internal decisions only and do not move money or alter account balances.</p>
+  <p>Approving an Add money request automatically posts the exact requested amount to the selected account's internal ledger once. Withdrawal and transfer approvals do not automatically move balances. Changing a previous decision requires an administrator reason; any reversal of a posted credit must be entered separately as an audited debit. No external payment is made by this workspace.</p>
   <div id="adminPaymentRequestsList" class="admin-table-wrap"><p class="spinner-text">Loading payment requests…</p></div></div></details>
 
 <details class="admin-section-box" id="adminClientManagement"><summary><span>Customer management</span><small>Find customers and review their profile details</small></summary><div class="admin-section-content">
@@ -3682,12 +3682,31 @@ function filterAdminReviewRows(kind){
 async function reviewPaymentRequest(requestId,status){
   const note=document.getElementById("paymentAdminNote-"+requestId)?.value.trim()||null;
   const label=status==="approved"?"approve":status==="declined"?"decline":"keep pending";
-  if(!window.confirm("Are you sure you want to "+label+" this request? This records an internal decision only.")) return;
+  const explanation=status==="approved"
+    ?"Approving an Add money request posts its exact amount to the internal account balance once. This is not proof of an external payment. Withdrawal and transfer requests do not create credits."
+    :status==="declined"
+      ?"Declining a request does not reverse a credit already posted. Any required correction must be recorded as a separate audited debit."
+      :"Returning a request to pending does not reverse a credit already posted.";
+  if(!window.confirm("Are you sure you want to "+label+" this request? "+explanation)) return;
   try{
-    const {error}=await supabaseClient.rpc("admin_review_payment_request",{p_request_id:requestId,p_status:status,p_admin_note:note});
+    const {data,error}=await supabaseClient.rpc("admin_review_payment_request",{p_request_id:requestId,p_status:status,p_admin_note:note});
     if(error) throw error;
-    showMessage("adminMessage","Payment request updated: "+status+". No account balance or ledger transaction was changed.","success");
+    let message="Payment request updated: "+status+".";
+    if(status==="approved" && data?.service_type==="funding"){
+      if(data.ledger_transaction_id){
+        message+=" The exact requested amount "+formatMoney(data.amount,data.currency)+" has been credited to the internal account balance.";
+      }else if(data.auto_credit_eligible===false){
+        message+=" This request predates automatic crediting and was not credited. Use Add money / transactions only after verifying the request separately.";
+      }
+    }
+    if(status!=="approved" && data?.ledger_transaction_id){
+      message+=" A credit previously posted for this request remains in the account; use a separate audited debit if a reversal is required.";
+    }
+    message+=" No external funds movement is represented.";
+    showMessage("adminMessage",message,"success");
     await loadAdminPaymentRequests();
+    await loadAdminData();
+    await loadDashboard();
   }catch(error){console.error("Payment request review failed:",error);showMessage("adminMessage",error.message||"Unable to update this request.","error");}
 }
 
@@ -4839,11 +4858,11 @@ console.warn("Unable to clear completed transaction retry state:", storageError)
 }
 
 
-showMessage(
-"adminMessage",
-"Transaction record created successfully.",
-"success"
-);
+const postedStatus=String(data.status||outcome).toLowerCase();
+const transactionMessage=postedStatus==="completed"
+  ? (type==="credit"?"Successful internal credit posted. The account balance increased by the exact entered amount.":"Successful internal debit posted. The account balance decreased by the exact entered amount.")
+  : "Transaction recorded as "+postedStatus+". The account balance was not changed.";
+showMessage("adminMessage",transactionMessage+" No external funds movement is represented.","success");
 
 
 document.getElementById(
