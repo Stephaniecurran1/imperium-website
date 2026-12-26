@@ -8,6 +8,7 @@
 <meta name="description" content="Discover Imperium Finance Global's digital client experience, financial service information and secure account access.">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0"></script>
+<style>.turnstile-widget{min-height:65px;margin:2px 0 16px;display:flex;align-items:center}</style>
 
 <style>
 *{
@@ -1584,6 +1585,8 @@ placeholder="Enter your password"
 </div>
 
 
+<div id="loginTurnstile" class="turnstile-widget" aria-label="Security verification"></div>
+
 <button
 type="submit"
 id="loginButton"
@@ -1641,6 +1644,7 @@ placeholder="Enter your email address"
 >
 </div>
 
+<div id="recoveryTurnstile" class="turnstile-widget" aria-label="Security verification"></div>
 <button type="submit" id="recoveryButton" class="button full">
 Send Reset Link
 </button>
@@ -1767,6 +1771,8 @@ placeholder="Minimum 8 characters"
 
 </div>
 
+
+<div id="registerTurnstile" class="turnstile-widget" aria-label="Security verification"></div>
 
 <button
 type="submit"
@@ -2432,6 +2438,62 @@ SUPABASE_URL,
 SUPABASE_PUBLISHABLE_KEY
 );
 
+const IMPERIUM_TURNSTILE_SITE_KEY = "0x4AAAAAAHC8c6aUL2IRTykk";
+const imperiumCaptchaTokens = Object.create(null);
+const imperiumCaptchaWidgets = Object.create(null);
+let imperiumTurnstileLoadPromise = null;
+function loadImperiumTurnstile(){
+  if(window.turnstile) return Promise.resolve(window.turnstile);
+  if(!imperiumTurnstileLoadPromise){
+    imperiumTurnstileLoadPromise = new Promise((resolve,reject)=>{
+      let script=document.querySelector('script[data-imperium-turnstile]');
+      if(!script){
+        script=document.createElement("script");
+        script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async=true;script.defer=true;script.dataset.imperiumTurnstile="true";
+        document.head.appendChild(script);
+      }
+      const started=Date.now();
+      const check=()=>{
+        if(window.turnstile){resolve(window.turnstile);return;}
+        if(Date.now()-started>15000){reject(new Error("Security verification could not load."));return;}
+        window.setTimeout(check,100);
+      };
+      script.addEventListener("load",check,{once:true});
+      script.addEventListener("error",()=>reject(new Error("Security verification could not load. Check your connection.")),{once:true});
+      check();
+    });
+  }
+  return imperiumTurnstileLoadPromise;
+}
+async function ensureImperiumTurnstile(containerId,messageId){
+  if(!document.getElementById(containerId)||imperiumCaptchaWidgets[containerId]!==undefined)return;
+  try{
+    const turnstile=await loadImperiumTurnstile();
+    if(!document.getElementById(containerId)||imperiumCaptchaWidgets[containerId]!==undefined)return;
+    imperiumCaptchaWidgets[containerId]=turnstile.render("#"+containerId,{
+      sitekey:IMPERIUM_TURNSTILE_SITE_KEY,theme:"light",
+      callback:token=>{imperiumCaptchaTokens[containerId]=token;},
+      "expired-callback":()=>{imperiumCaptchaTokens[containerId]="";},
+      "error-callback":()=>{imperiumCaptchaTokens[containerId]="";showMessage(messageId,"Security verification encountered a problem. Please complete it again.","error");return true;}
+    });
+  }catch(error){
+    console.error("Turnstile initialization failed:",error);
+    showMessage(messageId,"Security verification could not load. Please refresh the page and try again.","error");
+  }
+}
+function getImperiumCaptchaToken(containerId,messageId){
+  const token=imperiumCaptchaTokens[containerId];
+  if(!token){showMessage(messageId,"Please complete the security verification before continuing.","error");return null;}
+  return token;
+}
+function resetImperiumTurnstile(containerId){
+  imperiumCaptchaTokens[containerId]="";
+  const widgetId=imperiumCaptchaWidgets[containerId];
+  if(widgetId!==undefined&&window.turnstile){try{window.turnstile.reset(widgetId);}catch(error){console.warn("Unable to reset Turnstile:",error);}}
+}
+
+
 
 /* =========================================================
 ELEMENTS
@@ -2494,6 +2556,7 @@ registerScreen.classList.add("hidden");
 recoveryScreen.classList.add("hidden");
 newPasswordScreen.classList.add("hidden");
 clearMessages();
+ensureImperiumTurnstile("loginTurnstile","loginMessage");
 
 }
 
@@ -2505,6 +2568,7 @@ registerScreen.classList.remove("hidden");
 recoveryScreen.classList.add("hidden");
 newPasswordScreen.classList.add("hidden");
 clearMessages();
+ensureImperiumTurnstile("registerTurnstile","registerMessage");
 
 }
 
@@ -2518,6 +2582,7 @@ newPasswordScreen.classList.add("hidden");
 document.getElementById("recoveryEmail").value =
 document.getElementById("email").value.trim();
 clearMessages();
+ensureImperiumTurnstile("recoveryTurnstile","recoveryMessage");
 
 }
 
@@ -2604,9 +2669,12 @@ button.textContent="Sending...";
 
 try{
 
+const captchaToken=getImperiumCaptchaToken("recoveryTurnstile","recoveryMessage");
+if(!captchaToken)return;
 const { error } =
 await supabaseClient.auth.resetPasswordForEmail(email,{
-redirectTo:window.location.origin + window.location.pathname
+redirectTo:window.location.origin + window.location.pathname,
+captchaToken
 });
 
 if(error) throw error;
@@ -2632,6 +2700,7 @@ showMessage(
 }
 finally{
 
+resetImperiumTurnstile("recoveryTurnstile");
 button.disabled=false;
 button.textContent="Send Reset Link";
 
@@ -2759,24 +2828,17 @@ button.textContent=
 "Creating account...";
 
 
+const captchaToken=getImperiumCaptchaToken("registerTurnstile","registerMessage");
+if(!captchaToken){button.disabled=false;button.textContent="Create Account";return;}
 try{
-
 const {
 data,
 error
 } =
 await supabaseClient.auth.signUp({
-
 email:email,
-
 password:password,
-
-options:{
-data:{
-full_name:name
-}
-}
-
+options:{data:{full_name:name},captchaToken}
 });
 
 
@@ -2817,14 +2879,10 @@ error.message ||
 
 }
 finally{
-
+resetImperiumTurnstile("registerTurnstile");
 button.disabled=false;
-
-button.textContent=
-"Create Account";
-
+button.textContent="Create Account";
 }
-
 }
 
 
@@ -2856,19 +2914,14 @@ button.textContent=
 "Signing in...";
 
 
+const captchaToken=getImperiumCaptchaToken("loginTurnstile","loginMessage");
+if(!captchaToken){button.disabled=false;button.textContent="Sign In";return;}
 try{
-
 const {
 data,
 error
 } =
-await supabaseClient.auth.signInWithPassword({
-
-email:email,
-
-password:password
-
-});
+await supabaseClient.auth.signInWithPassword({email:email,password:password,options:{captchaToken}});
 
 
 if(error){
@@ -2908,14 +2961,10 @@ error.message ||
 
 }
 finally{
-
+resetImperiumTurnstile("loginTurnstile");
 button.disabled=false;
-
-button.textContent=
-"Sign In";
-
+button.textContent="Sign In";
 }
-
 }
 
 
