@@ -3781,8 +3781,6 @@ async function loadAdminClients(accounts){
   refreshAdminAccountControlSelects();
   document.getElementById("adminClientCount").textContent =
     adminClientRecords.length + (adminClientRecords.length === 1 ? " client record" : " client records");
-  const customerSelect=document.getElementById("adminNewAccountCustomer");
-  customerSelect.innerHTML='<option value="">Select customer…</option>'+adminClientRecords.map(profile=>'<option value="'+escapeHtml(profile.id)+'">'+escapeHtml(profile.full_name||profile.email||"Client")+' · '+escapeHtml(profile.customer_account_number||"No customer number")+' · '+escapeHtml(profile.email||profile.id)+'</option>').join("");
 }
 
 async function loadAdminApplications(){
