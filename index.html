@@ -2916,7 +2916,7 @@ button.textContent=
 
 const captchaToken=getImperiumCaptchaToken("loginTurnstile","loginMessage");
 if(!captchaToken){button.disabled=false;button.textContent="Sign In";return;}
-try{}
+try{
 const {
 data,
 error
