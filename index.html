@@ -3863,7 +3863,7 @@ async function reviewAccountApplication(applicationId,decision){
     if(!window.confirm("Decline this application without adding a review note?")) return;
   }
   try{
-    const {error}=await supabaseClient.rpc("admin_review_account_application",{
+    const {data,error}=await supabaseClient.rpc("admin_review_account_application",{
       p_application_id:applicationId,p_decision:decision,p_decision_note:note
     });
     if(error) throw error;
