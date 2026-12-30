@@ -8,7 +8,20 @@
 <meta name="description" content="Discover Imperium Finance Global's digital client experience, financial service information and secure account access.">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0"></script>
-<style>.turnstile-widget{min-height:65px;margin:2px 0 16px;display:flex;align-items:center}</style>
+<style>.turnstile-widget{min-height:65px;margin:2px 0 16px;display:flex;align-items:center}
+/* Account activation fee tracker */
+.activation-panel{background:#fff;border:1px solid #e3e7df;border-radius:12px;padding:22px;margin:22px 0}
+.activation-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.8fr);gap:22px;align-items:center}
+.activation-chart{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;margin:auto;background:conic-gradient(#b99a5d var(--progress,0%),#e9ece7 0)}
+.activation-chart:before{content:"";width:142px;height:142px;border-radius:50%;background:#fff;grid-area:1/1}
+.activation-chart strong{z-index:1;grid-area:1/1;font:26px Georgia,serif;color:#173f32}
+.activation-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.activation-stat{padding:13px;background:#f7f8f4;border-radius:8px}.activation-stat span{display:block;font-size:11px;color:#68766f}.activation-stat strong{display:block;margin-top:4px;color:#173f32}
+.activation-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.activation-table{width:100%;border-collapse:collapse;font-size:12px;min-width:650px}.activation-table th,.activation-table td{padding:10px;border-bottom:1px solid #e8ece6;text-align:left}
+@media(max-width:700px){.activation-grid,.activation-form-grid{grid-template-columns:1fr}.activation-chart{width:160px;height:160px}.activation-chart:before{width:120px;height:120px}}
+
+</style>
 
 <style>
 *{
@@ -1888,6 +1901,12 @@ Sign Out
     <article class="portal-overview-card"><span>Payment requests</span><strong id="portalPaymentRequestCount">—</strong><small>Requests submitted for review</small></article>
   </div>
 </section>
+
+<section class="activation-panel" id="portal-activation-fee" aria-labelledby="portal-activation-heading">
+  <div class="portal-overview-heading"><div><span class="portal-overview-kicker">ACCOUNT INFORMATION</span><h3 id="portal-activation-heading">Account activation fee progress</h3><p>View any fee recorded for your account and the payment records reviewed by the administrator.</p></div></div>
+  <div id="customerActivationFees"><p class="spinner-text">Loading activation fee information…</p></div>
+  <p class="admin-date-note">This is an information tracker only. It does not prove that funds have been received, and payment records do not enable or restrict withdrawals, transfers or spending.</p>
+</section>
 <section class="portal-profile-card account-application-card" aria-labelledby="application-heading" id="account-application">
   <div class="application-heading-row"><div><h3 id="application-heading">Open an account</h3><p class="portal-hint">Submit an application for review. Any account created after approval remains pending activation until the required checks and service arrangements are complete.</p></div><span class="status-pill">Application centre</span></div>
   <div id="accountApplicationStatus" class="application-status" role="status" aria-live="polite">Checking your application status…</div>
@@ -2132,6 +2151,7 @@ class="message"
   <button type="button" data-admin-section="adminAccountApplications">Applications</button>
   <button type="button" data-admin-section="adminPaymentRequests">Payment requests</button>
   <button type="button" data-admin-section="adminAccountAssetControls">Accounts &amp; assets</button>
+  <button type="button" data-admin-section="adminActivationFees">Activation fees</button>
   <button type="button" data-admin-section="adminTransactionForm" onclick="openAdminSection('adminTransactionForm')">Add money / transactions</button>
   <button type="button" data-admin-section="adminAccountOverview" onclick="var panel=document.getElementById('adminAccountOverview'); if(panel){panel.setAttribute('open',''); panel.scrollIntoView({behavior:'smooth',block:'start'});}">Account overview</button>
   <button type="button" data-admin-section="adminRecentActivity" onclick="var panel=document.getElementById('adminRecentActivity'); if(panel){panel.setAttribute('open',''); panel.scrollIntoView({behavior:'smooth',block:'start'});}">Recent activity</button>
@@ -2285,6 +2305,36 @@ onclick="adminCreateTransaction()"
 Create Transaction
 </button>
 
+</div></details>
+
+
+<details class="admin-section-box" id="adminActivationFees"><summary><span>Account activation fee tracker</span><small>Set fees and record payment evidence for each account</small></summary><div class="admin-section-content">
+  <p>Set a fee per account and record each payment or adjustment. External payments remain pending until evidence is reviewed. Internal adjustments are always shown as internal records, not as Wise, Coinbase or card payments.</p>
+  <div class="admin-control-panel">
+    <h5>Set account activation fee</h5>
+    <label for="adminActivationAccount">Customer account</label><select id="adminActivationAccount"><option value="">Select account…</option></select>
+    <div class="activation-form-grid">
+      <div><label for="adminActivationAmount">Fee amount</label><input id="adminActivationAmount" type="number" min="0" step="0.01" placeholder="0.00"></div>
+      <div><label for="adminActivationCurrency">Currency</label><select id="adminActivationCurrency"><option>EUR</option><option>GBP</option><option>USD</option></select></div>
+    </div>
+    <label for="adminActivationDescription">Fee description</label><input id="adminActivationDescription" maxlength="300" value="Account activation fee">
+    <div class="admin-control-actions"><button type="button" onclick="adminSaveActivationFee()">Save activation fee</button></div>
+  </div>
+  <div class="admin-control-panel" style="margin-top:16px">
+    <h5>Record payment or adjustment</h5>
+    <label for="adminActivationFeeSelect">Fee record</label><select id="adminActivationFeeSelect"><option value="">Select fee…</option></select>
+    <div class="activation-form-grid">
+      <div><label for="adminActivationPaymentAmount">Amount</label><input id="adminActivationPaymentAmount" type="number" min="0.01" step="0.01" placeholder="0.00"></div>
+      <div><label for="adminActivationSource">Source</label><select id="adminActivationSource"><option value="Wise Debit Card">Wise Debit Card</option><option value="Coinbase">Coinbase</option><option value="Bank transfer">Bank transfer</option><option value="Other">Other</option><option value="Internal adjustment">Internal adjustment</option></select></div>
+      <div><label for="adminActivationClassification">Record classification</label><select id="adminActivationClassification"><option value="external_payment">External payment (requires evidence)</option><option value="internal_adjustment">Internal adjustment</option></select></div>
+      <div><label for="adminActivationStatus">Review status</label><select id="adminActivationStatus"><option value="pending">Pending review</option><option value="verified">Verified external payment</option><option value="rejected">Rejected</option></select></div>
+      <div><label for="adminActivationPaymentDate">Payment date</label><input id="adminActivationPaymentDate" type="date"></div>
+      <div><label for="adminActivationReference">Reference</label><input id="adminActivationReference" maxlength="160" placeholder="Payment reference (if available)"></div>
+    </div>
+    <label for="adminActivationPaymentDescription">Description</label><input id="adminActivationPaymentDescription" maxlength="300" placeholder="Describe the payment or adjustment">
+    <div class="admin-control-actions"><button type="button" onclick="adminRecordActivationPayment()">Record entry</button></div>
+  </div>
+  <div id="adminActivationFeeList" class="admin-table-wrap" style="margin-top:18px"><p class="spinner-text">Loading fee records…</p></div>
 </div></details>
 
 <!-- ADMIN CLIENT MANAGEMENT -->
@@ -3223,6 +3273,7 @@ throw accountError;
 displayAccounts(
 accounts || []
 );
+await loadCustomerActivationFees(accounts||[]);
 const paymentAccountSelect=document.getElementById("paymentRequestAccount");
 const activePaymentAccounts=(accounts||[]).filter(account=>account.status==="active");
 paymentAccountSelect.innerHTML='<option value="">Choose an active account</option>'+activePaymentAccounts.map(account=>'<option value="'+escapeHtml(account.id)+'">'+escapeHtml(account.account_number||"Account")+' · '+escapeHtml(account.account_type)+' · '+formatMoney(account.balance,account.currency)+'</option>').join("");
@@ -3671,6 +3722,67 @@ async function reviewPaymentRequest(requestId,status){
 ADMIN DATA
 ========================================================= */
 
+
+/* =========================================================
+ACCOUNT ACTIVATION FEE TRACKER
+========================================================= */
+let adminActivationFeeRecords=[];
+async function loadCustomerActivationFees(accounts){
+  const target=document.getElementById("customerActivationFees");
+  if(!target)return;
+  const ids=(accounts||[]).map(a=>a.id);
+  if(!ids.length){target.innerHTML='<p>No linked account records are available.</p>';return;}
+  const {data:fees,error}=await supabaseClient.from("account_activation_fees").select("id,account_id,fee_amount,currency,description").in("account_id",ids);
+  if(error){console.error(error);target.innerHTML='<p class="negative">Unable to load activation fee information.</p>';return;}
+  if(!fees?.length){target.innerHTML='<p>No activation fee has been recorded for your account.</p>';return;}
+  const {data:payments,error:paymentError}=await supabaseClient.from("account_activation_payments").select("fee_id,amount,source,description,reference,payment_date,classification,status").in("fee_id",fees.map(f=>f.id)).order("payment_date",{ascending:false});
+  if(paymentError){target.innerHTML='<p class="negative">Unable to load payment records.</p>';return;}
+  target.innerHTML=fees.map(fee=>{
+    const rows=(payments||[]).filter(p=>p.fee_id===fee.id);
+    const paid=rows.filter(p=>p.status==="verified"&&p.classification==="external_payment").reduce((n,p)=>n+Number(p.amount),0);
+    const pending=rows.filter(p=>p.status==="pending").reduce((n,p)=>n+Number(p.amount),0);
+    const remaining=Math.max(0,Number(fee.fee_amount)-paid);
+    const pct=fee.fee_amount>0?Math.min(100,paid/Number(fee.fee_amount)*100):100;
+    return '<div class="activation-grid"><div><h4>'+escapeHtml(fee.description)+'</h4><p class="portal-hint">Fee total: <strong>'+formatMoney(fee.fee_amount,fee.currency)+'</strong></p><div class="activation-stats"><div class="activation-stat"><span>Verified external payments</span><strong>'+formatMoney(paid,fee.currency)+'</strong></div><div class="activation-stat"><span>Pending review</span><strong>'+formatMoney(pending,fee.currency)+'</strong></div><div class="activation-stat"><span>Outstanding</span><strong>'+formatMoney(remaining,fee.currency)+'</strong></div><div class="activation-stat"><span>Progress</span><strong>'+pct.toFixed(1)+'%</strong></div></div></div><div class="activation-chart" style="--progress:'+pct+'%"><strong>'+pct.toFixed(0)+'%</strong></div></div>'+
+    (rows.length?'<div class="admin-table-wrap"><table class="activation-table"><thead><tr><th>Date</th><th>Source</th><th>Description</th><th>Amount</th><th>Classification</th><th>Status</th></tr></thead><tbody>'+rows.map(p=>'<tr><td>'+escapeHtml(formatDate(p.payment_date))+'</td><td>'+escapeHtml(p.source)+'</td><td>'+escapeHtml(p.description)+'</td><td>'+formatMoney(p.amount,fee.currency)+'</td><td>'+escapeHtml(p.classification==="internal_adjustment"?"Internal adjustment":"External payment")+'</td><td>'+escapeHtml(p.status)+'</td></tr>').join("")+'</tbody></table></div>':'<p>No payment entries have been recorded.</p>');
+  }).join('<hr style="border:0;border-top:1px solid #e7e8e1;margin:22px 0">');
+}
+async function loadAdminActivationFees(){
+  const {data:fees,error}=await supabaseClient.from("account_activation_fees").select("id,account_id,fee_amount,currency,description,updated_at").order("updated_at",{ascending:false});
+  if(error)throw error;
+  adminActivationFeeRecords=fees||[];
+  const accountOptions=adminAccountRecords.map(a=>{const p=adminClientRecords.find(x=>x.id===a.profile_id);return '<option value="'+escapeHtml(a.id)+'">'+escapeHtml((p?.full_name||p?.email||"Customer")+' · '+(a.account_number||"Account")+' · '+a.currency)+'</option>';}).join("");
+  document.getElementById("adminActivationAccount").innerHTML='<option value="">Select account…</option>'+accountOptions;
+  document.getElementById("adminActivationFeeSelect").innerHTML='<option value="">Select fee…</option>'+fees.map(f=>'<option value="'+escapeHtml(f.id)+'">'+escapeHtml((adminAccountRecords.find(a=>a.id===f.account_id)?.account_number||"Account")+' · '+formatMoney(f.fee_amount,f.currency))+'</option>').join("");
+  const list=document.getElementById("adminActivationFeeList");
+  if(!fees.length){list.innerHTML='<p>No activation fee records have been created.</p>';return;}
+  const {data:payments,error:paymentError}=await supabaseClient.from("account_activation_payments").select("fee_id,amount,source,description,reference,payment_date,classification,status").in("fee_id",fees.map(f=>f.id)).order("payment_date",{ascending:false});
+  if(paymentError)throw paymentError;
+  list.innerHTML='<table class="activation-table"><thead><tr><th>Account</th><th>Fee</th><th>Verified</th><th>Pending</th><th>Outstanding</th><th>Entries</th></tr></thead><tbody>'+fees.map(f=>{
+    const ps=(payments||[]).filter(p=>p.fee_id===f.id),verified=ps.filter(p=>p.status==="verified"&&p.classification==="external_payment").reduce((n,p)=>n+Number(p.amount),0),pending=ps.filter(p=>p.status==="pending").reduce((n,p)=>n+Number(p.amount),0);
+    return '<tr><td>'+escapeHtml(adminAccountRecords.find(a=>a.id===f.account_id)?.account_number||"Account")+'</td><td>'+formatMoney(f.fee_amount,f.currency)+'</td><td>'+formatMoney(verified,f.currency)+'</td><td>'+formatMoney(pending,f.currency)+'</td><td>'+formatMoney(Math.max(0,Number(f.fee_amount)-verified),f.currency)+'</td><td>'+ps.length+'</td></tr>';
+  }).join("")+'</tbody></table>';
+}
+async function adminSaveActivationFee(){
+  const accountId=document.getElementById("adminActivationAccount").value,amount=Number(document.getElementById("adminActivationAmount").value),currency=document.getElementById("adminActivationCurrency").value,description=document.getElementById("adminActivationDescription").value.trim();
+  if(!accountId||!Number.isFinite(amount)||amount<0||!description){showMessage("adminMessage","Choose an account and enter a valid fee, currency and description.","error");return;}
+  const {error}=await supabaseClient.rpc("admin_set_account_activation_fee",{p_account_id:accountId,p_fee_amount:amount,p_currency:currency,p_description:description});
+  if(error){showMessage("adminMessage",error.message||"Unable to save activation fee.","error");return;}
+  showMessage("adminMessage","Activation fee saved for the selected account.","success");await loadAdminActivationFees();
+}
+async function adminRecordActivationPayment(){
+  const feeId=document.getElementById("adminActivationFeeSelect").value,amount=Number(document.getElementById("adminActivationPaymentAmount").value),source=document.getElementById("adminActivationSource").value,classification=document.getElementById("adminActivationClassification").value,status=document.getElementById("adminActivationStatus").value,date=document.getElementById("adminActivationPaymentDate").value,reference=document.getElementById("adminActivationReference").value.trim(),description=document.getElementById("adminActivationPaymentDescription").value.trim();
+  if(!feeId||!Number.isFinite(amount)||amount<=0||!date||!description){showMessage("adminMessage","Complete the fee, amount, payment date and description.","error");return;}
+  if(classification==="internal_adjustment"&&(status==="verified"||source!=="Internal adjustment")){showMessage("adminMessage","Internal adjustments must use the Internal adjustment source and cannot be marked as verified external payments.","error");return;}
+  if(classification==="external_payment"&&status==="verified"&&!window.confirm("Confirm that you have reviewed reliable evidence of this external payment?"))return;
+  const {error}=await supabaseClient.rpc("admin_record_activation_payment",{p_fee_id:feeId,p_amount:amount,p_source:source,p_description:description,p_reference:reference||null,p_payment_date:date,p_classification:classification,p_status:status});
+  if(error){showMessage("adminMessage",error.message||"Unable to record activation payment.","error");return;}
+  showMessage("adminMessage","Activation fee entry recorded and audited.","success");
+  ["adminActivationPaymentAmount","adminActivationReference","adminActivationPaymentDescription"].forEach(id=>document.getElementById(id).value="");
+  await loadAdminActivationFees();
+}
+document.addEventListener("DOMContentLoaded",()=>{const date=document.getElementById("adminActivationPaymentDate");if(date&&!date.value)date.value=getLocalDateInputValue();});
+
 async function loadAdminData(){
 
 try{
@@ -3743,7 +3855,8 @@ const panelTasks = [
   {label:"Customer profiles",run:()=>loadAdminClients(accounts||[]),target:"adminClientsList"},
   {label:"Account assets",run:()=>loadAdminAssets(),target:"adminAssetsList"},
   {label:"Applications",run:()=>loadAdminApplications(),target:"adminApplicationsList"},
-  {label:"Payment requests",run:()=>loadAdminPaymentRequests(),target:"adminPaymentRequestsList"}
+  {label:"Payment requests",run:()=>loadAdminPaymentRequests(),target:"adminPaymentRequestsList"},
+  {label:"Activation fee records",run:()=>loadAdminActivationFees(),target:"adminActivationFeeList"}
 ];
 for(const task of panelTasks){
   try{await task.run();}
