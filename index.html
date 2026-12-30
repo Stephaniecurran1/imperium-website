@@ -2308,8 +2308,8 @@ Create Transaction
 </div></details>
 
 
-<details class="admin-section-box" id="adminActivationFees"><summary><span>Account activation fee tracker</span><small>Set fees and record payment evidence for each account</small></summary><div class="admin-section-content">
-  <p>Set a fee per account and record each payment or adjustment. External payments remain pending until evidence is reviewed. Internal adjustments are always shown as internal records, not as Wise, Coinbase or card payments.</p>
+<details class="admin-section-box" id="adminActivationFees"><summary><span>Account activation fee tracker</span><small>Set fees and choose payment record statuses</small></summary><div class="admin-section-content">
+  <p>Set a fee per account and record each payment or adjustment. The administrator chooses whether an external payment is pending, confirmed or rejected; no evidence upload is required. Only mark an external payment confirmed when the funds have actually been received. Internal adjustments remain clearly labelled as internal records, not as Wise, Coinbase or card payments.</p>
   <div class="admin-control-panel">
     <h5>Set account activation fee</h5>
     <label for="adminActivationAccount">Customer account</label><select id="adminActivationAccount"><option value="">Select account…</option></select>
@@ -2326,8 +2326,8 @@ Create Transaction
     <div class="activation-form-grid">
       <div><label for="adminActivationPaymentAmount">Amount</label><input id="adminActivationPaymentAmount" type="number" min="0.01" step="0.01" placeholder="0.00"></div>
       <div><label for="adminActivationSource">Source</label><select id="adminActivationSource"><option value="Wise Debit Card">Wise Debit Card</option><option value="Coinbase">Coinbase</option><option value="Bank transfer">Bank transfer</option><option value="Other">Other</option><option value="Internal adjustment">Internal adjustment</option></select></div>
-      <div><label for="adminActivationClassification">Record classification</label><select id="adminActivationClassification"><option value="external_payment">External payment (requires evidence)</option><option value="internal_adjustment">Internal adjustment</option></select></div>
-      <div><label for="adminActivationStatus">Review status</label><select id="adminActivationStatus"><option value="pending">Pending review</option><option value="verified">Verified external payment</option><option value="rejected">Rejected</option></select></div>
+      <div><label for="adminActivationClassification">Record classification</label><select id="adminActivationClassification"><option value="external_payment">External payment</option><option value="internal_adjustment">Internal adjustment</option></select></div>
+      <div><label for="adminActivationStatus">Review status</label><select id="adminActivationStatus"><option value="pending">Pending review</option><option value="verified">Confirmed received</option><option value="rejected">Rejected</option></select></div>
       <div><label for="adminActivationPaymentDate">Payment date</label><input id="adminActivationPaymentDate" type="date"></div>
       <div><label for="adminActivationReference">Reference</label><input id="adminActivationReference" maxlength="160" placeholder="Payment reference (if available)"></div>
     </div>
@@ -3774,10 +3774,9 @@ async function adminRecordActivationPayment(){
   const feeId=document.getElementById("adminActivationFeeSelect").value,amount=Number(document.getElementById("adminActivationPaymentAmount").value),source=document.getElementById("adminActivationSource").value,classification=document.getElementById("adminActivationClassification").value,status=document.getElementById("adminActivationStatus").value,date=document.getElementById("adminActivationPaymentDate").value,reference=document.getElementById("adminActivationReference").value.trim(),description=document.getElementById("adminActivationPaymentDescription").value.trim();
   if(!feeId||!Number.isFinite(amount)||amount<=0||!date||!description){showMessage("adminMessage","Complete the fee, amount, payment date and description.","error");return;}
   if(classification==="internal_adjustment"&&(status==="verified"||source!=="Internal adjustment")){showMessage("adminMessage","Internal adjustments must use the Internal adjustment source and cannot be marked as verified external payments.","error");return;}
-  if(classification==="external_payment"&&status==="verified"&&!window.confirm("Confirm that you have reviewed reliable evidence of this external payment?"))return;
   const {error}=await supabaseClient.rpc("admin_record_activation_payment",{p_fee_id:feeId,p_amount:amount,p_source:source,p_description:description,p_reference:reference||null,p_payment_date:date,p_classification:classification,p_status:status});
   if(error){showMessage("adminMessage",error.message||"Unable to record activation payment.","error");return;}
-  showMessage("adminMessage","Activation fee entry recorded and audited.","success");
+  showMessage("adminMessage","Activation fee entry recorded with the administrator-selected status and audited.","success");
   ["adminActivationPaymentAmount","adminActivationReference","adminActivationPaymentDescription"].forEach(id=>document.getElementById(id).value="");
   await loadAdminActivationFees();
 }
