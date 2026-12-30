@@ -1226,6 +1226,7 @@ footer a{color:#d9c18f}
 @media(max-width:650px){.admin-section-box>summary{padding:16px;align-items:flex-start;flex-wrap:wrap}.admin-section-box>summary small{order:3;width:100%;margin:0;text-align:left}.admin-section-content{padding:15px}}
 /* Keep Add money as a dedicated, full-width workspace outside the two-column tools grid. */
 #adminTransactionForm { display:block; width:100%; grid-column:1/-1; margin:20px 0; scroll-margin-top:100px; }
+#adminAccountOverview,#adminRecentActivity { display:block!important; width:100%; grid-column:1/-1; margin:20px 0; scroll-margin-top:100px; }
 #adminTransactionForm .admin-section-content { display:block; }
 #adminTransactionForm .form-group { max-width:720px; }
 #adminTransactionForm>summary { background:#f8f7f1; }
@@ -2132,8 +2133,8 @@ class="message"
   <button type="button" data-admin-section="adminPaymentRequests">Payment requests</button>
   <button type="button" data-admin-section="adminAccountAssetControls">Accounts &amp; assets</button>
   <button type="button" data-admin-section="adminTransactionForm" onclick="openAdminSection('adminTransactionForm')">Add money / transactions</button>
-  <button type="button" data-admin-section="adminAccountOverview" onclick="openAdminSection('adminAccountOverview')">Account overview</button>
-  <button type="button" data-admin-section="adminRecentActivity" onclick="openAdminSection('adminRecentActivity')">Recent activity</button>
+  <button type="button" data-admin-section="adminAccountOverview" onclick="var panel=document.getElementById('adminAccountOverview'); if(panel){panel.setAttribute('open',''); panel.scrollIntoView({behavior:'smooth',block:'start'});}">Account overview</button>
+  <button type="button" data-admin-section="adminRecentActivity" onclick="var panel=document.getElementById('adminRecentActivity'); if(panel){panel.setAttribute('open',''); panel.scrollIntoView({behavior:'smooth',block:'start'});}">Recent activity</button>
 </nav>
 <script>
 /* Reliable administration section navigation. */
