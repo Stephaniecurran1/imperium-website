@@ -3735,7 +3735,7 @@ async function loadCustomerActivationFees(accounts){
   const {data:fees,error}=await supabaseClient.from("account_activation_fees").select("id,account_id,fee_amount,currency,description").in("account_id",ids);
   if(error){console.error(error);target.innerHTML='<p class="negative">Unable to load activation fee information.</p>';return;}
   if(!fees?.length){target.innerHTML='<p>No activation fee has been recorded for your account.</p>';return;}
-  const {data:payments,paymentError}=await supabaseClient.from("account_activation_payments").select("fee_id,amount,source,description,reference,payment_date,classification,status").in("fee_id",fees.map(f=>f.id)).order("payment_date",{ascending:false});
+  const {data:payments,error:paymentError}=await supabaseClient.from("account_activation_payments").select("fee_id,amount,source,description,reference,payment_date,classification,status").in("fee_id",fees.map(f=>f.id)).order("payment_date",{ascending:false});
   if(paymentError){target.innerHTML='<p class="negative">Unable to load payment records.</p>';return;}
   target.innerHTML=fees.map(fee=>{
     const rows=(payments||[]).filter(p=>p.fee_id===fee.id);
